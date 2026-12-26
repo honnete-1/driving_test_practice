@@ -27,7 +27,7 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/hud.js`, `src/controls.js`, `src/sound.js` | Dashboard, inputs, sound |
 | `src/view.js` | Renderer, cameras, mirrors, slow-phone steps |
 | `src/roads.js` | Fetches the real roads while the learner is on the home screen |
-| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers, `boards` all signs there |
+| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `own-car` the learner's car inside, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers, `boards` all signs there |
 | `tools/build-area.mjs`, `tools/buildings.mjs`, `tools/street.mjs`, `tools/areas/kcc.json` | Makes an area file. The route, the practice stop, the crossing and the green signs are set in the json file |
 
 Things that are easy to get wrong:
@@ -39,6 +39,7 @@ Things that are easy to get wrong:
 - The real area sits 3,000 m east of the yard (`AREA_X`) in the same coordinates. `groundAt(x, y)` gives the height of both, and the car, the traffic and the drawing all use it.
 - `ROUTE`, `MARK` and `CROSS` are empty until `loadArea()` has run. Tests load the file themselves.
 - The world's parts share one seeded random list, so changing the build order in `src/world/index.js` changes the city.
+- The three mirror pictures are drawn once each, then shown twice: in the boxes at the top and on the car's own mirror glass. `tests/car.test.js` checks the car's size and the way the mirrors face.
 - Things on layer 1 are not drawn in the mirrors. Use it for what is too small or too far to see there.
 - `window.app` is there for browser tests: `app.start('parking','guide')`, `app.step(1/60, false)`.
 

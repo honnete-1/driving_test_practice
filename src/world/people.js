@@ -7,6 +7,7 @@ export function makePeople({ rnd, mat, add, box, cyl }) {
     const g = new T.Group(), sk = mat(o.skin || skins[Math.floor(rnd() * 4)]), sh = mat(o.shirt || shirts[Math.floor(rnd() * 7)]), tr = mat(o.pants || 0x2a3140), legs = [];
     if (!o.seated) for (const k of [-1, 1]) { const l = new T.Group(); l.position.set(0, 0.86, k * 0.09); cyl(0.075, 0.06, 0.84, tr, 0, -0.43, 0, l, 8); box(0.24, 0.08, 0.1, mat(0x1b1b1b), 0.05, -0.83, 0, l); g.add(l); legs.push(l); }
     else for (const k of [-1, 1]) box(0.5, 0.15, 0.16, tr, 0.28, 0.88, k * 0.11, g);
+    if (o.shins) for (const k of [-1, 1]) { const q = box(0.13, 0.5, 0.13, tr, 0.58, 0.64, k * 0.11, g); q.rotation.z = 0.25; box(0.25, 0.08, 0.1, mat(0x1b1b1b), 0.71, 0.4, k * 0.11, g); }
     const t = add(new T.CapsuleGeometry(0.17, 0.34, 4, 10), sh, 0, 1.18, 0, g); t.scale.set(0.85, 1, 1.2);
     for (const k of [-1, 1]) { const a = add(new T.CapsuleGeometry(0.05, 0.42, 3, 8), sh, o.seated ? 0.13 : 0, 1.14, k * 0.25, g); a.rotation.z = o.seated ? 0.8 : 0; if (o.seated) add(new T.SphereGeometry(0.055, 8, 6), sk, 0.32, 0.98, k * 0.25, g); }
     if (o.vest) { const v = add(new T.CapsuleGeometry(0.18, 0.26, 4, 10), mat(0xd8f03a), 0, 1.17, 0, g); v.scale.set(0.9, 1, 1.2); const b = cyl(0.2, 0.2, 0.05, mat(0xdfe5e8), 0, 1.12, 0, g, 14); b.scale.set(0.82, 1, 1.1); }

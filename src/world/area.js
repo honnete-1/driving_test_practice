@@ -52,13 +52,14 @@ export function addArea(kit) {
     }
     lay(pos, ix, nor, paint({ vertexColors: true, map: grain(256, 205, 255, 60) }, 0), -30, { color: new T.BufferAttribute(col, 3), uv: uvOf(pos, 9) });
   }
-  { // The hills around, coarser, with a hole where the detailed square is
-    const n = head.farN, F = head.farCell, g = new T.PlaneGeometry(1, 1, n, n), p = g.attributes.position, col = [], ix = [], a = Math.round((head.x0 - head.farX0) / F), b = Math.round((head.y0 - head.farY0) / F), w = size / F;
+  { // The hills around, coarser, with a hole where the detailed square is. Cut into blocks, so those behind are not drawn
+    const n = head.farN, F = head.farCell, g = new T.PlaneGeometry(1, 1, n, n), p = g.attributes.position, col = [], blocks = new Map(), BL = Math.ceil(n / 5), a = Math.round((head.x0 - head.farX0) / F), b = Math.round((head.y0 - head.farY0) / F), w = size / F;
     for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) {
       const i = r * (n + 1) + c, x = head.farX0 + c * F, y = head.farY0 + r * F; p.setXYZ(i, x - head.x0, d.far[i] / 100, head.y0 - y); colour(x, y).toArray(col, i * 3);
-      if (r < n && c < n && !(c >= a && c < a + w && r >= b && r < b + w)) ix.push(i, i + 1, i + n + 2, i, i + n + 2, i + n + 1);
+      if (r < n && c < n && !(c >= a && c < a + w && r >= b && r < b + w)) { const key = Math.floor(r / BL) * 5 + Math.floor(c / BL); if (!blocks.has(key)) blocks.set(key, []); blocks.get(key).push(i, i + 1, i + n + 2, i, i + n + 2, i + n + 1); }
     }
-    g.setIndex(ix); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, paint({ vertexColors: true }, 0)); m.renderOrder = -31; land.add(m);
+    g.setIndex([...blocks.values()].flat()); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const far = paint({ vertexColors: true }, 0), v = new T.Vector3();
+    for (const list of blocks.values()) { const q = new T.BufferGeometry(), box = new T.Box3(); for (const k of ['position', 'normal', 'color']) q.setAttribute(k, g.attributes[k]); q.setIndex(list); for (const i of list) box.expandByPoint(v.fromBufferAttribute(p, i)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new T.Sphere()); const m = new T.Mesh(q, far); m.renderOrder = -31; land.add(m); }
   }
 
   // Roads and pavements, lying on the same triangles as the hills

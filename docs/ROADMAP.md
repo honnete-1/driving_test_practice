@@ -13,7 +13,7 @@ The goal is one small area at the level of `VISUAL-TARGET.md`, not the whole cit
 - [x] Write `tools/build-area` and build an area of about 1 km by 1 km with real hills and roads. Circulation now runs there.
 - [x] Add the real buildings to that area.
 - [x] Add asphalt, striped kerbs, medians with palms, brick pavements, street plates and green signs.
-- [ ] Replace the car with a realistic model, inside and outside, keeping its size in `CAR`.
+- [x] Replace the car with a realistic model, inside and outside, keeping its size in `CAR`.
 - [ ] Low, Medium and High graphics.
 
 Done when: the circulation lesson can be driven on these streets, tests pass, the pictures come close to the reference, and it runs on a real mid-range Android phone.

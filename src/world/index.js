@@ -23,7 +23,7 @@ export function makeWorld() {
   addYard(kit, person); addCity(kit);
   const yard = new T.Group(), yardParts = scene.children.slice(first); let roads = null; // shown one at a time
   const { carBody, moto, bus } = makeVehicles(kit, person);
-  const { car, cabin, spin, lever, teacher, officer, driver, clip, strap } = makeOwnCar(kit, person, carBody);
+  const { car, cabin, spin, lever, brake, pedals, needles, glasses, teacher, officer, driver, clip, strap } = makeOwnCar(kit, person);
   const pool = { moto: [moto(), moto()], car: [carBody(0x1f6fb5), carBody(0xb8322a)], bus: [bus()] };
   Object.values(pool).flat().forEach(g => { g.visible = false; scene.add(g); });
   const walker = person({ shirt: 0x7a3f8f, bun: true, pants: 0xe0a93b }); walker.visible = false; scene.add(walker);
@@ -35,14 +35,16 @@ export function makeWorld() {
   function sync(r, view, t, exam) {
     yard.visible = !r.st.road; if (roads) { roads.visible = !!r.st.road; if (roads.visible) roads.follow(r.car.x, r.car.y); }
     const s = r.car; placeCar(s.x, s.y, s.th, s.steer);
-    car.wheels.forEach(w => { w.sp.rotation.z -= s.v / 0.29 / 60; });
+    car.wheels.forEach(w => { w.sp.rotation.z -= s.v / CAR.wheel / 60; w.h.visible = view !== 'drive'; }); // the driver cannot see the wheels
     lever.rotation.set({ R: 0.25, N: 0, 1: -0.2, 2: -0.2, 3: 0.05 }[s.gear] || 0, 0, { 1: -0.25, 3: -0.25, 2: 0.25, R: 0.25, D: 0.2, P: -0.3 }[s.gear] || 0);
     const on = t % 0.8 < 0.45; for (const k of [-1, 1]) car.blink[k].color.set(s.ind === -k && on ? 0xffb02e : 0x9a5a14); car.stop.forEach(m => m.color.set(s.brk > 0.05 ? 0xff3b2f : 0x7a1512));
+    needles[0].rotation.z = (225 - 270 * Math.min(1, s.we * 9.55 / 8000)) * Math.PI / 180; needles[1].rotation.z = (225 - 270 * Math.min(1, Math.abs(s.v) * 3.6 / 160)) * Math.PI / 180; brake.rotation.z = s.hb ? 0.5 : 0.08; for (const id in pedals) pedals[id].rotation.z = 0.3 * s[id]; pedals.clu.visible = !r.auto;
+    car.glass.material.opacity = view === 'drive' ? 0.05 : 0.3;
     clip.material.color.set(s.belt ? 0x2f8f5b : 0xc8201f); strap.visible = s.belt && view !== 'drive'; driver.visible = view !== 'drive'; teacher.visible = !exam; officer.visible = !!exam;
     for (const id in poles) poles[id].forEach((g, i) => { const d = id === r.id && r.down.has(i); g.rotation.z += ((d ? 1.5 : 0) - g.rotation.z) * 0.2; });
     const used = { moto: 0, car: 0, bus: 0 }; Object.values(pool).flat().forEach(g => { g.visible = false; });
     for (const n of r.npcs) { const g = pool[n.k][used[n.k]++]; if (!g || n.s <= 0 || n.x === undefined) continue; g.visible = true; const o = n.k === 'car' ? 1.3 : 0; const x = n.x - Math.cos(n.th) * o, y = n.y - Math.sin(n.th) * o; g.position.set(x, groundAt(x, y), -y); g.rotation.set(0, n.th, 0); g.rotateZ(pitch(x, y, n.th, 2.5)); }
     if (r.ped) { walker.visible = true; walker.position.set(r.ped.x, groundAt(r.ped.x, r.ped.y) + (Math.abs(r.ped.k) > 3.75 ? 0.12 : 0), -r.ped.y); walker.rotation.y = r.ped.th; walker.legs.forEach((l, i) => { l.rotation.z = r.ped.on ? Math.sin(t * 8 + i * Math.PI) * 0.45 : 0; }); } else walker.visible = false;
   }
-  return { scene, car, sun, sky, sync, guide, placeCar, cabin, addArea() { roads = addArea(kit); roads.visible = false; } };
+  return { scene, car, sun, sky, sync, guide, placeCar, cabin, glasses, addArea() { roads = addArea(kit); roads.visible = false; } };
 }

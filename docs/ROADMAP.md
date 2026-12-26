@@ -1,0 +1,52 @@
+# Roadmap
+
+Do these in order. Tick a box only when its "done when" is true.
+
+## Step 0. What exists
+- [x] Five lessons, manual and automatic, teacher with three help levels, exam day, replay, two languages
+- [x] `npm test` drives every lesson
+
+## Step 1. One real place, looking real
+The goal is one small area at the level of `VISUAL-TARGET.md`, not the whole city.
+- [ ] Move to Vite and JavaScript modules, with the latest stable Three.js that passes our tests. Keep the tests running in Node.
+- [ ] Ask Honnete for the Norvege map pin. If it is not available, use the roads around the Kigali Convention Centre as the trial area.
+- [ ] Write `tools/build-area` and build an area of about 1 km by 1 km with real hills, roads and buildings.
+- [ ] Add asphalt, striped kerbs, medians with palms, brick pavements, street plates and green signs.
+- [ ] Replace the car with a realistic model, inside and outside, keeping its size in `CAR`.
+- [ ] Low, Medium and High graphics.
+
+Done when: the circulation lesson can be driven on these streets, tests pass, the pictures come close to the reference, and it runs on a real mid-range Android phone.
+
+## Step 2. The real test yard
+- [ ] Rebuild the yard from measurements or photos Honnete supplies. Mark any size that is still a guess.
+- [ ] Put yard sizes in one data file per site, so a new site needs no new code.
+- [ ] Add "know the car" and "move and stop" lessons.
+- [ ] Record the teacher and officer with a real Kinyarwanda speaker, because most browsers have no Kinyarwanda voice.
+
+Done when: an instructor and two recent candidates say it matches the real yard.
+
+## Step 3. Provisoire
+Can be done before step 2 if measurements are late.
+- [ ] Question format: `id, topic, rw, en, picture, answers, correct, reason, article, checkedOn, reviewedBy`
+- [ ] Lessons for signs, priority, speed, parking, lights
+- [ ] At least 200 original, reviewed questions, then mock exams that follow the real format
+- [ ] Offline use
+
+Done when: an instructor has approved every question in both languages.
+
+## Step 4. Exam day by site
+- [ ] Choose a site: ordinary format or Busanza format
+- [ ] Add start signal, zigzag, gear course, emergency braking and finish, using `TEST-RULES.md`
+- [ ] Waiting area where the learner's name is called
+
+Done when: recent candidates from each format say it feels like their exam.
+
+## Step 5. Life on the road
+- [ ] More motos, cars, buses and pedestrians that obey the rules, and some that do not
+- [ ] Dusk, night and rain
+- [ ] Routes around Gahanga, Nyarugenge and Busanza
+
+## Step 6. Put it online
+- [ ] Home screen as the learner's road, with saved progress
+- [ ] Hosting, a name, a privacy page, credits page
+- [ ] Payment only when Honnete asks

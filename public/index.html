@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kigali driving practice</title>
+<meta name="claude:search" content="A 3D driving simulator for practising the Rwandan driving test, in Kinyarwanda and English. A person picks a manual or automatic car, learns reversing, parking, T-cross, hill start and road driving with a teacher, then takes a mock exam with an examiner. It shows a sunny practice yard among Kigali's green hills with road-sign blue controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+/* Road-sign blue, white lettering, one yellow for "do this now" */
+:root{color-scheme:light;--blue:#0d4a8f;--deep:#08305f;--paper:#fff;--ink:#10233a;--soft:#e4edf6;--yel:#ffd23e;--red:#c8201f;--ok:#1d7a46}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#a9cfe4;color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 5px var(--deep)}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:24px;font-weight:800;z-index:9;padding:24px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="load">Kigali…</div>
+<canvas id="gl" tabindex="-1" aria-label="3D driving view"></canvas>
+
+<style>
+#home{display:none;position:fixed;inset:0 auto 0 0;width:min(560px,47vw);overflow:auto;background:var(--blue);color:#fff;padding:22px 32px 40px;z-index:3}
+.home #home{display:block}
+#home h1{font-weight:800;font-size:clamp(32px,3.6vw,46px);line-height:1.05;margin:20px 0 10px;text-wrap:balance}
+#home h2{font-size:16px;font-weight:600;margin:24px 0 8px}
+.sub{font-size:18px;margin:0;color:#dbe8f7}.note{font-size:14px;color:#c9dcf1;margin:8px 0 0}
+.lang{display:flex;gap:18px}.lang button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 0;min-height:44px;color:#c9dcf1}.lang [aria-pressed=true]{border-color:var(--yel);color:#fff;font-weight:600}
+.seg{display:flex;border:2px solid #fff;border-radius:10px;overflow:hidden}.seg button{flex:1;background:none;border:0;min-height:46px;padding:6px 8px;line-height:1.15}.seg button+button{border-left:2px solid #fff}.seg [aria-pressed=true]{background:#fff;color:var(--blue);font-weight:800}
+.less{list-style:none;margin:0;padding:0;border-top:1px solid #ffffff55}.less li{border-bottom:1px solid #ffffff55}
+.less button{display:grid;grid-template-columns:1fr auto;width:100%;text-align:start;background:none;border:0;padding:10px 6px;min-height:58px;align-items:center}
+.less b{font-size:19px;line-height:1.2}.less span{grid-column:1;color:#c9dcf1;font-size:15px}.less em{grid-area:1/2/3/3;font-style:normal;font-weight:800;font-size:20px;color:var(--yel)}.less em.ok{color:#8ff0b4}.less button:hover{background:#ffffff1c}
+.exam{display:block;width:100%;margin-top:18px;text-align:start;background:var(--yel);color:#1b1a10;border:0;border-radius:10px;padding:14px 18px}.exam b{display:block;font-size:22px;font-weight:800;line-height:1.2}.exam:hover{background:#ffdd6b}
+#home table{width:100%;border-collapse:collapse;font-size:15px}#home th{font-weight:400;color:#c9dcf1;text-align:start}#home td,#home th{padding:7px 8px 7px 0;border-bottom:1px solid #ffffff40}#home td:first-child{font-weight:800}#home a{color:#fff}
+summary{cursor:pointer;padding:12px 0;margin-top:14px;font-weight:600}dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:15px}dl div{display:flex;gap:10px}dt{font-weight:800;min-width:74px}dd{margin:0;color:#dbe8f7}
+@media(max-width:900px){#home{inset:36vh 0 0;width:auto;padding:10px 18px 36px}#home h1{margin-top:10px}}
+</style>
+<main id="home"></main>
+
+<style>
+#hud{display:none}.drive #hud,.replay #hud{display:block}.replay :is(#view,#dock,#mir,#tell,#info){display:none}
+#top{position:fixed;z-index:2;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
+#info{background:var(--blue);color:#fff;border-radius:10px;padding:7px 14px;display:flex;gap:14px;align-items:center;font-weight:800;font-size:18px;line-height:1.2}#clock{font-variant-numeric:tabular-nums;font-weight:400}
+.tb{display:flex;gap:8px;margin-left:auto}.tb button{background:#fff;border:0;border-radius:10px;min-height:44px;padding:4px 14px;font-size:15px}
+#skip{background:var(--yel);font-weight:800}
+#mir{position:fixed;top:62px;left:max(58%,calc(6px + 30vw + 22vw + 14px));transform:translateX(-50%);display:none;gap:14px;z-index:1;pointer-events:none}.drive[data-v=drive] #mir{display:flex}
+#mir div{width:clamp(96px,14vw,218px);aspect-ratio:2;border:4px solid #14181c;border-radius:14px;box-shadow:0 2px 8px #0006}
+#tell{position:fixed;z-index:2;left:12px;top:66px;width:min(330px,30vw);background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 3px 14px #0003}
+#who{font-size:14px;color:#4b6078}#say{margin:0;font-size:18px;line-height:1.3;font-weight:600}
+#do{margin-top:10px;background:var(--yel);color:#1b1a10;border-radius:8px;padding:8px 12px;font-size:19px;line-height:1.2;display:flex;justify-content:space-between;align-items:center;gap:8px}
+kbd{font:800 16px Overpass,Arial;border:2px solid #1b1a10;border-radius:6px;padding:2px 9px;white-space:nowrap}
+#toast{position:fixed;z-index:4;left:50%;top:36%;transform:translate(-50%,-8px);background:var(--deep);color:#fff;font-weight:600;font-size:19px;padding:10px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;max-width:88vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}#toast.bad{background:var(--red)}
+#dock{position:fixed;z-index:2;left:0;right:0;bottom:0;display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));pointer-events:none}#dock>*{pointer-events:auto}
+#wheel{width:clamp(118px,13vw,160px);aspect-ratio:1;touch-action:none;border-radius:50%;background:#0a1c2fb0;cursor:grab}#wheel svg{width:100%;display:block}
+#mid{justify-self:center;background:#0a1c2fd9;color:#fff;border-radius:14px;padding:10px 12px;display:grid;gap:8px;max-width:640px}
+.r1{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}#speed{font-size:15px;min-width:86px}#kph{font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#rpm{width:70px;height:8px;border-radius:4px;background:#ffffff30;overflow:hidden}#rpm i{display:block;height:100%;background:#7fd0ff}#rpm.low i{background:#ff6a5c}
+#gears{display:flex;gap:4px}#mid button{background:#ffffff1f;border:2px solid transparent;border-radius:9px;min-height:44px;min-width:44px;padding:3px 10px;font-size:15px;line-height:1.15}#mid button[aria-pressed=true]{background:#fff;color:var(--deep);font-weight:800}#gears button{font-weight:800;font-size:19px!important}
+#hand[aria-pressed=true],#belt[aria-pressed=false]{background:var(--red)!important;color:#fff!important}#belt[aria-pressed=true],#engine[aria-pressed=true]{background:#2f9d61!important;color:#fff!important}
+#left[aria-pressed=true],#right[aria-pressed=true]{background:#ff9d1e!important;color:#1b1a10!important}
+#pedals{display:flex;gap:8px;align-items:end}.ped{position:relative;width:clamp(58px,6.4vw,78px);height:128px;border-radius:12px;background:#0a1c2fd9;color:#fff;overflow:hidden;touch-action:none;cursor:pointer;display:flex;align-items:end;justify-content:center;font-size:14px;padding:6px 2px;user-select:none;text-align:center}.ped i{position:absolute;inset:0 0 auto;background:#4aa3e0}.ped span{position:relative;font-weight:600;overflow-wrap:anywhere;line-height:1.1}#gas{height:146px}
+.lit{outline:4px solid var(--yel)!important;outline-offset:2px;animation:pl 1s infinite alternate}@keyframes pl{to{outline-color:#fff}}
+.demo #dock{pointer-events:none}.demo #dock>*{pointer-events:none}
+#rot{display:none}
+@media(max-width:900px),(max-height:560px){#tell{width:min(300px,34vw);padding:8px 12px}#say{font-size:15px}#do{font-size:16px;padding:6px 10px;margin-top:6px}kbd{display:none}#mid{padding:6px 8px;gap:5px}#mid button{padding:2px 7px;font-size:14px}#kph{font-size:28px}#speed{min-width:66px}.ped{height:104px}#gas{height:118px}#dock{gap:8px;padding:6px 8px 8px}#left span,#right span{display:none}#mid button{min-height:42px}.ped{width:72px;font-size:12px;padding:6px 0}.r1{gap:5px}#speed{min-width:58px}#rpm{width:54px}#gears button{min-width:40px}#wheel{width:112px}.tb button{font-size:14px;padding:4px 10px}#info{font-size:15px}}
+@media(max-width:700px) and (orientation:portrait){#info{padding:5px 10px;gap:8px;font-size:14px;align-items:center}#mir{top:62px;left:50%;gap:6px}#mir div{width:30vw;border-width:3px}#view{display:none}#tell{left:8px;right:8px;width:auto;top:calc(72px + 15vw)}#dock{grid-template-columns:1fr auto}#mid{grid-column:1/3;grid-row:1;width:100%}#wheel{width:128px}#gears button{min-width:44px}}
+</style>
+<div id="hud">
+  <div id="top"><div id="info"><span id="name"></span><span id="clock">0:00</span></div><div class="tb"><button id="skip"></button><button id="view"><span></span></button><button id="sound"><span></span></button><button id="quit"><span></span></button></div></div>
+  <div id="mir" aria-hidden="true"><div id="mL"></div><div id="mC"></div><div id="mR"></div></div>
+  <div id="tell" aria-live="polite"><div id="who"></div><p id="say"></p><div id="do" hidden></div></div>
+  <div id="dock">
+    <div id="wheel" role="img" aria-label="Steering wheel"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="8"/><path d="M12 50h76M50 50v38" stroke="#fff" stroke-width="8"/><circle cx="50" cy="50" r="12" fill="#fff"/><path d="M45 4h10v11h-10z" fill="#ffd23e"/></svg></div>
+    <div id="mid"><div class="r1"><div id="speed"><b id="kph">0</b> <span id="kmh"></span><div id="rpm"><i></i></div></div><div id="gears"></div><button id="back"><span></span></button></div>
+      <div class="r1"><button id="belt"><span></span></button><button id="engine"><span></span></button><button id="hand"><span></span></button><button id="left">◀ <span></span></button><button id="right"><span></span> ▶</button></div></div>
+    <div id="pedals"><div class="ped" id="clutch"><i></i><span></span></div><div class="ped" id="brake"><i></i><span></span></div><div class="ped" id="gas"><i></i><span></span></div></div>
+  </div>
+  <p id="rot"></p>
+</div>
+<div id="toast" role="status"></div>
+
+<style>
+#card{position:fixed;inset:0;z-index:6;background:#08305f99;display:grid;place-items:center;padding:16px;overflow:auto}
+.in{background:#fff;border-radius:16px;padding:26px 28px;width:min(520px,100%);max-height:100%;overflow:auto}.in h2{font-size:30px;line-height:1.08;font-weight:800;margin:0 0 10px;color:var(--blue);text-wrap:balance}.in h3{margin:16px 0 4px;font-size:17px}.in p{margin:0 0 10px}
+.score b{font-size:58px;line-height:1;font-weight:800;color:var(--blue)}.faults{list-style:none;margin:0;padding:0}.faults li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #d5e0ec}.faults b{color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.in button{background:var(--soft);border:0;border-radius:10px;min-height:46px;padding:6px 18px;color:var(--deep);font-weight:600}.in .main{background:var(--blue);color:#fff;font-weight:800}
+.in section{border-top:1px solid #d5e0ec}.in section button{margin-top:8px}.in small{font-weight:400;color:#4b6078}
+.papers label{display:flex;gap:12px;align-items:center;min-height:48px;border-bottom:1px solid #d5e0ec;font-size:18px}.papers input{width:22px;height:22px;accent-color:var(--blue)}
+</style>
+<div id="card" role="dialog" aria-modal="true" hidden></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/strings.js"></script>
+<script src="js/world.js"></script>
+<script src="js/main.js"></script>
+</body></html>

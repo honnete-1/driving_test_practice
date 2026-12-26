@@ -1,0 +1,65 @@
+# The real tests: facts and open questions
+
+Checked on 26 December 2026. Check again before each release.
+
+## Theory (provisoire)
+| Fact | Source |
+|---|---|
+| 20 questions, 20 minutes, pass at 60% (12 of 20) | [1], [2] |
+| Computer picks the questions at random | [2] |
+| Kinyarwanda, English or French. Test Rwf 5,000 | [3] |
+| Provisional licence Rwf 10,000 | [4] |
+
+## Driving test
+| Fact | Source |
+|---|---|
+| Age 18 or over, valid provisional licence | [5], [6] |
+| Bring national ID, provisional licence, proof of payment and Irembo code. A passport is not accepted | [5], [6] |
+| Automatic (B AT) tests only at Busanza, Gahanga, Nyarugenge and Musanze | [6], updated 7 Oct 2026 |
+| Category B: Rwf 55,000 at Busanza with the car included; Rwf 10,000 elsewhere | [6] |
+| Automatic candidates skip gear shifting and the hill start | [7], Sept 2024 |
+| An automatic licence covers automatic cars only | [8] |
+
+## Busanza yard course (from [1], published May 2024)
+Pass mark 80%. Total time 12 min 34 s. Passing leads to a road test.
+
+| Stage | Limits |
+|---|---|
+| Start | Left indicator on, off within 8 m |
+| Slope | Stop 3 to 9 s. Roll back 50 cm at most |
+| Zigzag | No line touched, 1 minute |
+| Roundabout | Yield to vehicles inside, 1 minute |
+| Parallel parking and T-course | Reverse in, wait for the signal, 2 minutes |
+| Gear course (B) | 1st below 20 km/h, 2nd above 20, back to 1st below 20 |
+| Emergency braking | Stop within 2 s of the sound, hazard lights, drive on, 5 s in all |
+| Finish | Right indicator on |
+
+Also: belt on, 20 km/h limit in the yard, do not stall. Skipping a course fails the test.
+On the road, these fail the test: belt worn badly, speeding, ignoring signs, police or the examiner, an accident, or going the wrong way for more than 150 m.
+
+## Law
+Law n° 014/2026 of 6 March 2026 governs road traffic [9]. Article 24: driving instruction is given by an authorised school. Test procedures are set by a Ministerial Order, which we have not seen.
+
+## Not confirmed: ask the police
+- [ ] One outlet reported in June 2026 that a "Mini-Automated System" would run about 80% of the exam from September 2026, with proof of training required [10]. No police confirmation found.
+- [ ] Is "Norvege" the local name for Nyarugenge Site A or Site B? No official page uses it.
+- [ ] Stages, order and pass mark at ordinary sites. A police page says 100%, but it also says automatic cars are not allowed, so it looks old [5].
+- [ ] Points lost for each mistake.
+- [ ] What automatic candidates do at Busanza's slope and gear stages.
+
+## Our practice values, NOT official
+The `COST` table, the 80 pass mark in exam day, the yard sizes (`BAY`, `TBAY`, `REV`, `HILL`), the 2-minute limit on every yard lesson, the 40 km/h road and the stage order.
+
+## Sources
+1. https://police.gov.rw/media/news-detail/news/allyouneedtoknowaboutbusanzaautomateddrivingtestcentre/
+2. https://police.gov.rw/media/news-detail/news/rnp-showcases-new-computer-based-drivers-testing-centres/
+3. https://support.irembo.gov.rw/en/support/solutions/articles/47001234512-how-to-register-for-the-provisional-driving-test
+4. https://support.irembo.gov.rw/en/support/solutions/articles/47001236263-frequently-asked-questions-about-application-for-provisional-driving-license
+5. https://police.gov.rw/services/testing-and-licencing/definitive-driving-licence/
+6. https://support.irembo.gov.rw/en/support/solutions/articles/47001234811-how-to-register-for-the-definitive-driving-test
+7. https://www.newtimes.co.rw/article/19844/news/rwanda/four-things-to-know-as-rwanda-starts-automatic-car-driving-license-tests
+8. https://allafrica.com/stories/202409060446.html
+9. https://police.gov.rw/uploads/tx_download/OG_n___Special_of_10.03.2026__Ikoreshwa_ry_umuhanda.pdf
+10. https://agaciropress.com/rwanda-driving-permit-reforms-2026/
+
+Sources 2, 3, 4, 7, 8 were read as search extracts, not in full.

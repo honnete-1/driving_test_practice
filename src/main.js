@@ -29,7 +29,7 @@ function step(dt, draw = true) {
 }
 function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!app.hold) step(dt);
-  if (S.mode === 'drive' && !document.hidden) { slow += dt; if (++frames === 90) { if (slow / 90 > 0.03) lighter(); slow = frames = 0; } }
+  if (S.mode === 'drive' && !document.hidden) { slow += dt; if (++frames === 90) { if (slow / 90 > 0.03) { const l = lighter(); if (l) toast(`${w.slow} ${w[l]}`); } slow = frames = 0; } }
   requestAnimationFrame(loop);
 }
 // For browser tests, see CLAUDE.md

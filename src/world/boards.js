@@ -18,7 +18,7 @@ export function boardMaker() {
   const finish = group => {
     const make = (q, m) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q.pos, 3)); if (q.uv) g.setAttribute('uv', new T.Float32BufferAttribute(q.uv, 2)); if (q.nor) g.setAttribute('normal', new T.Float32BufferAttribute(q.nor, 3)); g.setIndex(q.ix); g.computeBoundingSphere(); const o = new T.Mesh(g, m); group.add(o); return o; };
     const map = new T.CanvasTexture(canvas); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
-    make(face, new T.MeshBasicMaterial({ map, alphaTest: 0.4 })); make(iron, new T.MeshLambertMaterial({ color: 0x9aa0a4 }));
+    const lit = new T.MeshBasicMaterial({ map, alphaTest: 0.4 }); lit.userData.dusk = 0.55; make(face, lit); make(iron, new T.MeshLambertMaterial({ color: 0x9aa0a4 }));
   };
   return { cell, post, board, finish };
 }

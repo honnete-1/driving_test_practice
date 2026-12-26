@@ -5,6 +5,7 @@ import { AREA, MARK, ROUTE, at, clamp, groundAt } from '../sim/index.js';
 import { addBuildings } from './buildings.js';
 import { addGuides, addPlates, boardMaker } from './boards.js';
 import { addPlants } from './plants.js';
+import { addLamps } from './lamps.js';
 import { signMaker } from './signs.js';
 
 const TILE = 256, WALK = 0.12, DROP = 0.07; // pavement height, and how far the grass sits below the road edge
@@ -19,6 +20,7 @@ export function addArea(kit) {
   const paint = (o, near, more) => new T.MeshLambertMaterial({ ...o, polygonOffset: near > 0, polygonOffsetFactor: -near / 2, polygonOffsetUnits: -near * 8, ...more });
 
   // Draws a mesh tile by tile. All tiles share the same points.
+  const fine = []; // pavements, kerbs, flower beds and lines: too thin to see from far away
   function lay(pos, index, normal, material, order, extra = {}, small = false) {
     const share = { position: new T.BufferAttribute(pos, 3), normal: new T.BufferAttribute(normal, 3), ...extra }, bins = new Map();
     for (let i = 0; i < index.length; i += 3) { const a = index[i] * 3, k = clamp(Math.floor(pos[a] / TILE), 0, tiles - 1) + tiles * clamp(Math.floor(-pos[a + 2] / TILE), 0, tiles - 1); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(index[i], index[i + 1], index[i + 2]); }
@@ -26,7 +28,7 @@ export function addArea(kit) {
     for (const list of bins.values()) {
       const g = new T.BufferGeometry(); for (const k in share) g.setAttribute(k, share[k]); g.setIndex(pos.length / 3 > 65535 ? new T.Uint32BufferAttribute(list, 1) : new T.Uint16BufferAttribute(list, 1));
       const b = new T.Box3(); for (const i of list) b.expandByPoint(v.fromArray(pos, i * 3)); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new T.Sphere());
-      const m = new T.Mesh(g, material); m.renderOrder = order; m.receiveShadow = true; if (small) m.layers.set(1); land.add(m); // layer 1: too small to matter in the mirrors
+      const m = new T.Mesh(g, material); m.renderOrder = order; m.receiveShadow = true; if (small) m.layers.set(1); land.add(m); if (order >= -27) fine.push({ m, b }); // layer 1: too small to matter in the mirrors
     }
   }
   const uvOf = (pos, s) => { const uv = new Float32Array(pos.length / 3 * 2); for (let i = 0, j = 0; i < pos.length; i += 3) { uv[j++] = pos[i] / s; uv[j++] = -pos[i + 2] / s; } return new T.BufferAttribute(uv, 2); };
@@ -107,7 +109,9 @@ export function addArea(kit) {
   const put = (s, name, side = 3.1) => { const q = at(ROUTE, s), x = q.x + Math.sin(q.th) * side, y = q.y - Math.cos(q.th) * side, face = q.th - Math.PI / 2; boards.post(x, y, 2.4); boards.board(x, y, face, boards.cell(name, 256, 256, S[name]), 0.8, 0.8, 2.15, 0.05, false); boards.board(x, y, face, boards.cell('practice', 256, 128, plate), 0.8, 0.4, 1.57); };
   put(22, 'limit'); put(MARK.stop + 0.6, 'stop', 3.4); put(MARK.stop + 40, 'limit'); put(MARK.zebra + 1, 'zebra'); put(MARK.give - 26, 'ring'); put(MARK.give, 'give', 3.4); put(MARK.out + 45, 'limit');
   addPlates(boards, txt); addGuides(boards, txt, s => at(ROUTE, s)); boards.finish(group);
-  group.follow = addPlants(kit, group);
+  const plants = addPlants(kit, group), lamps = addLamps(kit, group);
+  let detail = Infinity; group.reach = level => { detail = level.detail; plants.reach(level); lamps.reach(level); };
+  group.follow = (x, y) => { plants.follow(x, y); lamps.follow(x, y); const u = x - x0, v = y0 - y; for (const { m, b } of fine) m.visible = Math.hypot(Math.max(b.min.x - u, 0, u - b.max.x), Math.max(b.min.z - v, 0, v - b.max.z)) < detail; };
   scene.add(group);
   return group;
 }

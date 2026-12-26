@@ -9,6 +9,7 @@ const plain = (w, h, d) => new T.BoxGeometry(w, h, d);
 
 export function makeOwnCar({ scene, mat, box, pic }, person) {
   const car = makeBody(pic, 0xdfe3e5, true); scene.add(car);
+  car.children.forEach(m => { if (m.isMesh && [car.stickMaterial, ...car.stop, car.blink[-1], car.blink[1]].includes(m.material)) m.layers.set(1); }); // our own lamps cannot be seen in our own mirrors
   const cabin = new T.Group(); car.add(cabin); const q = shell(), stick = shell(), lining = shell(), SEATS = [-0.36, 0.36];
   const picture = (cell, x, y, z, w, h, tilt = 0) => stick.add(new T.PlaneGeometry(w, h), 0xffffff, place(x, y, z, 0, -Math.PI / 2).multiply(place(0, 0, 0, tilt))), cellUV = [], from = [2.6, 0.5, 0];
   const show = (cell, ...a) => { picture(cell, ...a); cellUV.push(cell); };
@@ -43,9 +44,9 @@ export function makeOwnCar({ scene, mat, box, pic }, person) {
   q.add(pad(0.028, 0.078, 0.245, 0.013), BLACK, place(1.425, 1.385, 0, 0, -0.3, 0.08)); q.add(new T.CylinderGeometry(0.008, 0.008, 0.09, 6), BLACK, place(1.45, 1.43, 0, 0, 0, -0.5));
 
   // The roof lining keeps one soft colour: no light reaches it from above
-  lining.sheet((u, v) => roofAt(0.03 + u * 0.94, (v * 2 - 1) * 0.95, 0.035), 6, 6, 0xb9b6ae, { inward: true }); cabin.add(new T.Mesh(lining.geometry(), new T.MeshBasicMaterial({ vertexColors: true })));
+  lining.sheet((u, v) => roofAt(0.03 + u * 0.94, (v * 2 - 1) * 0.95, 0.035), 6, 6, 0xb9b6ae, { inward: true }); { const m = new T.MeshBasicMaterial({ vertexColors: true }); m.userData.dusk = 0.3; cabin.add(new T.Mesh(lining.geometry(), m)); }
   const inside = new T.Mesh(q.geometry(), new T.MeshLambertMaterial({ vertexColors: true })); inside.receiveShadow = true; cabin.add(inside);
-  { const g = stick.geometry(), u = g.attributes.uv; cellUV.forEach(([a, b, c, d], i) => { for (let k = i * 4; k < i * 4 + 4; k++) u.setXY(k, a + (c - a) * u.getX(k), b + (d - b) * u.getY(k)); }); cabin.add(new T.Mesh(g, new T.MeshBasicMaterial({ map: car.stickMaterial.map, color: 0xd8d8d8 }))); }
+  { const g = stick.geometry(), u = g.attributes.uv; cellUV.forEach(([a, b, c, d], i) => { for (let k = i * 4; k < i * 4 + 4; k++) u.setXY(k, a + (c - a) * u.getX(k), b + (d - b) * u.getY(k)); }); const m = new T.MeshBasicMaterial({ map: car.stickMaterial.map, color: 0xd8d8d8 }); m.userData.dusk = 0.75; cabin.add(new T.Mesh(g, m)); }
 
   // Steering wheel, gear lever and handbrake: each moves, so each is its own piece
   const single = (s, p, x, y, z) => { const m = new T.Mesh(s.geometry(), new T.MeshLambertMaterial({ vertexColors: true })); m.position.set(x, y, z); p.add(m); return m; };

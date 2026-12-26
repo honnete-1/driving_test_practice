@@ -7,7 +7,7 @@
     "start": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/lessons.test.js && node tests/area.test.js && node tests/car.test.js",
+    "test": "node tests/lessons.test.js && node tests/area.test.js && node tests/car.test.js && node tests/looks.test.js",
     "build-area": "node tools/build-area.mjs"
   },
   "engines": {

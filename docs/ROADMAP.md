@@ -14,7 +14,8 @@ The goal is one small area at the level of `VISUAL-TARGET.md`, not the whole cit
 - [x] Add the real buildings to that area.
 - [x] Add asphalt, striped kerbs, medians with palms, brick pavements, street plates and green signs.
 - [x] Replace the car with a realistic model, inside and outside, keeping its size in `CAR`.
-- [ ] Low, Medium and High graphics.
+- [x] Low, Medium and High graphics, and a choice of daylight or dusk.
+- [ ] Drive it on a real mid-range Android phone. Not done yet: all speeds so far are from one computer.
 
 Done when: the circulation lesson can be driven on these streets, tests pass, the pictures come close to the reference, and it runs on a real mid-range Android phone.
 

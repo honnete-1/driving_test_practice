@@ -46,5 +46,14 @@ Its page lists these data sources: OpenStreetMap, Copernicus and a Rwanda 10 m e
 
 These are starting targets. Measure on a real phone and adjust them.
 
+Measured on 26 December 2026, driving the whole circulation lesson from the driver's seat at dusk, on a computer:
+
+| | Low | Medium | High |
+|---|---|---|---|
+| Triangles, average and highest | 181,000 / 261,000 | 268,000 / 313,000 | 531,000 / 591,000 |
+| Draw calls, average and highest | 126 / 172 | 187 / 222 | 329 / 375 |
+
+The whole build is 2.1 MB. Low still goes over 150 draw calls in about one picture in five.
+
 ## Check every visual step
 Take the same five pictures each time: driver's seat in the yard, parking from behind, road in daylight, road at dusk, and phone portrait. Compare them with the previous set and with the reference.

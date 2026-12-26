@@ -3,7 +3,7 @@ import { ORDER } from './sim/index.js';
 import { keep, save, setLang, w } from './save.js';
 import { $, S } from './state.js';
 import { wake } from './sound.js';
-import { W3, rings } from './view.js';
+import { W3, graphics, rings, setGraphics, setLight } from './view.js';
 import { esc, hud } from './hud.js';
 import { start } from './lesson.js';
 import { papers } from './results.js';
@@ -16,7 +16,9 @@ export function home() {
     <div class="lang">${[['rw', 'Kinyarwanda'], ['en', 'English']].map(([v, t]) => `<button data-lang="${v}" aria-pressed="${v === save.lang}">${t}</button>`).join('')}</div>
     <h1>${esc(w.title)}</h1><p class="sub">${esc(w.sub)}</p>
     <div class="opts"><div><h2>${esc(w.gearbox)}</h2>${seg('gearbox', [['m', w.manual], ['a', w.auto]], k)}</div>
-    <div><h2>${esc(w.help)}</h2>${seg('help', [['show', w.show], ['guide', w.guide], ['watch', w.watch]], save.help)}<p class="note">${esc(w[save.help + 'N'])}</p></div></div>
+    <div><h2>${esc(w.help)}</h2>${seg('help', [['show', w.show], ['guide', w.guide], ['watch', w.watch]], save.help)}<p class="note">${esc(w[save.help + 'N'])}</p></div>
+    <div><h2>${esc(w.time)}</h2>${seg('time', [['day', w.day], ['dusk', w.dusk]], save.time)}${save.time === 'dusk' ? `<p class="note">${esc(w.duskN)}</p>` : ''}</div>
+    <div><h2>${esc(w.gfx)}</h2>${seg('gfx', [['low', w.low], ['medium', w.medium], ['high', w.high]], graphics())}<p class="note">${esc(w.gfxN)}</p></div></div>
     <h2>${esc(w.lessons)}</h2><ol class="less">${ORDER.map(id => { const b = save.best[k + id], off = id === 'hill' && save.auto; return `<li><button data-go="${id}"><b>${esc(w.st[id])}</b><span>${esc(off ? w.notAuto : w.sd[id])}</span>${b !== undefined ? `<em class="${b >= 80 ? 'ok' : ''}">${b >= 80 ? '✓ ' : ''}${b}</em>` : ''}</button></li>`; }).join('')}</ol>
     <button class="exam" data-exam="1"><b>${esc(w.exam)}</b><span>${esc(w.examN)}</span></button>
     <h2>${esc(w.sites)}</h2><table><thead><tr><th>${esc(w.site)}</th><th>${esc(w.carq)}</th><th>${esc(w.price)}</th></tr></thead><tbody>${[['Busanza', '55,000'], ['Gahanga', '10,000'], ['Nyarugenge', '10,000'], ['Musanze', '10,000']].map(([a, b]) => `<tr><td>${a}</td><td>${esc(w.bothT)}</td><td>Rwf ${b}</td></tr>`).join('')}</tbody></table>
@@ -28,7 +30,7 @@ export function home() {
 }
 $('#home').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset; wake();
-  if (d.lang) { setLang(d.lang); hud(); } else if (d.gearbox) save.auto = d.gearbox === 'a'; else if (d.help) save.help = d.help;
+  if (d.lang) { setLang(d.lang); hud(); } else if (d.gearbox) save.auto = d.gearbox === 'a'; else if (d.help) save.help = d.help; else if (d.time) { save.time = d.time; setLight(d.time); } else if (d.gfx) { save.gfx = d.gfx; setGraphics(d.gfx); }
   else if (d.go) return start(d.go, save.help); else if (d.exam) return papers();
-  keep(); const y = $('#home').scrollTop, sel = d.lang ? `[data-lang="${d.lang}"]` : d.gearbox ? `[data-gearbox="${d.gearbox}"]` : `[data-help="${d.help}"]`; home(); $('#home').scrollTop = y; $('#home').querySelector(sel)?.focus();
+  keep(); const y = $('#home').scrollTop, sel = d.lang ? `[data-lang="${d.lang}"]` : d.gearbox ? `[data-gearbox="${d.gearbox}"]` : d.help ? `[data-help="${d.help}"]` : d.time ? `[data-time="${d.time}"]` : `[data-gfx="${d.gfx}"]`; home(); $('#home').scrollTop = y; $('#home').querySelector(sel)?.focus();
 });

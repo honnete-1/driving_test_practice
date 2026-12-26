@@ -30,9 +30,26 @@ function readBuildings({ bPts, bInfo }, x0, y0, size) {
 let walls = new Map();
 export const inBuilding = (x, y) => (walls.get(Math.floor(x / 16) * 10000 + Math.floor(y / 16)) || []).some(p => { let k = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) k = !k; return k; });
 
-// The tree trunks around a point
+// The tree trunks and lamp posts around a point
 let trunks = new Map();
 export const treesNear = (x, y) => [-1, 0, 1].flatMap(a => [-1, 0, 1].flatMap(b => trunks.get((Math.floor(x / 16) + a) * 10000 + Math.floor(y / 16) + b) || []));
+
+// Street lamps: one about every 30 m behind the striped kerbs, never on a road, in a building or against a tree. Their places are ours, not from the map
+function placeLamps({ kerb: k, asphaltV: V, asphaltI: I }, { step, plates, x0, y0 }, trees) {
+  const out = [], grid = new Map(), cell = (x, y) => Math.floor(x / 4) * 100000 + Math.floor(y / 4), around = (x, y) => [-1, 0, 1].flatMap(a => [-1, 0, 1].flatMap(b => grid.get(cell(x + a * 4, y + b * 4)) || []));
+  const strips = []; for (let i = 0; i < k.length; i += 10) { const [ax, ay, bx, by, cx, cy] = Array.from(k.subarray(i, i + 6), v => v / step), l = Math.hypot(bx - ax, by - ay), w = Math.hypot(cx - ax, cy - ay); if (!l || !w) continue; const s = { x: ax + x0 + AREA_X, y: ay + y0, ex: bx + x0 + AREA_X, ey: by + y0, l, nx: (cx - ax) / w, ny: (cy - ay) / w, striped: !!k[i + 9] }, c = cell(s.x, s.y); strips.push(s); if (!grid.has(c)) grid.set(c, []); grid.get(c).push(s); }
+  let run = 0, last = null;
+  for (const s of strips) {
+    if (!last || !s.striped || Math.hypot(s.x - last.ex, s.y - last.ey) > 0.3) run = 18; last = s; run += s.l; if (!s.striped || run < 30) continue;
+    const x = s.x + s.nx * 0.85, y = s.y + s.ny * 0.85, by = around(x, y).map(q => ({ q, d: Math.hypot(q.x - x, q.y - y) })).sort((a, b) => a.d - b.d)[0];
+    if (by.d < 0.6 || (x - by.q.x) * by.q.nx + (y - by.q.y) * by.q.ny < 0.5 || inBuilding(x, y) || trees.some(t => Math.hypot(t.x - x, t.y - y) < 2) || plates.some(p => Math.hypot(p.x + AREA_X - x, p.y - y) < 2) || out.some(t => Math.hypot(t.x - x, t.y - y) < 16)) continue; // try again at the next piece of kerb
+    out.push({ x, y, to: Math.atan2(-s.ny, -s.nx) }); run = 0;
+  }
+  // Last check: leave out any that ended up on asphalt, for example where two roads join
+  const onRoad = new Set(), P = out.map(t => [(t.x - AREA_X - x0) * step, (t.y - y0) * step]);
+  for (let i = 0; i < I.length; i += 3) { const [ax, ay, bx, by, cx, cy] = [0, 1, 2].flatMap(j => [V[I[i + j] * 2], V[I[i + j] * 2 + 1]]), lx = Math.min(ax, bx, cx), hx = Math.max(ax, bx, cx), ly = Math.min(ay, by, cy), hy = Math.max(ay, by, cy); P.forEach(([x, y], j) => { if (x < lx - 60 || x > hx + 60 || y < ly - 60 || y > hy + 60) return; const s = [[ax, ay, bx, by], [bx, by, cx, cy], [cx, cy, ax, ay]].map(([a, b, c, d]) => (c - a) * (y - b) - (d - b) * (x - a)); if (s.every(v => v >= -60) || s.every(v => v <= 60)) onRoad.add(j); }); }
+  return out.filter((t, j) => !onRoad.has(j) && [ROUTE, ONCOMING, CROSSER].every(q => near(q, t.x, t.y).d > 2));
+}
 
 export function loadArea(buffer) {
   const n = new DataView(buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, n))), d = {};
@@ -48,6 +65,8 @@ export function loadArea(buffer) {
   // Where the crossing traffic in the roundabout meets the learner's path
   let s = MARK.give; while (s < MARK.out) { const q = at(ROUTE, s), m = near(CROSSER, q.x, q.y); if (m.d < 0.9) { MARK.merge = m.s; break; } s += 0.5; }
   const trees = []; trunks = new Map(); for (let i = 0; i < d.trees.length; i += 4) { const t = { x: d.trees[i] / 10 + AREA_X, y: d.trees[i + 1] / 10, kind: d.trees[i + 2], size: d.trees[i + 3] / 100 }, k = Math.floor(t.x / 16) * 10000 + Math.floor(t.y / 16); trees.push(t); if (!trunks.has(k)) trunks.set(k, []); trunks.get(k).push(t); }
-  AREA = { head, d, x0, y0, size, trees, buildings: readBuildings(d, x0, y0, size) };
+  const buildings = readBuildings(d, x0, y0, size), lamps = placeLamps(d, head, trees);
+  for (const t of lamps) { const k = Math.floor(t.x / 16) * 10000 + Math.floor(t.y / 16); if (!trunks.has(k)) trunks.set(k, []); trunks.get(k).push(t); }
+  AREA = { head, d, x0, y0, size, trees, lamps, buildings };
   return AREA;
 }

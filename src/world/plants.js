@@ -2,8 +2,9 @@
 // Near the car they have a full shape; far away each tree is two crossed pictures. Every kind is one draw call.
 import * as T from 'three';
 import { AREA, groundAt } from '../sim/index.js';
+import { LEVELS } from '../quality.js';
 
-const NEAR = 52, SHADE = 34, FLOWERS = 42, STEP = 7; // metres: full shapes, those that cast a shadow, flowers, and how far the car moves before we choose again
+const STEP = 7; // metres the car moves before we choose again what is near
 const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 // Places in the shared picture: x, y, width, height, in parts of the whole. y counts from the bottom
 const BOX = { frond: [0, 0.5, 0.25, 0.5], bark: [0.25, 0.5, 0.125, 0.5], leaves: [0.5, 0.5, 0.5, 0.5], palm: [0, 0, 0.25, 0.5], tree: [0.25, 0, 0.375, 0.5], bloom: [0.625, 0, 0.375, 0.25] };
@@ -51,20 +52,20 @@ export function addPlants({ pic }, group) {
   // Leaves let light through, so both sides are lit the same way
   leafy.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); };
   const kind = (g, n, shade) => { const q = new T.InstancedMesh(g, leafy, Math.max(1, n)); q.count = 0; q.frustumCulled = false; q.castShadow = shade; q.setColorAt(0, tint.set(0xffffff)); q.instanceMatrix.setUsage(T.DynamicDrawUsage); q.instanceColor.setUsage(T.DynamicDrawUsage); group.add(q); return q; };
-  const palm = palmNear(), broad = broadNear(), near = [kind(palm, 90, false), kind(broad, 90, false)], close = [kind(palm, 60, true), kind(broad, 60, true)], far = [kind(crossed('palm', 5.6, 8.1), trees.length, false), kind(crossed('tree', 4.7, 6.6), trees.length, false)];
+  const count = [0, 1].map(k => trees.filter(t => t.kind === k).length), palm = palmNear(), broad = broadNear(), near = [palm, broad].map((g, i) => kind(g, count[i], false)), close = [palm, broad].map((g, i) => kind(g, count[i], true)), far = [kind(crossed('palm', 5.6, 8.1), trees.length, false), kind(crossed('tree', 4.7, 6.6), trees.length, false)];
   const put = (q, x, y, z, a, s, c) => { if (q.count >= q.instanceMatrix.count) return false; q.setMatrixAt(q.count, M.compose(P.set(x, z, -y), Q.setFromAxisAngle(UP, a), Z.setScalar(s))); q.setColorAt(q.count++, c); return true; };
   const all = trees.map((t, i) => ({ ...t, z: groundAt(t.x, t.y) - 0.12, a: i * 1.7, c: new T.Color().setHSL(0.18 + (i * 7 % 10) / 90, 0.25, 0.74 + (i * 3 % 10) / 45) }));
 
   // Flowers stand on the bed surfaces, about one plant for every half square metre
   const v = d.bedV, ix = d.bedI, rnd = seeded(5), plants = [], S = [0xffffff, 0xff6a5a, 0xff9ac4, 0xffd34a, 0xf2f0ff, 0xe2559a].map(c => new T.Color(c)); let owed = 0;
   for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [0, 1, 2].map(k => [v[ix[i + k] * 2] / head.step + x0, v[ix[i + k] * 2 + 1] / head.step + y0]); owed += Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])); for (; owed > 1; owed--) { let f = rnd(), g = rnd(); if (f + g > 1) { f = 1 - f; g = 1 - g; } const x = a[0] + (b[0] - a[0]) * f + (c[0] - a[0]) * g, y = a[1] + (b[1] - a[1]) * f + (c[1] - a[1]) * g; plants.push({ x, y, z: groundAt(x, y) + 0.06, a: rnd() * 3, s: 0.75 + rnd() * 0.5, c: S[Math.floor((Math.sin(x * 0.21) + Math.cos(y * 0.17) + 2 + rnd() * 0.8) * 1.24) % S.length] }); } }
-  const flowers = kind(crossed('bloom', 0.95, 0.42, true), 900, false); flowers.layers.set(1); // not in the mirrors
+  const flowers = kind(crossed('bloom', 0.95, 0.42, true), plants.length, false); flowers.layers.set(1); // not in the mirrors
 
-  let lx = 1e9, ly = 1e9;
-  return function follow(x, y) { // choose what is near, only after the car has moved a little
+  let lx = 1e9, ly = 1e9, reach = LEVELS.medium;
+  return { reach(level) { reach = level; lx = 1e9; }, follow(x, y) { // choose what is near, only after the car has moved a little
     if (Math.hypot(x - lx, y - ly) < STEP) return; lx = x; ly = y; for (const q of [...close, ...near, ...far, flowers]) q.count = 0;
-    for (const t of all) { const l = Math.hypot(t.x - x, t.y - y), to = l < SHADE ? close : l < NEAR ? near : far; if (!put(to[t.kind], t.x, t.y, t.z, t.a, t.size, t.c)) put(far[t.kind], t.x, t.y, t.z, t.a, t.size, t.c); }
-    for (const f of plants) if (Math.abs(f.x - x) < FLOWERS && Math.abs(f.y - y) < FLOWERS) put(flowers, f.x, f.y, f.z, f.a, f.s, f.c);
+    for (const t of all) { const l = Math.hypot(t.x - x, t.y - y), to = l < reach.shade ? close : l < reach.trees ? near : far; if (!put(to[t.kind], t.x, t.y, t.z, t.a, t.size, t.c)) put(far[t.kind], t.x, t.y, t.z, t.a, t.size, t.c); }
+    for (const f of plants) if (Math.abs(f.x - x) < reach.flowers && Math.abs(f.y - y) < reach.flowers) put(flowers, f.x, f.y, f.z, f.a, f.s, f.c);
     for (const q of [...close, ...near, ...far, flowers]) { q.instanceMatrix.needsUpdate = q.instanceColor.needsUpdate = true; q.visible = q.count > 0; }
-  };
+  } };
 }

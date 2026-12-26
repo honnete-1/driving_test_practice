@@ -2,6 +2,7 @@
 // Each tile of the city is one mesh, and all walls and roofs share one stack of small pictures, so phones draw it in few calls.
 import * as T from 'three';
 import { AREA, groundAt } from '../sim/index.js';
+import { NIGHT } from './light.js';
 
 const LAYER = { plaster: 0, brick: 1, office: 2, glass: 3, balcony: 4, iron: 5, tiles: 6, slab: 7, plain: 8 }, PX = 256;
 const C = list => list.map(c => new T.Color(c));
@@ -32,9 +33,16 @@ function pictures() {
 function wallMaterial() {
   const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), pics = { value: pictures() };
   m.onBeforeCompile = s => {
-    s.uniforms.pics = pics;
+    s.uniforms.pics = pics; s.uniforms.night = NIGHT;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 cell; varying vec3 vCell;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCell = cell;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DArray pics; varying vec3 vCell;').replace('#include <color_fragment>', 'vec4 pic = texture(pics, vCell); diffuseColor.rgb *= mix(pic.rgb, pic.rgb * vColor.rgb, pic.a);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DArray pics; uniform float night; varying vec3 vCell;').replace('#include <color_fragment>', 'vec4 pic = texture(pics, vCell); diffuseColor.rgb *= mix(pic.rgb, pic.rgb * vColor.rgb, pic.a);')
+      // At dusk about half of the rooms have a light on. Panes are the dark blue parts of the pictures
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (night > 0.5 && vCell.z < 4.5) {
+          float glassy = step(2.5, vCell.z) * step(vCell.z, 3.5), pane = max(step(pic.a, 0.04) * step(pic.r + 0.01, pic.b) * step(pic.b, 0.25), glassy * step(pic.r + 0.02, pic.b));
+          vec2 room = floor(vec2(vCell.x * (glassy > 0.5 ? 2.0 : 1.0), vCell.y)); float r = fract(sin(dot(room, vec2(12.99, 78.23)) + dot(vColor.rgb, vec3(37.7, 91.3, 17.1))) * 43758.5);
+          totalEmissiveRadiance += pane * step(0.52, r) * mix(vec3(1.0, 0.36, 0.07), vec3(0.9, 0.62, 0.32), fract(r * 7.0)) * (0.4 + 0.45 * fract(r * 13.0));
+        }`);
   };
   return m;
 }
@@ -79,6 +87,6 @@ function dome({ x, y, r, height }, east) {
   const sky = k.createLinearGradient(0, 0, 0, 512); sky.addColorStop(0, '#8fa6b1'); sky.addColorStop(1, '#4d626e'); k.fillStyle = sky; k.fillRect(0, 0, 1024, 512);
   k.strokeStyle = '#e8e2d2'; for (const [n, w, lean] of [[14, 13, 300], [28, 3, -420]]) { k.lineWidth = w; for (let i = -n; i < n * 2; i++) { k.beginPath(); k.moveTo(i * 1024 / n, 512); k.lineTo(i * 1024 / n + lean, 0); k.stroke(); } } k.lineWidth = 5; for (let i = 1; i < 12; i++) { k.beginPath(); k.moveTo(0, i * 43); k.lineTo(1024, i * 43); k.stroke(); }
   const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.wrapS = T.RepeatWrapping; map.anisotropy = 4;
-  const shape = [[1, 0], [1.03, 0.12], [1.01, 0.28], [0.93, 0.46], [0.79, 0.64], [0.6, 0.79], [0.38, 0.91], [0.17, 0.98], [0.001, 1]].map(([a, b]) => new T.Vector2(a * r, b * (height - 5))), shell = new T.Mesh(new T.LatheGeometry(shape, 48), new T.MeshLambertMaterial({ map, side: T.DoubleSide }));
+  const shape = [[1, 0], [1.03, 0.12], [1.01, 0.28], [0.93, 0.46], [0.79, 0.64], [0.6, 0.79], [0.38, 0.91], [0.17, 0.98], [0.001, 1]].map(([a, b]) => new T.Vector2(a * r, b * (height - 5))), shell = new T.Mesh(new T.LatheGeometry(shape, 48), new T.MeshLambertMaterial({ map, side: T.DoubleSide, emissive: 0x000000, emissiveMap: map })); shell.material.userData.dusk = 0x6b5a3c;
   shell.position.y = 5; const foot = new T.Mesh(new T.CylinderGeometry(r * 1.06, r * 1.06, 9, 48), new T.MeshLambertMaterial({ color: 0xd9d2c2 })); foot.position.y = 0.6; g.add(shell, foot); g.position.set(x + east, groundAt(x + east, y), -y); return g;
 }

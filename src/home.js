@@ -7,6 +7,8 @@ import { W3, graphics, rings, setGraphics, setLight } from './view.js';
 import { esc, hud } from './hud.js';
 import { start } from './lesson.js';
 import { papers } from './results.js';
+import { openTour } from './tour.js';
+import { CARS } from './world/models.js';
 
 const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${esc(w[name])}">${opts.map(([v, t]) => `<button data-${name}="${v}" aria-pressed="${v === cur}">${esc(t)}</button>`).join('')}</div>`;
 export function home() {
@@ -15,7 +17,8 @@ export function home() {
   $('#home').innerHTML = `
     <div class="lang">${[['rw', 'Kinyarwanda'], ['en', 'English']].map(([v, t]) => `<button data-lang="${v}" aria-pressed="${v === save.lang}">${t}</button>`).join('')}</div>
     <h1>${esc(w.title)}</h1><p class="sub">${esc(w.sub)}</p>
-    <div class="opts"><div><h2>${esc(w.gearbox)}</h2>${seg('gearbox', [['m', w.manual], ['a', w.auto]], k)}</div>
+    <div class="opts"><div><h2>${esc(w.car)}</h2>${seg('car', CARS.map(k => [k, w.cars[k]]), save.car)}<p class="note">${esc(w.carN)}</p><button class="know" data-know="1">${esc(w.know)}</button></div>
+    <div><h2>${esc(w.gearbox)}</h2>${seg('gearbox', [['m', w.manual], ['a', w.auto]], k)}</div>
     <div><h2>${esc(w.help)}</h2>${seg('help', [['show', w.show], ['guide', w.guide], ['watch', w.watch]], save.help)}<p class="note">${esc(w[save.help + 'N'])}</p></div>
     <div><h2>${esc(w.time)}</h2>${seg('time', [['day', w.day], ['dusk', w.dusk]], save.time)}${save.time === 'dusk' ? `<p class="note">${esc(w.duskN)}</p>` : ''}</div>
     <div><h2>${esc(w.gfx)}</h2>${seg('gfx', [['low', w.low], ['medium', w.medium], ['high', w.high]], graphics())}<p class="note">${esc(w.gfxN)}</p></div></div>
@@ -30,7 +33,7 @@ export function home() {
 }
 $('#home').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset; wake();
-  if (d.lang) { setLang(d.lang); hud(); } else if (d.gearbox) save.auto = d.gearbox === 'a'; else if (d.help) save.help = d.help; else if (d.time) { save.time = d.time; setLight(d.time); } else if (d.gfx) { save.gfx = d.gfx; setGraphics(d.gfx); }
+  if (d.lang) { setLang(d.lang); hud(); } else if (d.gearbox) save.auto = d.gearbox === 'a'; else if (d.help) save.help = d.help; else if (d.car) { save.car = d.car; W3.setCar(d.car); } else if (d.know) return openTour(true); else if (d.time) { save.time = d.time; setLight(d.time); } else if (d.gfx) { save.gfx = d.gfx; setGraphics(d.gfx); }
   else if (d.go) return start(d.go, save.help); else if (d.exam) return papers();
-  keep(); const y = $('#home').scrollTop, sel = d.lang ? `[data-lang="${d.lang}"]` : d.gearbox ? `[data-gearbox="${d.gearbox}"]` : d.help ? `[data-help="${d.help}"]` : d.time ? `[data-time="${d.time}"]` : `[data-gfx="${d.gfx}"]`; home(); $('#home').scrollTop = y; $('#home').querySelector(sel)?.focus();
+  keep(); const y = $('#home').scrollTop, sel = d.lang ? `[data-lang="${d.lang}"]` : d.gearbox ? `[data-gearbox="${d.gearbox}"]` : d.help ? `[data-help="${d.help}"]` : d.car ? `[data-car="${d.car}"]` : d.time ? `[data-time="${d.time}"]` : `[data-gfx="${d.gfx}"]`; home(); $('#home').scrollTop = y; $('#home').querySelector(sel)?.focus();
 });

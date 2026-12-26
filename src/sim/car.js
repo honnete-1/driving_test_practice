@@ -1,7 +1,7 @@
 // Car size, physics and the ground it drives on. No drawing here, so it also runs in Node.
 // Plan coordinates in metres: x east, y north. The car's position is its rear axle.
 export const CAR = { L: 2.5, front: 3.3, rear: -0.75, half: 0.85, mass: 1050, wheel: 0.29, maxSteer: 0.61 };
-const RATIO = { R: -14, N: 0, 1: 14.5, 2: 8, 3: 5.3 };
+const RATIO = { R: -14, N: 0, 1: 14.5, 2: 8, 3: 5.3, 4: 4, 5: 3.2 };
 const G = 9.81;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
@@ -20,7 +20,7 @@ export const setAreaHeight = f => { areaHeight = f; };
 export const groundAt = (x, y) => (areaHeight && x > 1500 ? areaHeight(x, y) : y > HILL.y0 - 0.3 && y < HILL.y1 + 0.3 ? hillAt(x) : 0);
 
 export function newCar(p) {
-  return { x: p.x, y: p.y, th: p.th || 0, v: 0, steer: 0, thr: 0, brk: 0, clu: 0, hb: true, gear: 'N', belt: false, on: false, we: 0, ind: 0, ev: [] };
+  return { x: p.x, y: p.y, th: p.th || 0, v: 0, steer: 0, thr: 0, brk: 0, clu: 0, hb: true, gear: 'N', belt: false, on: false, we: 0, ind: 0, haz: false, lamp: false, wipe: false, ev: [] };
 }
 export const slopeOf = s => (groundAt(s.x + Math.cos(s.th) * CAR.L, s.y + Math.sin(s.th) * CAR.L) - groundAt(s.x, s.y)) / CAR.L;
 

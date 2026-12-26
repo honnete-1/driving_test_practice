@@ -25,10 +25,12 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/state.js`, `src/save.js` | What is happening now (`S`), and what the device remembers |
 | `src/home.js`, `src/lesson.js`, `src/results.js` | Home screen, starting a lesson, result cards and exam day |
 | `src/hud.js`, `src/controls.js`, `src/sound.js` | Dashboard, inputs, sound |
+| `src/tour.js` | "Know the car": looks at one part at a time and says what it does |
+| `src/icons.js` | Pictures for the buttons and the warning lamps |
 | `src/view.js` | Renderer, cameras, mirrors, changing the graphics level and the time of day |
 | `src/quality.js` | What Low, Medium and High mean, in one table |
 | `src/roads.js` | Fetches the real roads while the learner is on the home screen |
-| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `own-car` the learner's car inside, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there |
+| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there |
 | `tools/build-area.mjs`, `tools/buildings.mjs`, `tools/street.mjs`, `tools/areas/kcc.json` | Makes an area file. The route, the practice stop, the crossing and the green signs are set in the json file |
 
 Things that are easy to get wrong:
@@ -42,9 +44,12 @@ Things that are easy to get wrong:
 - The world's parts share one seeded random list, so changing the build order in `src/world/index.js` changes the city.
 - The three mirror pictures are drawn once each, then shown twice: in the boxes at the top and on the car's own mirror glass. `tests/car.test.js` checks the car's size and the way the mirrors face.
 - To light something only at dusk, set `object.userData.evening = true`. An unlit picture gets darker at dusk with `material.userData.dusk = 0.5`. Real lights are slow: there is only the sun and one headlight beam, everything else is a glow picture.
+- All three cars keep the size in `CAR`, so the lessons fit each one. The 4x4's body and cabin sit higher by `own.lift`: add it to every height inside the car.
+- `W3.car`, `W3.own` and `W3.glasses` change when the learner chooses another car. Read them each time, do not keep them.
+- The dials are painted once. Lamps and numbers only move to another part of that picture. Do not paint a canvas while driving, it makes phones stutter.
 - Phones start on Low and everything else on Medium. A slow device steps down by itself, for that visit only.
 - Things on layer 1 are not drawn in the mirrors. Use it for what is too small or too far to see there.
-- `window.app` is there for browser tests: `app.start('parking','guide')`, `app.step(1/60, false)`.
+- `window.app` is there for browser tests: `app.start('parking','guide')`, `app.step(1/60, false)`, `app.openTour()`.
 
 ## Rules
 1. **Never present a guess as an official rule.** Anything not confirmed in `docs/TEST-RULES.md` is labelled as practice in the app.

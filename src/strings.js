@@ -2,14 +2,15 @@
 export const WORDS = {
   en: {
     title: 'Practise the Kigali driving test', sub: 'A teacher sits beside you, shows you each move, then lets you drive alone.',
-    gearbox: 'Your car', manual: 'Manual', auto: 'Automatic', help: 'Teacher’s help', show: 'Show me', guide: 'Guide me', watch: 'Drive alone',
+    car: 'Your car', cars: { hatch: 'Small car', saloon: 'Saloon', suv: '4x4' }, carN: 'Each car looks different inside and outside. All three drive the same way and have the same length.', know: 'Know the car: see what each part does',
+    gearbox: 'Gearbox', manual: 'Manual', auto: 'Automatic', help: 'Teacher’s help', show: 'Show me', guide: 'Guide me', watch: 'Drive alone',
     showN: 'The teacher drives. Watch the wheel and pedals.', guideN: 'You drive. The teacher tells you every move.', watchN: 'You drive with no help, then see your mistakes.',
     time: 'Time of day', day: 'Daylight', dusk: 'Dusk', duskN: 'Extra practice. The car’s lights come on by themselves, and the marks stay the same.',
     gfx: 'Graphics', low: 'Low', medium: 'Medium', high: 'High', gfxN: 'Low is best for phones. High needs a strong computer. If the game is slow, it goes one step down by itself.', slow: 'Your device was slow. Graphics are now:',
     lessons: 'Choose a lesson', exam: 'Exam day', examN: 'An officer, all stages, no help', begin: 'Start', notAuto: 'Not in the automatic exam', passed: 'Passed alone', best: 'Best',
     sites: 'Where you can take the test', sitesN: 'Irembo, updated 7 October 2026. Automatic tests are held only at these four sites. Check the slot and price on Irembo before you pay.', site: 'Test site', price: 'Category B price', carq: 'Car types', bothT: 'Manual, automatic',
     busN: 'At Busanza the price includes the car. It also has stages this demo does not have yet: zigzag, gear change and emergency braking.', sample: 'Practice yard, not a copy of a real one. Not an official police service. Scores are practice estimates.',
-    keys: 'Keyboard', keyList: [['↑ ↓', 'gas, brake'], ['← →', 'steering'], ['C', 'clutch (hold)'], ['F', 'clutch at biting point'], ['1 2 3 N R', 'gears'], ['P D N R', 'automatic'], ['Space', 'handbrake'], ['B', 'belt'], ['E', 'engine'], ['Q W', 'left, right signal'], ['X', 'straighten wheel'], ['V', 'change view'], ['Z', 'look back']],
+    keys: 'Keyboard', keyList: [['↑ ↓', 'gas, brake'], ['← →', 'steering'], ['C', 'clutch (hold)'], ['F', 'clutch at biting point'], ['1 to 5, N R', 'gears'], ['P D N R', 'automatic'], ['Space', 'handbrake'], ['B', 'belt'], ['E', 'engine'], ['Q W', 'left, right signal'], ['L O K H', 'lights, wipers, hazard lights, horn'], ['X', 'straighten wheel'], ['V', 'change view'], ['Z', 'look back']],
     st: { reverse: 'Reverse between cones', parking: 'Parking', tcross: 'T-cross', hill: 'Démarrage (hill start)', road: 'Circulation' },
     sd: { reverse: 'Go back in a straight line', parking: 'Reverse into a roadside space', tcross: 'Reverse into the T and leave', hill: 'Stop uphill, then go without rolling', road: 'Drive on the road with traffic' },
     ph: {
@@ -26,13 +27,36 @@ export const WORDS = {
     papers: 'Your papers, please', papersN: 'Choose what you bring to the test.', id: 'National ID card', prov: 'Valid provisional licence', code: 'Irembo code and proof of payment', pass: 'Passport', go: 'Hand them over', noPapers: 'The officer cannot let you take the test. You need your national ID, a valid provisional licence, and your Irembo code with proof of payment. A passport is not accepted.',
     off1: 'Good morning. I am your examiner. Get ready, then we begin.', off2: 'Fasten your seat belt before you move.', offS: { reverse: 'Reverse between the cones and stop at the end.', parking: 'Park in the space on your right, then leave.', tcross: 'Reverse into the T on your left, then leave to the left.', hill: 'Drive up the hill. Stop before the white line, wait, then go.', road: 'Follow the road. Turn right at the STOP sign, then left at the roundabout. Obey the signs.' },
     pass1: 'You passed this practice exam', fail1: 'Not yet. Practise and come back', passN: 'You need 80 here to pass. This is our practice mark, not an official one.', learn: 'Practise this', stage: 'Stage', notReached: 'not reached',
-    belt: 'Belt', engine: 'Engine', hand: 'Handbrake', left: 'Left', right: 'Right', view: 'View', back: 'Look back', quit: 'Leave', gas: 'Gas', brake: 'Brake', clutch: 'Clutch', kmh: 'km/h', v: { drive: 'Driver', chase: 'Behind', top: 'Above' }, sound: 'Sound', on: 'on', offw: 'off', teacher: 'Teacher', officer: 'Examiner', rotate: 'Turn your phone sideways for a wider view.', noGl: 'This browser cannot show 3D. Try the latest Chrome, Edge or Safari.', loading: 'Loading Kigali',
+    names: 'What is this?', prev: 'Back', nextP: 'Next', close: 'Close', btn: { belt: 'Belt', engine: 'Engine', hand: 'Handbrake', left: 'Left', right: 'Right', lights: 'Lights', wipe: 'Wipers', hazard: 'Hazard', horn: 'Horn', back: 'Look back' },
+    parts: {
+      wheel: ['Steering wheel', 'Turns the front wheels. Hold it with both hands, one on each side. When the yellow mark is at the top, the wheels are straight.'],
+      signal: ['Signal lever', 'Down for left, up for right. Signal before you turn, change lane or move off, so others know what you will do.'],
+      wipe: ['Wiper lever', 'Moves the wipers that clean the windscreen. Use it in rain, so you can see the road.'],
+      horn: ['Horn', 'Press the middle of the steering wheel to warn others of danger.'],
+      speedo: ['Speedometer', 'Shows how fast you go, in kilometres per hour.'],
+      rev: ['Rev counter', 'Shows how fast the engine turns. Very low, and a manual car may stall. Near the red part, change to a higher gear.', 'Shows how fast the engine turns. An automatic car changes gear for you, so you only need to keep it out of the red part.'],
+      lamps: ['Warning lamps', 'Red means danger or not ready: seat belt open, handbrake on, battery, oil. If battery or oil stays red with the engine running, stop somewhere safe and get help.'],
+      start: ['Start button', 'Starts and stops the engine. Start in N, or with the clutch pressed. Many older cars use a key instead.', 'Starts and stops the engine. Put the lever in P or N and hold the brake first. Many older cars use a key instead.'],
+      hazard: ['Hazard lights', 'All signals flash together. They warn others when your car is stopped in a dangerous place.'],
+      gear: ['Gear lever', '1 to move off, then higher gears as you go faster. R goes back. N is no gear. Press the clutch every time you move it.', 'P for parked, R to go back, N for no gear, D to drive. Hold the brake when you move it out of P, or into R or D.'],
+      hand: ['Handbrake', 'Keeps the car still when you are parked, or stopped on a hill. Pull it up to hold. Release it fully before you drive.'],
+      clutch: ['Clutch', 'Left pedal, left foot. It separates the engine from the wheels. Press it fully to change gear, and let it up slowly to move off.'],
+      brake: ['Brake', 'Middle pedal, right foot. Slows and stops the car. Press it gently, then more if you need to.', 'Left pedal, right foot. Slows and stops the car. Press it gently, then more if you need to.'],
+      gas: ['Gas', 'Right pedal, right foot. Press it gently to go faster. The same foot moves between gas and brake.'],
+      belt: ['Seat belt', 'Fasten it before the car moves. The clip turns green here when it is closed.'],
+      mC: ['Inside mirror', 'Shows what is behind you. Set it before you drive, so you see the whole back window.'],
+      mL: ['Left mirror', 'Shows the left side behind you. Check it before you signal, turn left or leave the roadside.'],
+      mR: ['Right mirror', 'Shows the right side behind you. Things in it can look farther than they are, so also look over your shoulder.']
+    },
+    belt: 'Belt', engine: 'Engine', hand: 'Handbrake', left: 'Left', right: 'Right', view: 'View', back: 'Look back', quit: 'Leave', gas: 'Gas', brake: 'Brake', clutch: 'Clutch', kmh: 'km/h', v: { drive: 'Inside', chase: 'Outside', top: 'Above' }, sound: 'Sound', on: 'on', offw: 'off', teacher: 'Teacher', officer: 'Examiner', rotate: 'Turn your phone sideways for a wider view.', noGl: 'This browser cannot show 3D. Try the latest Chrome, Edge or Safari.', loading: 'Loading Kigali',
     roadLoad: 'Loading the real roads…', roadFail: 'The roads did not load. Check your internet, then press here.',
     roadN: 'Circulation uses real roads, hills and buildings near the Kigali Convention Centre. Building colours, windows, roofs and some heights are our estimates. Street names and a few trees are from the map. We added the other trees, the street lamps, the flowers, the painted kerbs, the name plates and the green signs. We also added every road sign, the stop line and the crossing on the route for practice. The real street may be different.', mapN: 'Map, buildings and heights'
   },
   rw: {
     title: 'Itoze ikizamini cyo gutwara i Kigali', sub: 'Umwarimu yicaye iruhande rwawe, akwereka buri ntambwe, hanyuma ukitwara wenyine.',
-    gearbox: 'Imodoka yawe', manual: 'Manuwali', auto: 'Otomatike', help: 'Ubufasha bw’umwarimu', show: 'Nyereka', guide: 'Nyobora', watch: 'Nitware njyenyine',
+    // REVIEW: the next line, and below: parts, btn, names, v
+    car: 'Imodoka yawe', cars: { hatch: 'Into', saloon: 'Ivatiri', suv: 'Jipe' }, carN: 'Buri modoka iratandukanye imbere n’inyuma. Zose uko ari eshatu zitwarwa kimwe kandi zireshya.', know: 'Menya imodoka: reba akamaro ka buri gice',
+    gearbox: 'Vitesi', manual: 'Manuwali', auto: 'Otomatike', help: 'Ubufasha bw’umwarimu', show: 'Nyereka', guide: 'Nyobora', watch: 'Nitware njyenyine',
     showN: 'Umwarimu aratwara. Itegereze volant na pedali.', guideN: 'Ni wowe utwara. Umwarimu akubwira buri ntambwe.', watchN: 'Utwara nta bufasha, hanyuma ukareba amakosa yawe.',
     // REVIEW: the next two lines (time of day and graphics)
     time: 'Igihe cy’umunsi', day: 'Ku manywa', dusk: 'Ku mugoroba', duskN: 'Ni imyitozo y’inyongera. Amatara y’imodoka yiyatsa ubwayo, kandi amanota ntahinduka.',
@@ -40,7 +64,7 @@ export const WORDS = {
     lessons: 'Hitamo isomo', exam: 'Umunsi w’ikizamini', examN: 'Umupolisi, ibyiciro byose, nta bufasha', begin: 'Tangira', notAuto: 'Ntirimo mu kizamini cya otomatike', passed: 'Waratsinze wenyine', best: 'Amanota meza',
     sites: 'Aho wakorera ikizamini', sitesN: 'Irembo, byavuguruwe ku wa 7 Ukwakira 2026. Ikizamini cya otomatike gikorerwa aha hantu hane gusa. Banza urebe umwanya n’igiciro ku Irembo mbere yo kwishyura.', site: 'Aho bikorerwa', price: 'Igiciro, icyiciro B', carq: 'Ubwoko bw’imodoka', bothT: 'Manuwali, otomatike',
     busN: 'I Busanza igiciro kirimo n’imodoka. Hari n’ibyiciro bitaragera muri iyi porogaramu: zigzag, guhindura vitesi no gufata feri mu buryo butunguranye.', sample: 'Iki ni ikibuga cyo kwitorezaho, si kopi y’ikibuga nyacyo. Si serivisi ya Polisi. Amanota ni ayo kwitoza gusa.',
-    keys: 'Clavier', keyList: [['↑ ↓', 'umuriro, feri'], ['← →', 'volant'], ['C', 'ambureyaje (komeza ukande)'], ['F', 'ambureyaje hagati'], ['1 2 3 N R', 'vitesi'], ['P D N R', 'otomatike'], ['Space', 'feri y’intoki'], ['B', 'umukandara'], ['E', 'moteri'], ['Q W', 'kilinyota ibumoso, iburyo'], ['X', 'kugorora volant'], ['V', 'guhindura uko ureba'], ['Z', 'kureba inyuma']],
+    keys: 'Clavier', keyList: [['↑ ↓', 'umuriro, feri'], ['← →', 'volant'], ['C', 'ambureyaje (komeza ukande)'], ['F', 'ambureyaje hagati'], ['1–5, N R', 'vitesi'], ['P D N R', 'otomatike'], ['Space', 'feri y’intoki'], ['B', 'umukandara'], ['E', 'moteri'], ['Q W', 'kilinyota ibumoso, iburyo'], ['L O K H', 'amatara, ibihanagura ikirahure, gutabaza, ihoni'], ['X', 'kugorora volant'], ['V', 'guhindura uko ureba'], ['Z', 'kureba inyuma']],
     st: { reverse: 'Gusubira inyuma hagati ya cones', parking: 'Parikingi', tcross: 'T-cross', hill: 'Demaraje (ahazamuka)', road: 'Sirikirasiyo' },
     sd: { reverse: 'Subira inyuma ugororotse', parking: 'Injira muri parikingi usubira inyuma', tcross: 'Injira muri T usubira inyuma, usohoke', hill: 'Hagarara ahazamuka, uhaguruke udasubiye inyuma', road: 'Twara mu muhanda urimo ibindi binyabiziga' },
     ph: {
@@ -57,7 +81,29 @@ export const WORDS = {
     papers: 'Mpa ibyangombwa byawe', papersN: 'Hitamo ibyo uzana ku kizamini.', id: 'Indangamuntu', prov: 'Provisoire igifite agaciro', code: 'Kode y’Irembo n’icyemezo cyo kwishyura', pass: 'Pasiporo', go: 'Bitange', noPapers: 'Umupolisi ntashobora kukwemerera gukora. Ukeneye indangamuntu, provisoire igifite agaciro, na kode y’Irembo n’icyemezo cyo kwishyura. Pasiporo ntiyemerwa.',
     off1: 'Mwaramutse. Ni njye ugukoresha ikizamini. Itegure dutangire.', off2: 'Ambara umukandara mbere yo guhaguruka.', offS: { reverse: 'Subira inyuma hagati ya cones, uhagarare ku iherezo.', parking: 'Parika mu mwanya uri iburyo, hanyuma usohoke.', tcross: 'Injira muri T iri ibumoso usubira inyuma, hanyuma usohokere ibumoso.', hill: 'Zamuka. Hagarara mbere y’umurongo wera, utegereze, uhaguruke.', road: 'Kurikira umuhanda. Ku cyapa cya STOP ukate iburyo, kuri ronpuwe ukate ibumoso. Wubahirize ibyapa.' },
     pass1: 'Watsinze iki kizamini cyo kwitoza', fail1: 'Ntabwo biragerwaho. Itoze ugaruke', passN: 'Hano usabwa 80 kugira ngo utsinde. Ni amanota yacu yo kwitoza, si aya Polisi.', learn: 'Itoze iki', stage: 'Icyiciro', notReached: 'ntiwahageze',
-    belt: 'Umukandara', engine: 'Moteri', hand: 'Feri y’intoki', left: 'Ibumoso', right: 'Iburyo', view: 'Uko ureba', back: 'Reba inyuma', quit: 'Sohoka', gas: 'Umuriro', brake: 'Feri', clutch: 'Ambureyaje', kmh: 'km/h', v: { drive: 'Umushoferi', chase: 'Inyuma', top: 'Hejuru' }, sound: 'Ijwi', on: 'yego', offw: 'oya', teacher: 'Umwarimu', officer: 'Umupolisi', rotate: 'Hindukiza telefone itambike kugira ngo urebe neza.', noGl: 'Iyi browser ntishobora kwerekana 3D. Gerageza Chrome, Edge cyangwa Safari nshya.', loading: 'Turimo gutegura Kigali',
+    // REVIEW: down to the end of parts
+    names: 'Iki ni iki?', prev: 'Inyuma', nextP: 'Ibikurikira', close: 'Funga', btn: { belt: 'Umukandara', engine: 'Moteri', hand: 'Feri y’intoki', left: 'Ibumoso', right: 'Iburyo', lights: 'Amatara', wipe: 'Ibihanagura', hazard: 'Gutabaza', horn: 'Ihoni', back: 'Reba inyuma' },
+    parts: {
+      wheel: ['Volant', 'Ikata amapine y’imbere. Yifatishe amaboko yombi, rimwe kuri buri ruhande. Iyo akamenyetso k’umuhondo kari hejuru, amapine aba agororotse.'],
+      signal: ['Manete ya kilinyota', 'Manura werekane ibumoso, zamura werekane iburyo. Yikoreshe mbere yo gukata, guhindura igisate cy’umuhanda cyangwa guhaguruka, kugira ngo abandi bamenye icyo ugiye gukora.'],
+      wipe: ['Manete y’ibihanagura ikirahure', 'Ikoresha ibihanagura ikirahure cy’imbere. Yikoreshe imvura igwa kugira ngo ubone umuhanda neza.'],
+      horn: ['Ihoni', 'Kanda hagati kuri volant kugira ngo uburire abandi ko hari akaga.'],
+      speedo: ['Icyerekana umuvuduko', 'Cyerekana umuvuduko ugenderaho, mu birometero ku isaha.'],
+      rev: ['Icyerekana umuvuduko wa moteri', 'Cyerekana uko moteri yihuta. Iyo iri hasi cyane, imodoka ya manuwali ishobora kuzima. Iyo yegereye ahatukura, shyiramo vitesi yisumbuye.', 'Cyerekana uko moteri yihuta. Imodoka ya otomatike yihindurira vitesi, wowe irinde ko igera ahatukura.'],
+      lamps: ['Amatara aburira', 'Umutuku uvuga akaga cyangwa ko utariteguye: umukandara, feri y’intoki, bateri, amavuta. Iyo irya bateri cyangwa iry’amavuta rigumye ryaka moteri iri kwaka, hagarara ahantu hatekanye ushake ubufasha.'],
+      start: ['Buto yo kwatsa', 'Yatsa kandi ikazimya moteri. Yatse uri kuri N, cyangwa ukanze ambureyaje. Imodoka nyinshi za kera zikoresha urufunguzo.', 'Yatsa kandi ikazimya moteri. Banza ushyire kuri P cyangwa N, ukande na feri. Imodoka nyinshi za kera zikoresha urufunguzo.'],
+      hazard: ['Amatara yo gutabaza', 'Kilinyota zose zakira rimwe. Ziburira abandi iyo imodoka yawe ihagaze ahantu hateza akaga.'],
+      gear: ['Manete ya vitesi', '1 yo guhaguruka, hanyuma izisumbuye uko wihuta. R isubira inyuma. N nta vitesi irimo. Kanda ambureyaje igihe cyose uyihindura.', 'P ni uguparika, R ni ugusubira inyuma, N nta vitesi irimo, D ni ukugenda. Kanda feri igihe uyikuye kuri P, cyangwa uyishyize kuri R cyangwa D.'],
+      hand: ['Feri y’intoki', 'Ituma imodoka itagenda iyo uparitse cyangwa uhagaze ahazamuka. Yizamure kugira ngo ifate. Yimanure yose mbere yo kugenda.'],
+      clutch: ['Ambureyaje', 'Pedali y’ibumoso, ikirenge cy’ibumoso. Itandukanya moteri n’amapine. Yikande yose uhindura vitesi, uyirekure buhoro uhaguruka.'],
+      brake: ['Feri', 'Pedali yo hagati, ikirenge cy’iburyo. Igabanya umuvuduko ikanahagarika imodoka. Yikande buhoro, wongere niba bikenewe.', 'Pedali y’ibumoso, ikirenge cy’iburyo. Igabanya umuvuduko ikanahagarika imodoka. Yikande buhoro, wongere niba bikenewe.'],
+      gas: ['Umuriro', 'Pedali y’iburyo, ikirenge cy’iburyo. Yikande buhoro kugira ngo wihute. Icyo kirenge ni cyo kijya no kuri feri.'],
+      belt: ['Umukandara', 'Wambare mbere y’uko imodoka igenda. Hano agafunguzo kawo gahinduka icyatsi iyo ufunze.'],
+      mC: ['Indorerwamo yo hagati', 'Ikwereka ibiri inyuma yawe. Yitunganye mbere yo gutwara, ku buryo ubona ikirahure cy’inyuma cyose.'],
+      mL: ['Indorerwamo y’ibumoso', 'Ikwereka uruhande rw’ibumoso inyuma yawe. Yirebemo mbere yo gushyiraho kilinyota, gukata ibumoso cyangwa kuva ku ruhande rw’umuhanda.'],
+      mR: ['Indorerwamo y’iburyo', 'Ikwereka uruhande rw’iburyo inyuma yawe. Ibiyirimo bishobora kugaragara nk’ibiri kure kurusha uko biri, bityo urebe no hejuru y’urutugu.']
+    },
+    belt: 'Umukandara', engine: 'Moteri', hand: 'Feri y’intoki', left: 'Ibumoso', right: 'Iburyo', view: 'Uko ureba', back: 'Reba inyuma', quit: 'Sohoka', gas: 'Umuriro', brake: 'Feri', clutch: 'Ambureyaje', kmh: 'km/h', v: { drive: 'Imbere mu modoka', chase: 'Hanze', top: 'Hejuru' }, sound: 'Ijwi', on: 'yego', offw: 'oya', teacher: 'Umwarimu', officer: 'Umupolisi', rotate: 'Hindukiza telefone itambike kugira ngo urebe neza.', noGl: 'Iyi browser ntishobora kwerekana 3D. Gerageza Chrome, Edge cyangwa Safari nshya.', loading: 'Turimo gutegura Kigali',
     // REVIEW: the next three lines, and above: f.wall, rdRound, rdStop, rdTurn, rdBack, sigOff, offS.road
     roadLoad: 'Turimo kuzana imihanda nyayo…', roadFail: 'Imihanda ntiyaje. Reba interineti yawe, hanyuma ukande hano.',
     roadN: 'Sirikirasiyo ikorerwa mu mihanda, ku misozi no hagati y’inzu nyazo hafi ya Kigali Convention Centre. Amabara, amadirishya, ibisenge n’uburebure bwa zimwe mu nzu ni twe twabigereranyije. Amazina y’imihanda n’ibiti bike biva ku ikarita. Ibindi biti, amatara yo ku muhanda, indabo, amabara yo ku nkengero z’umuhanda, ibyapa by’amazina y’imihanda n’ibyapa by’icyatsi ni twe twabyongeyeho. Ibyapa byose, umurongo wa STOP n’aho abanyamaguru bambukira ni twe twabishyizeho kugira ngo witoze. Umuhanda nyawo ushobora kuba utandukanye.', mapN: 'Ikarita, inzu n’ubutumburuke'

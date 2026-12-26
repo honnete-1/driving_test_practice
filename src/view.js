@@ -5,6 +5,7 @@ import { LEVELS, firstLevel, lower } from './quality.js';
 import { save, w } from './save.js';
 import { $, S, el, input } from './state.js';
 import { makeWorld } from './world/index.js';
+import { MODELS } from './world/models.js';
 import { TIMES } from './world/light.js';
 
 let ren = null;
@@ -22,6 +23,7 @@ function reflections(name) {
 const cam = new T.PerspectiveCamera(60, 1, 0.06, 1700), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 cam.layers.enable(1);
 let level = save.gfx in LEVELS ? save.gfx : firstLevel(matchMedia('(pointer: coarse)').matches, Math.min(screen.width, screen.height)), Q = LEVELS[level], ratio = 1, VW = 1, VH = 1;
+W3.setCar(save.car in MODELS ? save.car : 'hatch');
 let small = false; const fit = () => { VW = innerWidth; small = document.body.classList.contains('home') && VW <= 900; VH = small ? Math.floor(innerHeight * 0.36) : innerHeight; el.style.height = small ? VH + 'px' : ''; ren.setPixelRatio(ratio); ren.setSize(VW, VH, false); cam.aspect = VW / VH; };
 addEventListener('resize', fit); fit();
 
@@ -40,20 +42,35 @@ const ringG = new T.Group(); W3.scene.add(ringG);
 export function rings(f) { ringG.clear(); f.forEach(q => { const m = new T.Mesh(new T.TorusGeometry(1.1, 0.13, 8, 28), new T.MeshBasicMaterial({ color: 0xe02b20 })); m.rotation.x = Math.PI / 2; m.position.set(q.x + 1.2, groundAt(q.x, q.y) + 1.9, -q.y); ringG.add(m); }); }
 
 // Cameras
+const EYE = [0.86, 1.28, -0.36], aside = () => Math.max(0, Math.min(0.13, (VW / VH - 1) * 0.2));
 export const chase = { p: new T.Vector3(), init: false };
 const a = new T.Vector3(), b = new T.Vector3();
 export function camera(dt) {
   if (small !== (document.body.classList.contains('home') && VW <= 900)) fit();
   const c = W3.car; cam.up.set(0, 1, 0); cam.near = 0.06;
   if (S.mode === 'home' || S.mode === 'done' && !S.run) {
-    const t = calm ? 0.6 : 0.6 + Math.sin(S.clock * 0.05) * 0.35, wide = VW > 900; cam.fov = 46; a.set(6 + Math.cos(t) * -30, 9.5, 12 + Math.sin(t) * 26); cam.position.copy(a); b.set(-3, 3.5, -8); cam.lookAt(b); el.style.visibility = 'visible'; if (wide) cam.setViewOffset(VW, VH, -VW * 0.23, 0, VW, VH); else cam.clearViewOffset();
+    const t = calm ? 0.62 : 0.62 + Math.sin(S.clock * 0.16) * 0.5, wide = VW > 900; cam.fov = 40; c.updateMatrixWorld(); a.set(1.27 + Math.cos(t) * 6.6, 1.75, -Math.sin(t) * 6.6); cam.position.copy(c.localToWorld(a)); b.set(1.27, 0.95, 0); cam.lookAt(c.localToWorld(b)); // a slow look at the chosen car
+     el.style.visibility = 'visible'; if (wide) cam.setViewOffset(VW, VH, -VW * 0.23, 0, VW, VH); else cam.clearViewOffset();
   } else {
     cam.clearViewOffset(); c.updateMatrixWorld();
-    if (S.view === 'drive') { const bk = input.back; if ((S.look.t -= dt) < 0) { S.look.yaw *= 0.92; S.look.pitch *= 0.92; } const y = bk ? Math.PI - 0.04 : S.look.yaw; cam.fov = VW > VH ? 66 : 82; a.set(bk ? 0.64 : 0.86, bk ? 1.31 : 1.28, bk ? -0.05 : -0.36); b.set(a.x + Math.cos(y) * 4, a.y - 0.42 + S.look.pitch * -4 + (bk ? 0.1 : 0), a.z - Math.sin(y) * 4); cam.position.copy(c.localToWorld(a)); cam.lookAt(c.localToWorld(b)); }
-    else if (S.view === 'chase') { cam.fov = 58; a.set(-5.6, 3.1, 1.6); c.localToWorld(a); if (!chase.init) { chase.p.copy(a); chase.init = true; } chase.p.lerp(a, 1 - Math.exp(-3 * dt)); cam.position.copy(chase.p); b.set(1.6, 0.7, 0); cam.lookAt(c.localToWorld(b)); }
+    if (S.tour) { // looking at one part of the car
+      const p = W3.own.parts[S.tour.id], k = S.tour.eye ? 1 - Math.exp(-5 * dt) : 1; S.tour.eye ||= new T.Vector3(...p.eye); S.tour.look ||= new T.Vector3(...p.at); S.tour.eye.lerp(a.set(...p.eye), k); S.tour.look.lerp(b.set(...p.at), k); cam.fov = VW > VH ? 50 : 62; cam.setViewOffset(VW, VH, 0, VH * 0.14, VW, VH); cam.position.copy(c.localToWorld(a.copy(S.tour.eye))); cam.lookAt(c.localToWorld(b.copy(S.tour.look)));
+    } else if (S.view === 'drive') { const bk = input.back; if ((S.look.t -= dt) < 0) { S.look.yaw *= 0.92; S.look.pitch *= 0.92; } const y = bk ? Math.PI - 0.04 : S.look.yaw; const tallScreen = VW <= VH; cam.fov = tallScreen ? 82 : 62; a.set(bk ? 0.64 : EYE[0], (bk ? 1.31 : EYE[1]) + W3.own.lift, bk ? -0.05 : EYE[2]); b.set(a.x + Math.cos(y) * 4, a.y - (bk ? 0.32 : tallScreen ? 1 : 0.56) + S.look.pitch * -4, a.z - Math.sin(y) * 4); if (!bk && !tallScreen) cam.setViewOffset(VW, VH, VW * aside(), 0, VW, VH); // the wheel stands left of the middle, so the gear lever and the right mirror are in the picture too
+      cam.position.copy(c.localToWorld(a)); cam.lookAt(c.localToWorld(b)); }
+    else if (S.view === 'chase') { if ((S.look.t -= dt) < 0) { S.look.yaw *= 0.95; S.look.pitch *= 0.95; } const y = S.look.yaw, f = VW > VH ? 1 : 1.35; cam.fov = 58; a.set(1.3 - Math.cos(y - 0.23) * 7 * f, Math.max(0.7, 3.1 + S.look.pitch * 5), -Math.sin(y - 0.23) * 7 * f); c.localToWorld(a); if (!chase.init) { chase.p.copy(a); chase.init = true; } chase.p.lerp(a, 1 - Math.exp(-(Math.abs(y) > 0.03 ? 12 : 3) * dt)); cam.position.copy(chase.p); b.set(1.6, 0.7, 0); cam.lookAt(c.localToWorld(b)); }
     else { const h = VW > VH ? 21 : 30; cam.fov = 48; b.set(1.2, 0, 0); c.localToWorld(b); cam.position.set(b.x, b.y + h, b.z + 0.5); cam.up.set(0, 0, -1); cam.lookAt(b); }
   }
-  cam.updateProjectionMatrix();
+  cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+}
+
+// Where a point of the car is on the screen, in pixels
+export function spotOnScreen(p) { b.set(...p); W3.car.localToWorld(b).project(cam); return { x: (b.x + 1) / 2 * VW, y: (1 - b.y) / 2 * VH }; }
+// The middle and the size of the steering wheel: the real one from the driver's seat, a drawn one from outside
+let seat = [0, 0, 0], seatKey = '';
+export function wheelSpot() {
+  if (S.view !== 'drive') { const r = Math.min(74, VH * 0.17); return VW > VH ? [VW * 0.37, VH - r * 1.12 - 14, r] : [VW / 2, VH - 210 - r * 1.12, r]; }
+  const key = VW + ',' + VH + W3.own.lift; if (key !== seatKey && !input.back && Math.abs(S.look.yaw) + Math.abs(S.look.pitch) < 0.001) { seatKey = key; const l = W3.own.lift, m = spotOnScreen([1.545, 0.995 + l, -0.36]), e = spotOnScreen([1.545, 0.995 + l, -0.36 + W3.own.radius]); seat = [m.x, m.y, Math.hypot(e.x - m.x, e.y - m.y)]; }
+  return seat;
 }
 
 export function paint() {

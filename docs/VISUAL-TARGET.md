@@ -46,7 +46,9 @@ Its page lists these data sources: OpenStreetMap, Copernicus and a Rwanda 10 m e
 
 These are starting targets. Measure on a real phone and adjust them.
 
-Measured on 26 December 2026, driving the whole circulation lesson from the driver's seat at dusk, on a computer:
+The learner sits inside the car by default. Buttons must not cover the steering wheel, the dials or the road ahead.
+
+Measured on 26 December 2026, before the new inside of the car (it adds about 10 draw calls and 11,000 triangles), driving the whole circulation lesson from the driver's seat at dusk, on a computer:
 
 | | Low | Medium | High |
 |---|---|---|---|

@@ -33,7 +33,7 @@ export function coach(r) {
     if ((p.id === 'parkStop' && !parkedIn(s, BAY)) || (p.id === 'tStop' && !parkedIn(s, TBAY))) return ['notIn', ''];
     return r.id === 'hill' ? ['holdOn', 'hand'] : ['ok', ''];
   }
-  const ok = dir > 0 ? (a ? ['D'] : s.v < 2.2 ? ['1'] : ['1', '2', '3']) : ['R'];
+  const ok = dir > 0 ? (a ? ['D'] : s.v < 2.2 ? ['1'] : ['1', '2', '3', '4', '5']) : ['R'];
   if (!ok.includes(s.gear)) {
     if (!a && dir > 0 && s.v > 0 && s.v < 2.2) return s.clu < 0.7 ? ['clutchIn', 'clutch'] : ['gear1', 'g1'];
     if (!still) return !a && Math.abs(s.v) < slowGear && s.clu < 0.7 ? ['clutchBrake', 'clutch'] : ['brake', 'brake'];

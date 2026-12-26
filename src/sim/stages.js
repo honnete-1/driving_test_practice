@@ -1,6 +1,7 @@
 // The five lessons, the points table and the lesson order.
 import { corners } from './car.js';
-import { R, BAY, LANE_Y, TBAY, T_Y, REV, MARK } from './layout.js';
+import { R, BAY, LANE_Y, TBAY, T_Y, REV } from './layout.js';
+import { MARK } from './area.js';
 
 // Each stage: where it starts, and the phases a teacher talks through.
 // dir: 1 forward, -1 reverse, 0 stop. steer: -1 full right, 1 full left.
@@ -42,13 +43,14 @@ export const STAGES = {
       { id: 'hillGo', dir: 1, steer: 0, hill: true, until: s => s.x > 5.5 }]
   },
   road: {
-    start: { x: -10, y: -46, th: 0 }, limit: 420, road: true, phases: [
-      { id: 'rd1', dir: 1, until: (s, r) => r.s > MARK.zebra - 45 },
+    limit: 420, road: true, phases: [ // starts at the beginning of ROUTE
+      { id: 'rd1', dir: 1, until: (s, r) => r.s > MARK.stop - 50 },
+      { id: 'rdStop', dir: 1, until: (s, r) => r.s > MARK.stop + 1 },
+      { id: 'rdTurn', dir: 1, until: (s, r) => r.s > MARK.zebra - 50 },
       { id: 'rdZebra', dir: 1, until: (s, r) => r.s > MARK.zebra + 3 },
       { id: 'rdGive', dir: 1, until: (s, r) => r.s > MARK.give + 2 },
       { id: 'rdRound', dir: 1, until: (s, r) => r.s > MARK.out - 14 },
       { id: 'rdOut', dir: 1, until: (s, r) => r.s > MARK.out + 6 },
-      { id: 'rdStop', dir: 1, until: (s, r) => r.s > MARK.stop + 1 },
       { id: 'rdBack', dir: 1, until: (s, r) => r.s > MARK.end - 26 },
       { id: 'rdEnd', dir: 0, soft: true, until: (s, r) => r.s > MARK.end - 26 && held(s, r.auto) }]
   }

@@ -4,6 +4,8 @@ import { save, w } from './save.js';
 import { $, S, el, input } from './state.js';
 import { wake } from './sound.js';
 import { W3, chase, rings } from './view.js';
+import { home } from './home.js';
+import { roadsReady, waitForRoads } from './roads.js';
 import { hud } from './hud.js';
 
 export function pathOf(id) {
@@ -12,7 +14,8 @@ export function pathOf(id) {
   while (!r.done && n++ < 20000) { tick(r, 1 / 30); if (n % 3 === 0 && Math.abs(r.car.v) > 0.02) out[r.ph].push([r.car.x, r.car.y]); } return (S.paths[key] = out);
 }
 export function start(id, help) {
-  wake(); S.mode = 'drive'; S.replay = null; rings([]); S.run = newRun(id, { auto: save.auto, demo: help === 'show', belt: !!(S.exam && S.exam.i > 0) }); S.run.help = help;
+  wake(); if (id === 'road' && !roadsReady()) return waitForRoads(() => start(id, help), home);
+  S.mode = 'drive'; S.replay = null; rings([]); S.run = newRun(id, { auto: save.auto, demo: help === 'show', belt: !!(S.exam && S.exam.i > 0) }); S.run.help = help;
   S.shownPh = -1; S.coachKey = null; S.trailS = -99; S.look = { yaw: 0, pitch: 0, t: 0 }; S.view = S.exam || id === 'road' || id === 'hill' ? 'drive' : help === 'show' ? 'chase' : 'drive'; chase.init = false;
   Object.assign(input, { up: 0, down: 0, l: 0, r: 0, c: 0, f: 0, back: 0, gasP: null, brkP: null, cluP: null });
   document.body.className = 'drive' + (S.exam ? ' examining' : '') + (help === 'show' ? ' demo' : '') + (save.auto ? ' auto' : ''); $('#card').hidden = true; $('#toast').className = ''; hud();

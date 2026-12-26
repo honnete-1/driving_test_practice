@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import * as S from '../src/sim/index.js';
+S.loadArea(new Uint8Array(fs.readFileSync('public/areas/kcc.bin')).buffer);
 // Runs every lesson twice: once driven by the teacher, once by a pretend learner who follows each cue.
 const bad = []; const check = (ok, what) => { if (!ok) bad.push(what); };
 for (const id of S.ORDER) for (const auto of [false, true]) {
@@ -20,7 +22,7 @@ for (const id of S.ORDER) for (const auto of [false, true]) {
     if (['clutchIn', 'clutchBrake', 'wait'].includes(k)) clu = 1; if (['clutchBrake', 'brake', 'wait', 'slow', 'handOn', 'holdOn'].includes(k)) brk = .45;
     if (k === 'handOn') s.hb = true; if (k === 'handOff') s.hb = false;
     if (k === 'gearR') s.gear = 'R'; if (k === 'gearD') s.gear = 'D'; if (k === 'gear1') s.gear = '1'; if (k === 'gear2') s.gear = '2';
-    if (k === 'sigLeft') s.ind = 1; if (k === 'sigRight') s.ind = -1;
+    if (k === 'sigLeft') s.ind = 1; if (k === 'sigRight') s.ind = -1; if (k === 'sigOff') s.ind = 0;
     if (k === 'fullLeft' || k === 'fullRight' || k === 'centre') { s.steer += Math.sign(p.steer - s.steer) * Math.min(Math.abs(p.steer - s.steer), 1.6 * dt); brk = .5; if (!auto) clu = 1; }
     if (k === 'bite') clu = .6; if (k === 'gas') thr = .35; if (k === 'ease') { clu -= .6 * dt; }
     if (k === '' ) { if (Math.abs(s.v) < lim) thr = r.st.road ? .4 : (r.id === 'hill' ? .4 : .08); clu = Math.max(0, clu - .6 * dt); if (Math.abs(s.v) > lim + .6) brk = .15; }

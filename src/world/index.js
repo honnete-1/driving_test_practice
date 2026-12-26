@@ -3,6 +3,7 @@ import * as T from 'three';
 import { CAR, groundAt } from '../sim/index.js';
 import { makeKit } from './kit.js';
 import { addSky } from './sky.js';
+import { addArea } from './area.js';
 import { addTerrain } from './terrain.js';
 import { addGround } from './ground.js';
 import { addSigns } from './signs.js';
@@ -16,20 +17,23 @@ import { makeGuide, makePoles } from './props.js';
 export function makeWorld() {
   // The order matters: all parts share one seeded random list, so the city looks the same every time.
   const kit = makeKit(), { scene } = kit;
-  const sun = addSky(kit);
+  const { sun, sky } = addSky(kit), first = scene.children.length;
   addTerrain(kit); addGround(kit); addSigns(kit);
   const person = makePeople(kit);
   addYard(kit, person); addCity(kit);
+  const yard = new T.Group(), yardParts = scene.children.slice(first); let roads = null; // shown one at a time
   const { carBody, moto, bus } = makeVehicles(kit, person);
   const { car, cabin, spin, lever, teacher, officer, driver, clip, strap } = makeOwnCar(kit, person, carBody);
   const pool = { moto: [moto(), moto()], car: [carBody(0x1f6fb5), carBody(0xb8322a)], bus: [bus()] };
   Object.values(pool).flat().forEach(g => { g.visible = false; scene.add(g); });
   const walker = person({ shirt: 0x7a3f8f, bun: true, pants: 0xe0a93b }); walker.visible = false; scene.add(walker);
-  const poles = makePoles(kit), guide = makeGuide(scene);
+  const poles = makePoles(kit); yard.add(...Object.values(poles).flat(), ...yardParts); scene.add(yard);
+  const guide = makeGuide(scene);
 
-  const v3 = new T.Vector3();
-  function placeCar(x, y, th, steer) { const h = groundAt(x, y), hf = groundAt(x + Math.cos(th) * 2.5, y + Math.sin(th) * 2.5); car.position.set(x, h, -y); car.rotation.set(0, th, 0); car.rotateZ(Math.atan2(hf - h, 2.5)); spin.rotation.z = -steer * 7.8 * -1; car.wheels.forEach(w => { if (w.front) w.h.rotation.y = steer * CAR.maxSteer; }); sun.target.position.copy(car.position); sun.position.copy(car.position).add(v3.set(28, 52, 30)); }
+  const v3 = new T.Vector3(), pitch = (x, y, th, l) => Math.atan2(groundAt(x + Math.cos(th) * l, y + Math.sin(th) * l) - groundAt(x, y), l);
+  function placeCar(x, y, th, steer) { car.position.set(x, groundAt(x, y), -y); car.rotation.set(0, th, 0); car.rotateZ(pitch(x, y, th, CAR.L)); spin.rotation.z = -steer * 7.8 * -1; car.wheels.forEach(w => { if (w.front) w.h.rotation.y = steer * CAR.maxSteer; }); sun.target.position.copy(car.position); sun.position.copy(car.position).add(v3.set(28, 52, 30)); }
   function sync(r, view, t, exam) {
+    yard.visible = !r.st.road; if (roads) roads.visible = !!r.st.road;
     const s = r.car; placeCar(s.x, s.y, s.th, s.steer);
     car.wheels.forEach(w => { w.sp.rotation.z -= s.v / 0.29 / 60; });
     lever.rotation.set({ R: 0.25, N: 0, 1: -0.2, 2: -0.2, 3: 0.05 }[s.gear] || 0, 0, { 1: -0.25, 3: -0.25, 2: 0.25, R: 0.25, D: 0.2, P: -0.3 }[s.gear] || 0);
@@ -37,8 +41,8 @@ export function makeWorld() {
     clip.material.color.set(s.belt ? 0x2f8f5b : 0xc8201f); strap.visible = s.belt && view !== 'drive'; driver.visible = view !== 'drive'; teacher.visible = !exam; officer.visible = !!exam;
     for (const id in poles) poles[id].forEach((g, i) => { const d = id === r.id && r.down.has(i); g.rotation.z += ((d ? 1.5 : 0) - g.rotation.z) * 0.2; });
     const used = { moto: 0, car: 0, bus: 0 }; Object.values(pool).flat().forEach(g => { g.visible = false; });
-    for (const n of r.npcs) { const g = pool[n.k][used[n.k]++]; if (!g || n.s <= 0 || n.x === undefined) continue; g.visible = true; const o = n.k === 'car' ? 1.3 : 0; g.position.set(n.x - Math.cos(n.th) * o, 0, -(n.y - Math.sin(n.th) * o)); g.rotation.y = n.th; }
-    if (r.ped) { walker.visible = true; walker.position.set(r.ped.x, 0, -r.ped.y); walker.rotation.y = Math.PI; walker.legs.forEach((l, i) => { l.rotation.z = r.ped.on ? Math.sin(t * 8 + i * Math.PI) * 0.45 : 0; }); } else walker.visible = false;
+    for (const n of r.npcs) { const g = pool[n.k][used[n.k]++]; if (!g || n.s <= 0 || n.x === undefined) continue; g.visible = true; const o = n.k === 'car' ? 1.3 : 0; const x = n.x - Math.cos(n.th) * o, y = n.y - Math.sin(n.th) * o; g.position.set(x, groundAt(x, y), -y); g.rotation.set(0, n.th, 0); g.rotateZ(pitch(x, y, n.th, 2.5)); }
+    if (r.ped) { walker.visible = true; walker.position.set(r.ped.x, groundAt(r.ped.x, r.ped.y) + (Math.abs(r.ped.k) > 3.75 ? 0.12 : 0), -r.ped.y); walker.rotation.y = r.ped.th; walker.legs.forEach((l, i) => { l.rotation.z = r.ped.on ? Math.sin(t * 8 + i * Math.PI) * 0.45 : 0; }); } else walker.visible = false;
   }
-  return { scene, car, sun, sync, guide, placeCar, cabin };
+  return { scene, car, sun, sky, sync, guide, placeCar, cabin, addArea() { roads = addArea(kit); roads.visible = false; } };
 }

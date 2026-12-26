@@ -1,6 +1,6 @@
 // Roads, pavements, painted lines and the hill for the hill start.
 import * as T from 'three';
-import { BAY, HILL, MARK, REV, ROUTE, TBAY, at, hillAt } from '../sim/index.js';
+import { BAY, HILL, REV, TBAY, hillAt } from '../sim/index.js';
 import { land } from './terrain.js';
 
 export function addGround({ scene, mat, box }) {
@@ -30,7 +30,7 @@ export function addGround({ scene, mat, box }) {
   for (let s = 78; s < 106; s += 6) { L(s, 44, s + 3, 44); if (s < 86) L(62, s - 16, 62, s - 13); L(-s + 8, 44, -s + 5, 44); }
   for (let x = 58.5; x < 66; x += 1) lines.push(rect(x, -5.6, x + 0.5, -2.4));
   L(62.2, -7.4, 65.8, -7.4, 0.3); for (let x = 62.3; x < 65.6; x += 0.9) L(x, 29.4, x + 0.5, 29.4, 0.35);
-  const sx = at(ROUTE, MARK.stop).x; L(sx, 44.2, sx, 47.8, 0.4); L(-34, -47.8, -34, -44.2, 0.25);
+  const sx = -46.52; L(sx, 44.2, sx, 47.8, 0.4); L(-34, -47.8, -34, -44.2, 0.25);
   many(lines, W);
   flat(disc(62, 44, 7.2), 0xe8e2d2); flat(disc(62, 44, 6.7), 0x5d9440);
 

@@ -10,7 +10,7 @@ export function makePoles({ scene, mat, box, cyl, pic }) {
 }
 
 export function makeGuide(scene) {
-  const ribbonM = new T.MeshBasicMaterial({ color: 0xffd23e, transparent: true, opacity: 0.75, depthWrite: false, side: T.DoubleSide }); let ribbon = null;
+  const ribbonM = new T.MeshBasicMaterial({ color: 0xffd23e, transparent: true, opacity: 0.75, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -24 }); let ribbon = null;
   function guide(pts) { if (ribbon) { scene.remove(ribbon); ribbon.geometry.dispose(); ribbon = null; } if (!pts || pts.length < 2) return; const v = [], ix = []; pts.forEach(([x, y], i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d * 0.09, ny = (b[0] - a[0]) / d * 0.09, h = groundAt(x, y) + 0.04; v.push(x + nx, h, -y - ny, x - nx, h, -y + ny); if (i && Math.floor(i / 5) % 2 === 0) { const k = i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); ribbon = new T.Mesh(g, ribbonM); scene.add(ribbon); }
   return guide;
 }

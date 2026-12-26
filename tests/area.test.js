@@ -1,0 +1,46 @@
+// Checks the real roads: every track stays on asphalt, slopes are drivable, traffic does not collide, and mistakes are noticed.
+import fs from 'node:fs';
+import * as S from '../src/sim/index.js';
+import { WORDS } from '../src/strings.js';
+const area = S.loadArea(new Uint8Array(fs.readFileSync('public/areas/kcc.bin')).buffer), { head, d, x0, y0 } = area;
+const bad = [], check = (ok, what) => { console.log(ok ? 'ok  ' : 'BAD ', what); if (!ok) bad.push(what); };
+
+// Is a point on asphalt? Look in the triangles near it.
+const V = d.asphaltV, I = d.asphaltI, Q = 8 * head.step, bins = new Map();
+for (let i = 0; i < I.length; i += 3) { const x = [0, 1, 2].map(k => V[I[i + k] * 2]), y = [0, 1, 2].map(k => V[I[i + k] * 2 + 1]); for (let a = Math.floor(Math.min(...x) / Q); a <= Math.floor(Math.max(...x) / Q); a++) for (let b = Math.floor(Math.min(...y) / Q); b <= Math.floor(Math.max(...y) / Q); b++) { const k = a * 1000 + b; if (!bins.has(k)) bins.set(k, []); bins.get(k).push([x, y]); } }
+const paved = (px, py) => { const X = (px - x0) * head.step, Y = (py - y0) * head.step; return (bins.get(Math.floor(X / Q) * 1000 + Math.floor(Y / Q)) || []).some(([x, y]) => [0, 1, 2].every(i => { const j = (i + 1) % 3; return (x[j] - x[i]) * (Y - y[i]) - (y[j] - y[i]) * (X - x[i]) >= -60; })); };
+for (const k of ['ROUTE', 'ONCOMING', 'CROSSER']) {
+  const t = S[k]; let off = 0, n = 0, steep = 0;
+  for (let s = 0; s < t.len; s += 1) { const q = S.at(t, s); for (const o of [-0.85, 0, 0.85]) { n++; if (!paved(q.x - Math.sin(q.th) * o, q.y + Math.cos(q.th) * o)) off++; } steep = Math.max(steep, Math.abs(S.slopeOf(q))); }
+  check(off === 0, `${k}: ${Math.round(t.len)} m, a car's width stays on asphalt (${off} of ${n} points off)`); check(steep < 0.15, `${k}: steepest ${(steep * 100).toFixed(1)}%`);
+}
+check(S.MARK.stop < S.MARK.zebra && S.MARK.zebra < S.MARK.give && S.MARK.give < S.MARK.out && S.MARK.out < S.MARK.end - 40 && S.MARK.merge > 0, 'stop, crossing, roundabout and exit come in order');
+check(S.groundAt(-1, 18.5) > 0.5 && S.groundAt(0, 0) === 0, 'the yard keeps its own heights');
+
+{ // Traffic, with the teacher driving
+  const r = S.newRun('road', { auto: true, demo: true }); let min = 99, wait = 0, pair = '';
+  while (!r.done && r.t < 400) {
+    S.tick(r, 1 / 60); const all = [...r.npcs.filter(n => n.x !== undefined && n.s > 0), { ...r.car, x: r.car.x + 1.3 * Math.cos(r.car.th), y: r.car.y + 1.3 * Math.sin(r.car.th), k: 'learner' }];
+    for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) { const g = Math.hypot(all[i].x - all[j].x, all[i].y - all[j].y); if (g < min) { min = g; pair = `${all[i].k}/${all[j].k} at ${r.t.toFixed(0)} s`; } }
+    if (r.s > S.MARK.give - 15 && r.s < S.MARK.give && S.inRing(r)) wait += 1 / 60;
+  }
+  check(min > 2.2, `nothing drives through anything else (closest ${min.toFixed(1)} m, ${pair})`); check(wait > 0.5, `someone is in the roundabout when the learner arrives (${wait.toFixed(1)} s)`); console.log('     teacher drives the lesson in', r.t.toFixed(0), 's');
+}
+
+// A careless learner: right speed and steering, but never stops or signals
+function careless(o = {}) {
+  const r = S.newRun('road', { auto: true }), s = r.car; Object.assign(s, { on: true, belt: true, hb: false, gear: 'D' });
+  while (!r.done && !r.failed && r.t < 300 && r.s < S.MARK.end - 20) { const a = S.at(S.ROUTE, r.s + 3 + s.v * 0.5), [f, l] = S.local(s, a.x, a.y); s.steer = S.clamp(Math.atan2(5 * l, f * f + l * l) / S.CAR.maxSteer, -1, 1); const want = o.fast && r.s > 440 && r.s < 540 ? 14 : 5; s.thr = s.v < want ? 0.5 : 0; s.brk = s.v > want + 0.4 ? 0.3 : 0; o.each?.(r); S.tick(r, 1 / 60); } return r;
+}
+const kinds = r => new Set(r.faults.map(f => f.k));
+{ const r = careless(); check(kinds(r).has('stop'), 'driving through the STOP line is noticed'); check(kinds(r).has('signal'), 'missing signals are noticed'); }
+{ const r = careless({ each: r => { if (r.s > S.MARK.zebra - 36) Object.assign(r.ped, { on: true, gone: false }); if (r.s > S.MARK.zebra - 12 && !r.set) { r.set = true; r.ped.k = 4; } } }); check(r.failed && kinds(r).has('ped'), 'driving at a pedestrian ends the lesson'); }
+{ const r = careless({ fast: true, each: r => { r.ped.gone = true; r.ped.on = false; } }); check(kinds(r).has('speed'), 'going over 40 km/h is noticed'); }
+{ const r = careless({ each: r => { r.ped.gone = true; r.ped.on = false; if (r.s > S.MARK.give - 6 && !r.put) { r.put = true; r.sent = true; r.npcs.push({ t: S.CROSSER, s: S.MARK.merge - 22, v: 4, k: 'moto', once: true }); } } }); check(kinds(r).has('give') || kinds(r).has('crash'), 'not giving way at the roundabout is noticed'); }
+
+// Words: both languages have the same entries, and every step of every lesson has a sentence
+const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' && !Array.isArray(v) ? keys(v, p + k + '.') : [p + k]).sort().join();
+check(keys(WORDS.en) === keys(WORDS.rw), 'English and Kinyarwanda have the same entries');
+check(S.ORDER.every(id => S.STAGES[id].phases.every(p => WORDS.en.ph[p.id] && WORDS.rw.ph[p.id])), 'every step has a sentence in both languages');
+if (bad.length) { console.error('\nFAILED:\n- ' + bad.join('\n- ')); process.exit(1); }
+console.log('\nThe real roads pass.');

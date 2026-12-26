@@ -8,6 +8,7 @@ import { W3, camera, lighter, paint } from './view.js';
 import { hud, show, toast, viewName } from './hud.js';
 import { home } from './home.js';
 import { start } from './lesson.js';
+import { fetchRoads } from './roads.js';
 import { finish } from './results.js';
 import { act, drive, shift } from './controls.js';
 
@@ -34,3 +35,4 @@ function loop(now) {
 // For browser tests, see CLAUDE.md
 const app = window.app = { hold: false, step, start, act, shift, input, get run() { return S.run; }, get mode() { return S.mode; }, set view(v) { S.view = v; viewName(); }, get exam() { return S.exam; } };
 hud(); home(); $('#load').hidden = true; requestAnimationFrame(loop);
+fetchRoads().catch(() => { /* asked again when the circulation lesson starts */ });

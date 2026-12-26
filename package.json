@@ -7,7 +7,8 @@
     "start": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/lessons.test.js"
+    "test": "node tests/lessons.test.js && node tests/area.test.js",
+    "build-area": "node tools/build-area.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
@@ -17,6 +18,8 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "clipper-lib": "^6.4.2",
+    "geotiff": "^3.0.5",
     "vite": "^8.4.6"
   }
 }

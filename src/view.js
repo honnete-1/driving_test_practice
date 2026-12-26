@@ -1,5 +1,6 @@
 // Drawing: the renderer, cameras, mirrors and replay rings.
 import * as T from 'three';
+import { groundAt } from './sim/index.js';
 import { w } from './save.js';
 import { $, S, el, input } from './state.js';
 import { makeWorld } from './world/index.js';
@@ -18,12 +19,12 @@ addEventListener('resize', fit); fit();
 const flipScene = new T.Scene(), flipCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2), flipG = new T.PlaneGeometry(2, 2);
 { const u = flipG.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
 const flipM = new T.MeshBasicMaterial({ toneMapped: false, depthTest: false, fog: false }), flipQ = new T.Mesh(flipG, flipM); flipQ.position.z = -1; flipScene.add(flipQ);
-const mirrors = [['#mL', 1.98, 1.05, -1.02, 0.2, 34], ['#mC', 1.3, 1.36, 0, 0, 24], ['#mR', 1.98, 1.05, 1.02, -0.2, 34]].map(([id, x, y, z, yaw, fov]) => ({ el: $(id), x, y, z, yaw, cam: new T.PerspectiveCamera(fov, 2, 0.1, 500), rt: new T.WebGLRenderTarget(384, 192, { type: T.HalfFloatType, samples: 2 }) }));
+const mirrors = [['#mL', 1.98, 1.05, -1.02, 0.2, 34], ['#mC', 1.3, 1.36, 0, 0, 24], ['#mR', 1.98, 1.05, 1.02, -0.2, 34]].map(([id, x, y, z, yaw, fov]) => ({ el: $(id), x, y, z, yaw, cam: new T.PerspectiveCamera(fov, 2, 0.1, 1700), rt: new T.WebGLRenderTarget(384, 192, { type: T.HalfFloatType, samples: 2 }) }));
 let mi = 0;
 
 // Rings show where mistakes happened, in the replay
 const ringG = new T.Group(); W3.scene.add(ringG);
-export function rings(f) { ringG.clear(); f.forEach(q => { const m = new T.Mesh(new T.TorusGeometry(1.1, 0.13, 8, 28), new T.MeshBasicMaterial({ color: 0xe02b20 })); m.rotation.x = Math.PI / 2; m.position.set(q.x + 1.2, 1.9, -q.y); ringG.add(m); }); }
+export function rings(f) { ringG.clear(); f.forEach(q => { const m = new T.Mesh(new T.TorusGeometry(1.1, 0.13, 8, 28), new T.MeshBasicMaterial({ color: 0xe02b20 })); m.rotation.x = Math.PI / 2; m.position.set(q.x + 1.2, groundAt(q.x, q.y) + 1.9, -q.y); ringG.add(m); }); }
 
 // Cameras
 export const chase = { p: new T.Vector3(), init: false };
@@ -43,6 +44,7 @@ export function camera(dt) {
 }
 
 export function paint() {
+  W3.sky.position.copy(cam.position);
   ren.setScissorTest(false); ren.setViewport(0, 0, VW, VH); ren.clear(); ren.render(W3.scene, cam);
   if (S.mode === 'drive' && S.view === 'drive') {
     const m = mirrors[mi++ % 3], c = W3.car; a.set(m.x, m.y, m.z); m.cam.position.copy(c.localToWorld(a)); b.set(m.x - 5, m.y - (m.yaw ? 0.75 : 0.35), m.z - Math.sin(m.yaw) * 5); m.cam.lookAt(c.localToWorld(b));

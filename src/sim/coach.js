@@ -1,6 +1,7 @@
 // The teacher's next instruction.
 import { CAR, slopeOf } from './car.js';
-import { BAY, LIMIT, MARK, TBAY } from './layout.js';
+import { MARK } from './area.js';
+import { BAY, LIMIT, TBAY } from './layout.js';
 import { inRing } from './run.js';
 import { parkedIn } from './stages.js';
 
@@ -17,7 +18,9 @@ export function coach(r) {
   if (r.st.road) {
     const nose = r.s + CAR.front;
     if (r.s < 12 && s.ind !== 1) return ['sigLeft', 'left'];
-    if (nose < MARK.zebra && nose > MARK.zebra - 14 && r.ped.on && r.ped.x > 60.5) dir = 0;
+    if (r.s > MARK.stop - 28 && r.s < MARK.stop + 4 && s.ind !== -1) return ['sigRight', 'right'];
+    if (s.ind && !still && ((r.s > 18 && r.s < MARK.stop - 32) || (r.s > MARK.stop + 16 && r.s < MARK.out - 22) || p.id === 'rdBack' && r.s > MARK.out + 10)) return ['sigOff', s.ind === 1 ? 'left' : 'right'];
+    if (nose < MARK.zebra && nose > MARK.zebra - 14 && r.ped.on && r.ped.k > -1.5) dir = 0;
     if (nose < MARK.give && nose > MARK.give - 14 && inRing(r)) dir = 0;
     if (!r.stopped && nose < MARK.stop && nose > MARK.stop - 14) dir = nose > MARK.stop - 4 - s.v * s.v / 6 ? 0 : 1;
     if (p.id === 'rdOut' && s.ind !== -1) return ['sigRight', 'right'];

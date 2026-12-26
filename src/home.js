@@ -22,7 +22,8 @@ export function home() {
     <h2>${esc(w.sites)}</h2><table><thead><tr><th>${esc(w.site)}</th><th>${esc(w.carq)}</th><th>${esc(w.price)}</th></tr></thead><tbody>${[['Busanza', '55,000'], ['Gahanga', '10,000'], ['Nyarugenge', '10,000'], ['Musanze', '10,000']].map(([a, b]) => `<tr><td>${a}</td><td>${esc(w.bothT)}</td><td>Rwf ${b}</td></tr>`).join('')}</tbody></table>
     <p class="note">${esc(w.busN)}</p><p class="note">${esc(w.sitesN)} <a href="https://support.irembo.gov.rw/en/support/solutions/articles/47001234811-how-to-register-for-the-definitive-driving-test" target="_blank" rel="noopener">Irembo</a></p>
     <details><summary>${esc(w.keys)}</summary><dl>${w.keyList.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></details>
-    <p class="note">${esc(w.sample)}</p>`;
+    <p class="note">${esc(w.sample)}</p><p class="note">${esc(w.roadN)}</p>
+    <details><summary>${esc(w.mapN)}: © OpenStreetMap contributors, Copernicus</summary><p class="note"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, ODbL. Heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p></details>`;
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
 $('#home').addEventListener('click', e => {

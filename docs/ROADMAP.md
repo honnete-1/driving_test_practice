@@ -9,8 +9,9 @@ Do these in order. Tick a box only when its "done when" is true.
 ## Step 1. One real place, looking real
 The goal is one small area at the level of `VISUAL-TARGET.md`, not the whole city.
 - [x] Move to Vite and JavaScript modules, with the latest stable Three.js that passes our tests. Keep the tests running in Node.
-- [ ] Ask Honnete for the Norvege map pin. If it is not available, use the roads around the Kigali Convention Centre as the trial area.
-- [ ] Write `tools/build-area` and build an area of about 1 km by 1 km with real hills, roads and buildings.
+- [x] Ask Honnete for the Norvege map pin. If it is not available, use the roads around the Kigali Convention Centre as the trial area. (Not available yet, so we use the Convention Centre.)
+- [x] Write `tools/build-area` and build an area of about 1 km by 1 km with real hills and roads. Circulation now runs there.
+- [ ] Add the real buildings to that area.
 - [ ] Add asphalt, striped kerbs, medians with palms, brick pavements, street plates and green signs.
 - [ ] Replace the car with a realistic model, inside and outside, keeping its size in `CAR`.
 - [ ] Low, Medium and High graphics.

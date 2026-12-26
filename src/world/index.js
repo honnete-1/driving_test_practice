@@ -33,7 +33,7 @@ export function makeWorld() {
   const v3 = new T.Vector3(), pitch = (x, y, th, l) => Math.atan2(groundAt(x + Math.cos(th) * l, y + Math.sin(th) * l) - groundAt(x, y), l);
   function placeCar(x, y, th, steer) { car.position.set(x, groundAt(x, y), -y); car.rotation.set(0, th, 0); car.rotateZ(pitch(x, y, th, CAR.L)); spin.rotation.z = -steer * 7.8 * -1; car.wheels.forEach(w => { if (w.front) w.h.rotation.y = steer * CAR.maxSteer; }); sun.target.position.copy(car.position); sun.position.copy(car.position).add(v3.set(28, 52, 30)); }
   function sync(r, view, t, exam) {
-    yard.visible = !r.st.road; if (roads) roads.visible = !!r.st.road;
+    yard.visible = !r.st.road; if (roads) { roads.visible = !!r.st.road; if (roads.visible) roads.follow(r.car.x, r.car.y); }
     const s = r.car; placeCar(s.x, s.y, s.th, s.steer);
     car.wheels.forEach(w => { w.sp.rotation.z -= s.v / 0.29 / 60; });
     lever.rotation.set({ R: 0.25, N: 0, 1: -0.2, 2: -0.2, 3: 0.05 }[s.gear] || 0, 0, { 1: -0.25, 3: -0.25, 2: 0.25, R: 0.25, D: 0.2, P: -0.3 }[s.gear] || 0);

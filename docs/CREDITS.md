@@ -6,7 +6,7 @@ Add a line for everything that is not our own work. Read the licence at its sour
 |---|---|---|---|---|
 | Three.js r188 | https://threejs.org | MIT, see `public/licences/three.txt` | 3D drawing | Not required on screen |
 | Vite 8 | https://vite.dev | MIT | Builds the game | Not required on screen |
-| Roads around the Kigali Convention Centre, map of 26 December 2026 | https://www.openstreetmap.org, through the Overpass API | Open Database License (ODbL) 1.0 | `public/areas/kcc.bin`: roads, junctions, some crossings | Yes, home screen: "© OpenStreetMap contributors" with a link |
+| Roads around the Kigali Convention Centre, map of 26 December 2026 | https://www.openstreetmap.org, through the Overpass API | Open Database License (ODbL) 1.0 | `public/areas/kcc.bin`: roads, junctions, traffic islands, street names, some crossings, 11 trees | Yes, home screen: "© OpenStreetMap contributors" with a link |
 | Heights of the hills, Copernicus DEM GLO-30 | https://registry.opendata.aws/copernicus-dem/ | Copernicus licence for COP-DEM-GLO-30-F: free to use, change and share, with the notice below | `public/areas/kcc.bin`: ground heights | Yes, home screen, full notice |
 | Building footprints and counted floors, Overture Maps release 2026-12-16.0 | https://docs.overturemaps.org/attribution/ | ODbL 1.0. Made from OpenStreetMap, Microsoft and Google Open Buildings | `public/areas/kcc.bin`: buildings | Yes, home screen |
 | Building heights, Google Open Buildings 2.5D Temporal, 2023 | https://sites.research.google/gr/open-buildings/temporal/ | CC BY 4.0 or ODbL, our choice. We use CC BY 4.0 and say that we changed it into floors | `public/areas/kcc.bin`: number of floors where nobody counted them | Yes, home screen |
@@ -21,6 +21,8 @@ Add a line for everything that is not our own work. Read the licence at its sour
 - Do not suggest that OpenStreetMap, ESA or the European Union approves this app.
 - **Buildings we compared on 26 December 2026**, inside the 1 km square: OpenStreetMap had 733, Google found 281 more, Microsoft 44 more. Overture joins the three without doubles. We leave out computer-found buildings that Google's newer 2023 map does not show.
 - **What is real and what is ours:** the place and outline of each building are from the maps. Floors were counted by people for some, and are estimated from satellite heights for the rest. Google says it did not check its heights in Africa on the ground. Colours, windows and roof shapes are ours. The Convention Centre dome is our own simple model: place and width from the map, height and look estimated.
+- **Beside the road, real:** street names, islands in the roundabouts and between carriageways, and 11 trees are from OpenStreetMap. The directions on the green signs were checked against its road network.
+- **Beside the road, ours:** all palms, the other trees, flower beds, black and white kerbs, brick pattern, the look and place of the name plates, and the place of the green signs. We drew every picture and shape ourselves in `src/world/plants.js`, `boards.js` and `area.js`. No photo or model was copied.
 - Read on 26 December 2026: openstreetmap.org/copyright, the OpenStreetMap Foundation attribution guidelines, the Overture attribution page, both Google Open Buildings pages, and the ESA licence for COP-DEM-GLO-30-F. We did not read the full legal text of the ODbL.
 
 ## Visual reference only

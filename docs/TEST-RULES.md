@@ -50,7 +50,9 @@ Law n° 014/2026 of 6 March 2026 governs road traffic [9]. Article 24: driving i
 ## Our practice values, NOT official
 The `COST` table, the 80 pass mark in exam day, the yard sizes (`BAY`, `TBAY`, `REV`, `HILL`), the 2-minute limit on every yard lesson, the 40 km/h road and the stage order.
 
-On the circulation route (KG 644 Street), the map shows no STOP sign, no give-way sign and no speed limit. The STOP sign and line, the crossing with its sign, the give-way and roundabout signs and the 40 km/h signs are ours. Each one carries an "IMYITOZO / PRACTICE" plate. The demand to signal right before the STOP line is also our practice value. The lanes and widths are estimates where the map gives none. Hitting a building ends the lesson and takes 100 points: that is our practice value too.
+On the circulation route (KG 644 Street), the map shows no STOP sign, no give-way sign and no speed limit. The STOP sign and line, the crossing with its sign, the give-way and roundabout signs and the 40 km/h signs are ours. Each one carries an "IMYITOZO / PRACTICE" plate. The demand to signal right before the STOP line is also our practice value. The lanes and widths are estimates where the map gives none. Hitting a building or a tree ends the lesson and takes 100 points: that is our practice value too.
+
+Green direction signs: white letters on dark green follow the Rwanda Standards Board text DRS 312:2023, section 7.5.4 (https://www.rsb.gov.rw/fileadmin/user_upload/DRS_312_2023.pdf). The copy we read is dated "2023-mm-dd", so it looks like a draft. Which signs really stand on this street is not confirmed. The look of the white street-name plates and of the black and white kerbs is also not confirmed: it follows `docs/VISUAL-TARGET.md`.
 
 ## Sources
 1. https://police.gov.rw/media/news-detail/news/allyouneedtoknowaboutbusanzaautomateddrivingtestcentre/

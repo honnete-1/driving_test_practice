@@ -30,6 +30,10 @@ function readBuildings({ bPts, bInfo }, x0, y0, size) {
 let walls = new Map();
 export const inBuilding = (x, y) => (walls.get(Math.floor(x / 16) * 10000 + Math.floor(y / 16)) || []).some(p => { let k = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) k = !k; return k; });
 
+// The tree trunks around a point
+let trunks = new Map();
+export const treesNear = (x, y) => [-1, 0, 1].flatMap(a => [-1, 0, 1].flatMap(b => trunks.get((Math.floor(x / 16) + a) * 10000 + Math.floor(y / 16) + b) || []));
+
 export function loadArea(buffer) {
   const n = new DataView(buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, n))), d = {};
   for (const [k, [kind, from, len]] of Object.entries(head.arrays)) d[k] = new KINDS[kind](buffer, 4 + n + from, len);
@@ -43,6 +47,7 @@ export function loadArea(buffer) {
   MARK = { stop: head.marks.stop, zebra: head.marks.zebra - 3, give: head.marks.give, out: head.marks.out, end: ROUTE.len };
   // Where the crossing traffic in the roundabout meets the learner's path
   let s = MARK.give; while (s < MARK.out) { const q = at(ROUTE, s), m = near(CROSSER, q.x, q.y); if (m.d < 0.9) { MARK.merge = m.s; break; } s += 0.5; }
-  AREA = { head, d, x0, y0, size, buildings: readBuildings(d, x0, y0, size) };
+  const trees = []; trunks = new Map(); for (let i = 0; i < d.trees.length; i += 4) { const t = { x: d.trees[i] / 10 + AREA_X, y: d.trees[i + 1] / 10, kind: d.trees[i + 2], size: d.trees[i + 3] / 100 }, k = Math.floor(t.x / 16) * 10000 + Math.floor(t.y / 16); trees.push(t); if (!trunks.has(k)) trunks.set(k, []); trunks.get(k).push(t); }
+  AREA = { head, d, x0, y0, size, trees, buildings: readBuildings(d, x0, y0, size) };
   return AREA;
 }

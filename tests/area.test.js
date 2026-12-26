@@ -22,6 +22,18 @@ for (const k of ['ROUTE', 'ONCOMING', 'CROSSER']) {
   const r = S.newRun('road', { auto: true }), a = house.p[0], b = house.p[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), out = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; Object.assign(r.car, { x: (a[0] + b[0]) / 2 + out[0] * 7, y: (a[1] + b[1]) / 2 + out[1] * 7, th: Math.atan2(-out[1], -out[0]), v: 5, hb: false, on: true, belt: true, gear: 'D' });
   for (let i = 0; i < 200 && !r.failed; i++) S.tick(r, 1 / 60); check(r.failed && r.faults.some(f => f.k === 'wall'), 'driving into a building ends the lesson');
 }
+{ // Beside the road
+  const T = area.trees, onRoad = T.filter(t => paved(t.x, t.y)), tight = T.filter(t => ['ROUTE', 'ONCOMING', 'CROSSER'].some(k => S.near(S[k], t.x, t.y).d < 1.8)), inHouse = T.filter(t => S.inBuilding(t.x, t.y));
+  check(T.length > 400 && !onRoad.length && !tight.length && !inHouse.length, `${T.length} palms and trees, none on a road or in a building (${onRoad.length}, ${tight.length}, ${inHouse.length})`);
+  // From the driver's seat, is a trunk in front of a sign, or of the crossing, on the last 30 metres?
+  let hidden = 0; const spots = [[22, 3.1], [S.MARK.stop + 0.6, 3.4], [S.MARK.stop + 40, 3.1], [S.MARK.zebra + 1, 3.1], [S.MARK.give - 26, 3.1], [S.MARK.give, 3.4], [S.MARK.out + 45, 3.1], ...head.guides.map(g => [g.s, 4.7])];
+  for (const [s, side] of spots) { const q = S.at(S.ROUTE, s), g = [q.x + Math.sin(q.th) * side, q.y - Math.cos(q.th) * side]; for (let b = 6; b <= 30 && s - b > 0; b += 2) { const e = S.at(S.ROUTE, s - b), L = Math.hypot(g[0] - e.x, g[1] - e.y); if (T.some(t => { const f = ((t.x - e.x) * (g[0] - e.x) + (t.y - e.y) * (g[1] - e.y)) / L; return f > 0 && f < L && Math.abs((t.x - e.x) * (g[1] - e.y) - (t.y - e.y) * (g[0] - e.x)) / L < 0.25; })) hidden++; } }
+  check(hidden === 0, `no trunk stands in front of a sign on the last 30 m (${hidden} times)`);
+  const P = head.plates.map(p => ({ ...p, x: p.x + S.AREA_X })); check(P.length > 10 && P.every(p => !paved(p.x, p.y) && !S.inBuilding(p.x, p.y) && p.n.length === 2 && p.n.every(([n]) => /^K[GNK] \d+ (St|Ave|Rd)$/.test(n))), `${P.length} street-name posts, off the road, with real street codes`);
+  check(head.guides.every(g => { const q = S.at(S.ROUTE, g.s); return [3.9, 5.5].every(o => { const p = [q.x + Math.sin(q.th) * o, q.y - Math.cos(q.th) * o]; return !paved(...p) && !S.inBuilding(...p); }); }), 'green signs stand beside the road');
+  const r = S.newRun('road', { auto: true }), t = T.find(t => t.kind === 0 && !T.some(o => o !== t && Math.hypot(o.x - t.x, o.y - t.y) < 9) && [2, 5, 8].every(k => !S.inBuilding(t.x - k, t.y))); Object.assign(r.car, { x: t.x - 7, y: t.y, th: 0, v: 5, hb: false, on: true, belt: true, gear: 'D' });
+  for (let i = 0; i < 200 && !r.failed; i++) S.tick(r, 1 / 60); check(r.failed && r.faults.some(f => f.k === 'wall'), 'driving into a tree ends the lesson');
+}
 check(S.MARK.stop < S.MARK.zebra && S.MARK.zebra < S.MARK.give && S.MARK.give < S.MARK.out && S.MARK.out < S.MARK.end - 40 && S.MARK.merge > 0, 'stop, crossing, roundabout and exit come in order');
 check(S.groundAt(-1, 18.5) > 0.5 && S.groundAt(0, 0) === 0, 'the yard keeps its own heights');
 

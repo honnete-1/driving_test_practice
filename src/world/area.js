@@ -1,8 +1,10 @@
-// The real part of Kigali: hills, roads, pavements, painted lines, buildings and our practice signs.
+// The real part of Kigali: hills, roads, brick pavements, striped kerbs, painted lines, buildings, plants and signs.
 // Everything is cut into 256 m tiles, so the phone only draws what is in front of the car.
 import * as T from 'three';
 import { AREA, MARK, ROUTE, at, clamp, groundAt } from '../sim/index.js';
 import { addBuildings } from './buildings.js';
+import { addGuides, addPlates, boardMaker } from './boards.js';
+import { addPlants } from './plants.js';
 import { signMaker } from './signs.js';
 
 const TILE = 256, WALK = 0.12, DROP = 0.07; // pavement height, and how far the grass sits below the road edge
@@ -17,14 +19,14 @@ export function addArea(kit) {
   const paint = (o, near, more) => new T.MeshLambertMaterial({ ...o, polygonOffset: near > 0, polygonOffsetFactor: -near / 2, polygonOffsetUnits: -near * 8, ...more });
 
   // Draws a mesh tile by tile. All tiles share the same points.
-  function lay(pos, index, normal, material, order, extra = {}) {
+  function lay(pos, index, normal, material, order, extra = {}, small = false) {
     const share = { position: new T.BufferAttribute(pos, 3), normal: new T.BufferAttribute(normal, 3), ...extra }, bins = new Map();
     for (let i = 0; i < index.length; i += 3) { const a = index[i] * 3, k = clamp(Math.floor(pos[a] / TILE), 0, tiles - 1) + tiles * clamp(Math.floor(-pos[a + 2] / TILE), 0, tiles - 1); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(index[i], index[i + 1], index[i + 2]); }
     const v = new T.Vector3();
     for (const list of bins.values()) {
       const g = new T.BufferGeometry(); for (const k in share) g.setAttribute(k, share[k]); g.setIndex(pos.length / 3 > 65535 ? new T.Uint32BufferAttribute(list, 1) : new T.Uint16BufferAttribute(list, 1));
       const b = new T.Box3(); for (const i of list) b.expandByPoint(v.fromArray(pos, i * 3)); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new T.Sphere());
-      const m = new T.Mesh(g, material); m.renderOrder = order; m.receiveShadow = true; land.add(m);
+      const m = new T.Mesh(g, material); m.renderOrder = order; m.receiveShadow = true; if (small) m.layers.set(1); land.add(m); // layer 1: too small to matter in the mirrors
     }
   }
   const uvOf = (pos, s) => { const uv = new Float32Array(pos.length / 3 * 2); for (let i = 0, j = 0; i < pos.length; i += 3) { uv[j++] = pos[i] / s; uv[j++] = -pos[i + 2] / s; } return new T.BufferAttribute(uv, 2); };
@@ -60,18 +62,33 @@ export function addArea(kit) {
   }
 
   // Roads and pavements, lying on the same triangles as the hills
-  const asphalt = grain(256, 196, 255, 26), flat = (name, material, order, up, scale) => {
+  const asphalt = grain(256, 196, 255, 26), flat = (name, material, order, up, scale, small) => {
     const v = d[name + 'V'], n = v.length / 2, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const x = v[i * 2] / head.step, y = v[i * 2 + 1] / head.step; pos.set([x, h(x, y) + up, -y], i * 3); nor.set(normalAt(x, y), i * 3); }
-    lay(pos, d[name + 'I'], nor, material, order, { uv: uvOf(pos, scale) });
+    lay(pos, d[name + 'I'], nor, material, order, { uv: uvOf(pos, scale) }, small);
   };
   flat('dirt', paint({ color: 0xb06a42, map: grain(256, 190, 255, 50) }, 1), -29, 0, 7);
   flat('asphalt', paint({ color: 0x5d6063, map: asphalt }, 1), -28, 0, 5);
-  flat('walk', paint({ color: 0xb58f78, map: asphalt }, 1), -27, WALK, 3);
-  { // Kerb faces between road and pavement
+  // Small paving bricks, laid in rows
+  const brick = pic(256, 256, (c, W) => { let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; c.fillStyle = '#94705c'; c.fillRect(0, 0, W, W); for (let r = 0; r < 16; r++) for (let q = -1; q < 8; q++) { const t = 0.9 + rnd() * 0.2; c.fillStyle = `rgb(${166 * t},${103 * t},${81 * t})`; c.fillRect(q * 32 + (r % 2) * 16 + 1, r * 16 + 1, 30, 14); } }); brick.wrapS = brick.wrapT = T.RepeatWrapping; brick.anisotropy = 8;
+  flat('walk', paint({ color: 0xffffff, map: brick }, 1), -27, WALK, 1.7);
+  flat('grass', paint({ color: 0x6aa23f, map: grain(256, 200, 255, 30) }, 1), -27, WALK, 4, true);
+  flat('bed', paint({ color: 0x55703a, map: grain(256, 150, 255, 90) }, 1), -27, WALK - 0.02, 2, true);
+  { // Where the pavement ends at grass: a plain low edge
     const e = d.walkEdge, n = e.length / 4, pos = new Float32Array(n * 12), nor = new Float32Array(n * 12), ix = [];
     for (let i = 0; i < n; i++) { const [a, b, c, f] = Array.from(e.subarray(i * 4, i * 4 + 4), v => v / head.step), H = h(a, b), K = h(c, f), l = Math.hypot(c - a, f - b) || 1, q = i * 4; pos.set([a, H + WALK, -b, c, K + WALK, -f, a, H - DROP, -b, c, K - DROP, -f], i * 12); for (let j = 0; j < 4; j++) nor.set([(f - b) / l * 0.6, 0.8, (c - a) / l * 0.6], q * 3 + j * 3); ix.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
-    lay(pos, ix, nor, paint({ color: 0xc9c4b8, side: T.DoubleSide }, 0), -26);
+    // Kerbs beside the road: black and white on the main streets, plain on the small ones. One picture holds both, painted in its upper half
+    const look = pic(128, 64, c => { c.fillStyle = '#f3f1ea'; c.fillRect(0, 0, 128, 32); c.fillStyle = '#23262a'; c.fillRect(0, 0, 64, 32); c.fillStyle = '#b9b4a8'; c.fillRect(0, 32, 128, 32); }); look.wrapS = T.RepeatWrapping; look.anisotropy = 8;
+    const k = d.kerb, m = k.length / 10, kp = new Float32Array(m * 18), kn = new Float32Array(m * 18), ku = new Float32Array(m * 12), ki = [], TOP = WALK + 0.025;
+    for (let i = 0; i < m; i++) {
+      const o = i * 10, [ax, ay, bx, by, cx, cy, ex, ey] = Array.from(k.subarray(o, o + 8), v => v / head.step), u = k[o + 8] / 200, row = k[o + 9] ? 0.75 : 0.25, L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L, ny = (bx - ax) / L, A = h(ax, ay), B = h(bx, by), q = i * 6;
+      kp.set([ax, A - 0.05, -ay, bx, B - 0.05, -by, ax, A + TOP, -ay, bx, B + TOP, -by, cx, h(cx, cy) + TOP, -cy, ex, h(ex, ey) + TOP, -ey], i * 18);
+      kn.set([nx * 0.9, 0.44, -ny * 0.9, nx * 0.9, 0.44, -ny * 0.9, nx * 0.4, 0.92, -ny * 0.4, nx * 0.4, 0.92, -ny * 0.4, 0, 1, 0, 0, 1, 0], i * 18);
+      for (let j = 0; j < 6; j++) { ku[(q + j) * 2] = u + (j % 2 ? L / 2 : 0); ku[(q + j) * 2 + 1] = row; }
+      ki.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); if (k[o + 9]) ki.push(q + 2, q + 4, q + 3, q + 3, q + 4, q + 5); // plain kerbs need no wide top
+    }
+    lay(pos, ix, nor, paint({ color: 0xc9c4b8, side: T.DoubleSide }, 0), -26, {}, true);
+    lay(kp, ki, kn, paint({ map: look, side: T.DoubleSide }, 0), -26, { uv: new T.BufferAttribute(ku, 2) });
   }
   { // Painted lines: long ones are cut into short pieces that follow the slope
     const p = d.paint, pos = [], nor = [], ix = [];
@@ -85,9 +102,11 @@ export function addArea(kit) {
   addBuildings(group);
 
   // Our practice signs, on the learner's right. None of them is on the map, so each one says so.
-  const { sign, S, txt } = signMaker(kit, group), plate = (c, w, t) => { c.fillStyle = '#ffd23e'; c.fillRect(0, 0, w, t); c.lineWidth = 6; c.strokeStyle = '#1b1a10'; c.strokeRect(5, 5, w - 10, t - 10); txt(c, 'IMYITOZO', w / 2, t * 0.33, 40, '#1b1a10'); txt(c, 'PRACTICE', w / 2, t * 0.7, 40, '#1b1a10'); }; // REVIEW
-  const put = (s, f, side = 3.1) => { const q = at(ROUTE, s), x = q.x + Math.sin(q.th) * side, y = q.y - Math.cos(q.th) * side, face = q.th - Math.PI / 2; sign(x, y, face, f); sign(x, y, face, plate, 1.72, 0.8, 0.4); };
-  put(22, S.limit); put(MARK.stop + 0.6, S.stop, 3.4); put(MARK.stop + 40, S.limit); put(MARK.zebra + 1, S.zebra); put(MARK.give - 26, S.ring); put(MARK.give, S.give, 3.4); put(MARK.out + 45, S.limit);
+  const { S, txt } = signMaker(kit, group), boards = boardMaker(), plate = (c, w, t) => { c.fillStyle = '#ffd23e'; c.fillRect(0, 0, w, t); c.lineWidth = 6; c.strokeStyle = '#1b1a10'; c.strokeRect(5, 5, w - 10, t - 10); txt(c, 'IMYITOZO', w / 2, t * 0.33, 40, '#1b1a10'); txt(c, 'PRACTICE', w / 2, t * 0.7, 40, '#1b1a10'); }; // REVIEW
+  const put = (s, name, side = 3.1) => { const q = at(ROUTE, s), x = q.x + Math.sin(q.th) * side, y = q.y - Math.cos(q.th) * side, face = q.th - Math.PI / 2; boards.post(x, y, 2.4); boards.board(x, y, face, boards.cell(name, 256, 256, S[name]), 0.8, 0.8, 2.15, 0.05, false); boards.board(x, y, face, boards.cell('practice', 256, 128, plate), 0.8, 0.4, 1.57); };
+  put(22, 'limit'); put(MARK.stop + 0.6, 'stop', 3.4); put(MARK.stop + 40, 'limit'); put(MARK.zebra + 1, 'zebra'); put(MARK.give - 26, 'ring'); put(MARK.give, 'give', 3.4); put(MARK.out + 45, 'limit');
+  addPlates(boards, txt); addGuides(boards, txt, s => at(ROUTE, s)); boards.finish(group);
+  group.follow = addPlants(kit, group);
   scene.add(group);
   return group;
 }

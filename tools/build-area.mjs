@@ -8,6 +8,7 @@ import { fromUrl } from 'geotiff';
 import C from 'clipper-lib';
 import { ShapeUtils, Vector2 } from 'three';
 import { areaOf, buildingsRaw, floorsOf, rectOf, simple } from './buildings.mjs';
+import { streetSide, treesRaw } from './street.mjs';
 
 const name = process.argv[2] || 'kcc', fresh = process.argv.includes('--fresh');
 const conf = JSON.parse(fs.readFileSync(`tools/areas/${name}.json`, 'utf8')), raw = `data/raw/${name}`;
@@ -37,7 +38,7 @@ async function heightsRaw() {
   fs.writeFileSync(f, JSON.stringify(o)); return o;
 }
 const AROUND = 700; // buildings are kept this far outside the square, for the view
-const [osm, dem, houses] = await Promise.all([roadsRaw(), heightsRaw(), buildingsRaw(`${raw}/buildings.json`, fresh, [LO + (X0 - AROUND) / MX, LA + (Y0 - AROUND) / MY, LO + (X0 + SIZE + AROUND) / MX, LA + (Y0 + SIZE + AROUND) / MY], conf.buildingHeights)]);
+const [osm, dem, houses, mapTrees] = await Promise.all([roadsRaw(), heightsRaw(), buildingsRaw(`${raw}/buildings.json`, fresh, [LO + (X0 - AROUND) / MX, LA + (Y0 - AROUND) / MY, LO + (X0 + SIZE + AROUND) / MX, LA + (Y0 + SIZE + AROUND) / MY], conf.buildingHeights), treesRaw(`${raw}/trees.json`, fresh, [LO + X0 / MX, LA + Y0 / MY, LO + (X0 + SIZE) / MX, LA + (Y0 + SIZE) / MY])]);
 
 // ---------- 2. Ground. The satellite sees roofs and treetops, so shave off narrow bumps, then smooth
 const pass = (z, f) => { const o = new Float64Array(z.length); for (let r = 0; r < dem.h; r++) for (let c = 0; c < dem.w; c++) o[r * dem.w + c] = f((dr, dc) => z[clamp(r + dr, 0, dem.h - 1) * dem.w + clamp(c + dc, 0, dem.w - 1)]); return o; };
@@ -105,7 +106,7 @@ for (const [i, d] of degree) if (d >= 3 && !near1(i)) { const disc = r => { cons
 const box = [toC([[X0, Y0], [X0 + SIZE, Y0], [X0 + SIZE, Y0 + SIZE], [X0, Y0 + SIZE]])];
 asphalt = op(CT.ctIntersection, asphalt, box);
 const dirt = op(CT.ctDifference, op(CT.ctIntersection, fillet(lay(dirtR, 0), 2), box), asphalt);
-const walk = op(CT.ctDifference, op(CT.ctDifference, op(CT.ctIntersection, fillet(lay(walked, 2), 2), box), asphalt), union(dirt, lay(paved.filter(w => w.kind === 'service'), 0)));
+let walk = op(CT.ctDifference, op(CT.ctDifference, op(CT.ctIntersection, fillet(lay(walked, 2), 2), box), asphalt), union(dirt, lay(paved.filter(w => w.kind === 'service'), 0)));
 const touched = new Uint8Array((N + 1) ** 2), Q = 60; // positions are saved in steps of 1/60 m
 const area = p => Math.abs(p.reduce((s, q) => s + C.Clipper.Area(q), 0));
 function mesh(poly) {
@@ -163,12 +164,12 @@ across(marks.stop, 1.75, 1.7, 0.4); across(marks.zebra - 3, 1.75, 1.7, 0.3);
 for (let a = -1.9; a < 2; a += 0.9) { const q = along(marks.give); line2([q.p[0] + q.r[0] * a, q.p[1] + q.r[1] * a], [q.p[0] + q.r[0] * (a + 0.5), q.p[1] + q.r[1] * (a + 0.5)], 0.35); }
 
 // ---------- 8. Buildings. bInfo holds for each one: points, floors, wall style, roof (0 flat, 1 sloping), colour number
-const STYLE = { plaster: 0, brick: 1, office: 2, glass: 3, balcony: 4 }, bPts = [], bInfo = [], landmarks = [], tally = { near: 0, around: 0, doubtful: 0, 'on a road': 0 };
+const STYLE = { plaster: 0, brick: 1, office: 2, glass: 3, balcony: 4 }, bPts = [], bInfo = [], landmarks = [], solid = [], tally = { near: 0, around: 0, doubtful: 0, 'on a road': 0 };
 const local = houses.list.map(b => ({ ...b, p: b.ring.slice(0, -1).map(([lon, lat]) => [(lon - LO) * MX, (lat - LA) * MY]) }));
 for (const b of local) {
   let p = simple(b.p, 0.35), size = Math.abs(areaOf(p)); if (p.length < 3 || size < 12) continue;
   const mid = p.reduce((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length], [0, 0]), near = inBox(mid), seed = Math.abs(Math.round(mid[0] * 7.3) * 31 + Math.round(mid[1] * 5.1) * 17);
-  const mark = conf.landmarks.find(l => b.id.startsWith(l.osm + '@') || b.id === l.osm); if (mark) { landmarks.push({ kind: mark.kind, x: +mid[0].toFixed(1), y: +mid[1].toFixed(1), r: +Math.sqrt(size / Math.PI).toFixed(1), height: mark.height }); }
+  const mark = conf.landmarks.find(l => b.id.startsWith(l.osm + '@') || b.id === l.osm); if (mark) { solid.push(p); landmarks.push({ kind: mark.kind, x: +mid[0].toFixed(1), y: +mid[1].toFixed(1), r: +Math.sqrt(size / Math.PI).toFixed(1), height: mark.height }); }
   // Found by a computer only: keep it when Google's newer map shows a building there too. 93% of hand-mapped houses pass this limit
   if (b.from !== 'OpenStreetMap' && !(b.seen > 0.15)) { tally.doubtful++; continue; }
   const beside = near ? roads.filter(w => w.fine.some(q => Math.abs(q[0] - mid[0]) < 60 && Math.abs(q[1] - mid[1]) < 60 && p.some(a => hyp(a, q) < 30))) : [];
@@ -180,19 +181,27 @@ for (const b of local) {
   if (slope || !near) p = rect.r; if (p.length > 120) continue;
   const big = size > 350, style = mark ? 5 : /hotel|apartments/.test(b.kind) && floors > 1 ? STYLE.balcony : floors >= 4 ? (seed % 3 ? STYLE.glass : STYLE.balcony) : floors >= 2 && big ? STYLE.office : seed % 10 < 3 ? STYLE.brick : STYLE.plaster;
   if (mark) continue;
+  if (near) solid.push(p);
   for (const [x, y] of p) bPts.push(Math.round(x * 10), Math.round(y * 10)); bInfo.push(p.length, floors, style, slope ? 1 : 0, seed % 251); tally[near ? 'near' : 'around']++;
 }
 
-// ---------- 9. Save
-const parts = { asphalt: mesh(asphalt), dirt: mesh(dirt), walk: mesh(walk) }, zero = Math.round(groundZ(...route[0])), cm = g => Int16Array.from(g, v => Math.round((v - zero) * 100));
+// ---------- 9. Beside the road: islands, kerbs, flower beds, trees, street names, green signs
+const guides = conf.guides.map(g => ({ s: +(marks[g.mark] + g.after).toFixed(1), lines: g.lines }));
+const side = streetSide({ K, Q, X0, Y0, SIZE, tools: { op, grow, union, fillet, lay, toC }, walked, roads, asphalt, walk, dirt, box, houses: solid, trees: mapTrees.map(([lon, lat]) => [(lon - LO) * MX, (lat - LA) * MY]), along, marks, guides, nodes, inBox, nearRoads, resample });
+walk = side.walk;
+// Where the pavement ends at grass: a plain low edge
+const rimOf = outline(walk), walkEdge = []; for (let i = 0; i < rimOf.length; i += 4) { const [a, b, c, f] = Array.from(rimOf.subarray(i, i + 4), v => v / Q), l = Math.hypot(c - a, f - b) || 1; if (!side.soft((a + c) / 2 + (f - b) / l * 0.3 + X0, (b + f) / 2 - (c - a) / l * 0.3 + Y0)) walkEdge.push(...rimOf.subarray(i, i + 4)); }
+
+// ---------- 10. Save
+const parts = { asphalt: mesh(asphalt), dirt: mesh(dirt), walk: mesh(walk), grass: mesh(side.grass), bed: mesh(side.bed) }, zero = Math.round(groundZ(...route[0])), cm = g => Int16Array.from(g, v => Math.round((v - zero) * 100));
 if (Math.max(...[...H, ...far].map(v => Math.abs(v - zero))) > 327) throw new Error('Hills too high for the file format');
 const flat = p => Int32Array.from(p.flatMap(([x, y]) => [Math.round(x * 1000), Math.round(y * 1000)]));
-const arrays = { heights: cm(H), far: cm(far), touched, paint: Int32Array.from(paint), walkEdge: outline(walk), bPts: Int16Array.from(bPts), bInfo: Uint8Array.from(bInfo) };
+const arrays = { heights: cm(H), far: cm(far), touched, paint: Int32Array.from(paint), walkEdge: Uint16Array.from(walkEdge), kerb: side.kerb, trees: side.trees, bPts: Int16Array.from(bPts), bInfo: Uint8Array.from(bInfo) };
 for (const [k, m] of Object.entries(parts)) { arrays[k + 'V'] = m.v; arrays[k + 'I'] = m.i; }
 for (const [k, t] of Object.entries(tracks)) arrays[k] = flat(t.p);
 const head = {
   name, title: conf.title, origin: conf.origin, built: new Date().toISOString().slice(0, 10), mapDate: osm.osm3s?.timestamp_osm_base,
-  buildings: houses.release, landmarks,
+  buildings: houses.release, landmarks, plates: side.plates, guides,
   licence: 'Roads: © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright . Buildings: Overture Maps Foundation, © OpenStreetMap contributors, Microsoft, Google Open Buildings, ODbL 1.0. Building heights: Google Open Buildings 2.5D Temporal, CC BY 4.0. Hills: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.',
   x0: X0, y0: Y0, cell: CELL, n: N, farX0: FX0, farY0: FY0, farCell: FAR, farN: FN, step: Q, zero, marks, laneOffset: conf.laneOffset, crossing: { c: zc.map(v => +v.toFixed(2)), u: zeb.u.map(v => +v.toFixed(4)), hw: 3.75 }, streets: tracks.route.streets, arrays: {}
 };
@@ -200,11 +209,12 @@ let at = 0; const chunks = []; for (const [k, a] of Object.entries(arrays)) { co
 let hj = Buffer.from(JSON.stringify(head)); hj = Buffer.concat([hj, Buffer.alloc((4 - hj.length % 4) % 4, ' ')]); const len = Buffer.alloc(4); len.writeUInt32LE(hj.length);
 fs.mkdirSync('public/areas', { recursive: true }); fs.writeFileSync(`public/areas/${name}.bin`, Buffer.concat([len, hj, ...chunks]));
 
-// ---------- 10. Report, and a small map to look at
+// ---------- 11. Report, and a small map to look at
 const zs = route.map(q => groundZ(...q)), len2 = route.slice(1).reduce((s, q, i) => s + hyp(q, route[i]), 0); let steep = 0; for (let i = 2; i < route.length; i++) steep = Math.max(steep, Math.abs(zs[i] - zs[i - 2]) / hyp(route[i], route[i - 2]));
 console.log(`${conf.title}\n  streets on the route: ${tracks.route.streets.join(', ')}\n  route ${Math.round(len2)} m, from ${zs[0].toFixed(0)} m to ${zs.at(-1).toFixed(0)} m high, steepest ${(steep * 100).toFixed(1)}%\n  marks ${JSON.stringify(marks)}`);
 console.log(`  buildings: ${JSON.stringify(tally)}, landmarks ${landmarks.map(l => l.kind + ' ' + l.r + ' m radius')}`);
+console.log('  beside the road:', JSON.stringify(side.report));
 for (const [k, m] of Object.entries(parts)) console.log(`  ${k}: ${m.v.length / 2} points, ${m.i.length / 3} triangles`);
 console.log(`  saved public/areas/${name}.bin, ${Math.round(fs.statSync(`public/areas/${name}.bin`).size / 1024)} kB`);
 const svg = (p, f) => `<path fill="${f}" fill-rule="evenodd" d="${p.map(q => 'M' + q.map(v => `${(v.X / K).toFixed(1)} ${(SIZE - v.Y / K).toFixed(1)}`).join('L') + 'Z').join('')}"/>`, tr = (t, c) => `<polyline fill="none" stroke="${c}" stroke-width="1.2" points="${t.p.map(([x, y]) => `${(x - X0).toFixed(1)},${(SIZE - y + Y0).toFixed(1)}`).join(' ')}"/>`;
-fs.writeFileSync(`${raw}/map.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" style="background:#7fa85a">${svg(walk, '#b98a6a')}${svg(dirt, '#a9643e')}${svg(asphalt, '#444')}${tr(tracks.oncoming, '#4af')}${tr(tracks.crosser, '#f6f')}${tr(tracks.route, '#ff0')}</svg>`);
+fs.writeFileSync(`${raw}/map.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" style="background:#7fa85a">${svg(walk, '#b98a6a')}${svg(dirt, '#a9643e')}${svg(asphalt, '#444')}${svg(side.grass, '#9fd66a')}${svg(side.bed, '#e5508c')}${Array.from({ length: side.trees.length / 4 }, (_, i) => `<circle cx="${side.trees[i * 4] / 10 - X0}" cy="${SIZE - side.trees[i * 4 + 1] / 10 + Y0}" r="1.6" fill="${side.trees[i * 4 + 2] ? '#1d5c1d' : '#00e0a0'}"/>`).join('')}${side.plates.map(p => `<circle cx="${p.x - X0}" cy="${SIZE - p.y + Y0}" r="1.4" fill="#fff" stroke="#00f"/>`).join('')}${tr(tracks.oncoming, '#4af')}${tr(tracks.crosser, '#f6f')}${tr(tracks.route, '#ff0')}</svg>`);

@@ -1,6 +1,6 @@
 // One attempt at a lesson: traffic, road rules, the teacher's own driving, and the clock.
 import { CAR, HILL, clamp, corners, hits, local, move, newCar, physics } from './car.js';
-import { CROSS, CROSSER, MARK, ONCOMING, ROUTE, inBuilding } from './area.js';
+import { CROSS, CROSSER, MARK, ONCOMING, ROUTE, inBuilding, treesNear } from './area.js';
 import { BAY, LIMIT, POLES, TBAY, at, near } from './layout.js';
 import { COST, STAGES, parkedIn } from './stages.js';
 
@@ -48,7 +48,7 @@ export const inRing = r => r.npcs.some(n => n.t === CROSSER && n.s > MARK.merge 
 export const pedOnRoad = r => r.ped.on && r.ped.k < 6.5 && r.ped.k > -1.5;
 
 function roadRules(r) {
-  if (corners(r.car).some(([x, y]) => inBuilding(x, y))) { r.car.v = 0; fault(r, 'wall', 60); }
+  if (corners(r.car).some(([x, y]) => inBuilding(x, y)) || treesNear(r.car.x, r.car.y).some(t => hits(r.car, t.x, t.y, 0.18))) { r.car.v = 0; fault(r, 'wall', 60); }
   const s = r.car, q = near(ROUTE, s.x, s.y, r.s - 6, r.s + 12), was = r.s;
   r.s = Math.max(r.s, q.s); r.off = q.d;
   const nose = d => was + CAR.front < d && r.s + CAR.front >= d;

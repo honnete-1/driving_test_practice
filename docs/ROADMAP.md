@@ -12,7 +12,7 @@ The goal is one small area at the level of `VISUAL-TARGET.md`, not the whole cit
 - [x] Ask Honnete for the Norvege map pin. If it is not available, use the roads around the Kigali Convention Centre as the trial area. (Not available yet, so we use the Convention Centre.)
 - [x] Write `tools/build-area` and build an area of about 1 km by 1 km with real hills and roads. Circulation now runs there.
 - [x] Add the real buildings to that area.
-- [ ] Add asphalt, striped kerbs, medians with palms, brick pavements, street plates and green signs.
+- [x] Add asphalt, striped kerbs, medians with palms, brick pavements, street plates and green signs.
 - [ ] Replace the car with a realistic model, inside and outside, keeping its size in `CAR`.
 - [ ] Low, Medium and High graphics.
 

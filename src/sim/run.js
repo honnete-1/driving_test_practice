@@ -1,6 +1,6 @@
 // One attempt at a lesson: traffic, road rules, the teacher's own driving, and the clock.
-import { CAR, HILL, clamp, hits, local, move, newCar, physics } from './car.js';
-import { CROSS, CROSSER, MARK, ONCOMING, ROUTE } from './area.js';
+import { CAR, HILL, clamp, corners, hits, local, move, newCar, physics } from './car.js';
+import { CROSS, CROSSER, MARK, ONCOMING, ROUTE, inBuilding } from './area.js';
 import { BAY, LIMIT, POLES, TBAY, at, near } from './layout.js';
 import { COST, STAGES, parkedIn } from './stages.js';
 
@@ -16,7 +16,7 @@ export function newRun(id, opt) {
   }
   return r;
 }
-function fault(r, k, gap = 6) { if (r.demo || (r.last[k] !== undefined && r.t - r.last[k] < gap)) return; r.last[k] = r.t; r.faults.push({ k, t: r.t, x: r.car.x, y: r.car.y }); if (k === 'crash' || k === 'ped') r.failed = true; }
+function fault(r, k, gap = 6) { if (r.demo || (r.last[k] !== undefined && r.t - r.last[k] < gap)) return; r.last[k] = r.t; r.faults.push({ k, t: r.t, x: r.car.x, y: r.car.y }); if (k === 'crash' || k === 'ped' || k === 'wall') r.failed = true; }
 
 // The pedestrian. k is metres to the right of the middle of the road, seen by the learner.
 function walkTo(p, k) { p.k = k; p.x = CROSS.x + CROSS.r[0] * k; p.y = CROSS.y + CROSS.r[1] * k; p.th = Math.atan2(-CROSS.r[1], -CROSS.r[0]); return p; }
@@ -48,6 +48,7 @@ export const inRing = r => r.npcs.some(n => n.t === CROSSER && n.s > MARK.merge 
 export const pedOnRoad = r => r.ped.on && r.ped.k < 6.5 && r.ped.k > -1.5;
 
 function roadRules(r) {
+  if (corners(r.car).some(([x, y]) => inBuilding(x, y))) { r.car.v = 0; fault(r, 'wall', 60); }
   const s = r.car, q = near(ROUTE, s.x, s.y, r.s - 6, r.s + 12), was = r.s;
   r.s = Math.max(r.s, q.s); r.off = q.d;
   const nose = d => was + CAR.front < d && r.s + CAR.front >= d;

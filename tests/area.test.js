@@ -14,6 +14,14 @@ for (const k of ['ROUTE', 'ONCOMING', 'CROSSER']) {
   for (let s = 0; s < t.len; s += 1) { const q = S.at(t, s); for (const o of [-0.85, 0, 0.85]) { n++; if (!paved(q.x - Math.sin(q.th) * o, q.y + Math.cos(q.th) * o)) off++; } steep = Math.max(steep, Math.abs(S.slopeOf(q))); }
   check(off === 0, `${k}: ${Math.round(t.len)} m, a car's width stays on asphalt (${off} of ${n} points off)`); check(steep < 0.15, `${k}: steepest ${(steep * 100).toFixed(1)}%`);
 }
+{ // Buildings
+  const near = area.buildings.filter(b => b.near), house = near.find(b => b.p.length === 4), mid = house.p.reduce((s, q) => [s[0] + q[0] / 4, s[1] + q[1] / 4], [0, 0]);
+  check(near.length > 700 && area.buildings.every(b => b.p.length >= 3 && b.floors >= 1 && b.floors <= 25), `${near.length} real buildings in the square, ${area.buildings.length - near.length} around it`);
+  check(S.inBuilding(...mid), 'a building is solid'); let hit = 0; for (const k of ['ROUTE', 'ONCOMING', 'CROSSER']) for (let s = 0; s < S[k].len; s += 1) { const q = S.at(S[k], s); if (S.corners(q).some(c => S.inBuilding(...c))) hit++; } check(hit === 0, 'no building stands in the way of a track');
+  check(head.landmarks.some(l => l.kind === 'dome'), 'the Convention Centre dome is there');
+  const r = S.newRun('road', { auto: true }), a = house.p[0], b = house.p[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), out = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; Object.assign(r.car, { x: (a[0] + b[0]) / 2 + out[0] * 7, y: (a[1] + b[1]) / 2 + out[1] * 7, th: Math.atan2(-out[1], -out[0]), v: 5, hb: false, on: true, belt: true, gear: 'D' });
+  for (let i = 0; i < 200 && !r.failed; i++) S.tick(r, 1 / 60); check(r.failed && r.faults.some(f => f.k === 'wall'), 'driving into a building ends the lesson');
+}
 check(S.MARK.stop < S.MARK.zebra && S.MARK.zebra < S.MARK.give && S.MARK.give < S.MARK.out && S.MARK.out < S.MARK.end - 40 && S.MARK.merge > 0, 'stop, crossing, roundabout and exit come in order');
 check(S.groundAt(-1, 18.5) > 0.5 && S.groundAt(0, 0) === 0, 'the yard keeps its own heights');
 

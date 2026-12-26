@@ -1,7 +1,8 @@
-// The real part of Kigali: hills, roads, pavements, painted lines and our practice signs.
+// The real part of Kigali: hills, roads, pavements, painted lines, buildings and our practice signs.
 // Everything is cut into 256 m tiles, so the phone only draws what is in front of the car.
 import * as T from 'three';
 import { AREA, MARK, ROUTE, at, clamp, groundAt } from '../sim/index.js';
+import { addBuildings } from './buildings.js';
 import { signMaker } from './signs.js';
 
 const TILE = 256, WALK = 0.12, DROP = 0.07; // pavement height, and how far the grass sits below the road edge
@@ -38,10 +39,12 @@ export function addArea(kit) {
     const B = 4, n = N + 1, rough = new Uint8Array((N / B) ** 2).fill(1), Z = Float32Array.from(d.heights, v => v / 100);
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (d.touched[r * n + c]) for (const a of [r - 1, r]) for (const b of [c - 1, c]) if (a >= 0 && b >= 0 && a < N && b < N) rough[Math.floor(a / B) * N / B + Math.floor(b / B)] = 0;
     for (let i = 0; i < rough.length; i++) if (rough[i]) { const o = Math.floor(i / (N / B)) * B * n + (i % (N / B)) * B; for (const [from, go] of [[o, 1], [o, n], [o + B * n, 1], [o + B, n]]) for (let j = 1; j < B; j++) Z[from + j * go] = Z[from] + (Z[from + B * go] - Z[from]) * j / B; }
+    // Trodden earth around houses instead of grass
+    const yard = new Uint8Array(n * n); for (const { p, near } of AREA.buildings) if (near) { const [a, b] = [0, 1].map(i => p.map(q => q[i])), c = v => clamp(v, 0, N); for (let r = c(Math.ceil((Math.min(...b) - y0 - 6) / C)); r <= c(Math.floor((Math.max(...b) - y0 + 6) / C)); r++) for (let q = c(Math.ceil((Math.min(...a) - x0 - 6) / C)); q <= c(Math.floor((Math.max(...a) - x0 + 6) / C)); q++) yard[r * n + q] = 1; }
     const pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), ix = [];
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
       const i = r * n + c, H = (a, b) => d.heights[clamp(a, 0, N) * n + clamp(b, 0, N)] / 100, a = (H(r, c - 1) - H(r, c + 1)) / (2 * C), b = (H(r - 1, c) - H(r + 1, c)) / (2 * C), l = Math.hypot(a, 1, b);
-      pos.set([c * C, Z[i] - (d.touched[i] ? DROP : 0), -r * C], i * 3); nor.set([a / l, 1 / l, -b / l], i * 3); colour(c * C + head.x0, r * C + head.y0, d.touched[i]).toArray(col, i * 3);
+      pos.set([c * C, Z[i] - (d.touched[i] ? DROP : 0), -r * C], i * 3); nor.set([a / l, 1 / l, -b / l], i * 3); colour(c * C + head.x0, r * C + head.y0, d.touched[i] || yard[i]).toArray(col, i * 3);
       const big = r < N && c < N && rough[Math.floor(r / B) * N / B + Math.floor(c / B)];
       if (big) { if (r % B === 0 && c % B === 0) ix.push(i, i + B, i + B * n + B, i, i + B * n + B, i + B * n); } else if (r < N && c < N) ix.push(i, i + 1, i + n + 1, i, i + n + 1, i + n);
     }
@@ -78,6 +81,8 @@ export function addArea(kit) {
     }
     lay(new Float32Array(pos), ix, new Float32Array(nor), paint({ color: 0xf4f1e6 }, 2), -25);
   }
+
+  addBuildings(group);
 
   // Our practice signs, on the learner's right. None of them is on the map, so each one says so.
   const { sign, S, txt } = signMaker(kit, group), plate = (c, w, t) => { c.fillStyle = '#ffd23e'; c.fillRect(0, 0, w, t); c.lineWidth = 6; c.strokeStyle = '#1b1a10'; c.strokeRect(5, 5, w - 10, t - 10); txt(c, 'IMYITOZO', w / 2, t * 0.33, 40, '#1b1a10'); txt(c, 'PRACTICE', w / 2, t * 0.7, 40, '#1b1a10'); }; // REVIEW

@@ -4,7 +4,12 @@ Roads: (c) OpenStreetMap contributors. The area files are made available under t
 Open Database License 1.0: https://opendatacommons.org/licenses/odbl/1-0/
 Copyright page: https://www.openstreetmap.org/copyright
 
-Heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
+Buildings: Overture Maps Foundation, (c) OpenStreetMap contributors, Microsoft, Google Open Buildings.
+Open Database License 1.0. https://docs.overturemaps.org/attribution/
+Building heights: Google Open Buildings 2.5D Temporal, CC BY 4.0, changed into numbers of floors.
+https://sites.research.google/gr/open-buildings/temporal/ https://creativecommons.org/licenses/by/4.0/
+
+Hills: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
 and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 The organisations in charge of the Copernicus programme by law or by delegation do not incur
 any liability for any use of the Copernicus WorldDEM-30.

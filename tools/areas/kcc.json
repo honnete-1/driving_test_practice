@@ -5,6 +5,8 @@
   "origin": [-1.9546, 30.0931],
   "corner": [-460, -720],
   "laneOffset": 1.9,
+  "buildingHeights": { "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/19dcc_2023_06_30/tile_C85_VVcqEDs.tif", "zone": 35, "x": 843000, "y": 9787816, "size": 12500 },
+  "landmarks": [{ "osm": "w454634582", "kind": "dome", "height": 38 }],
   "tracks": {
     "route": { "via": [[312, 0], [130, -259], [-152, -394], [-184, -471]], "from": 12, "to": 0 },
     "oncoming": { "via": [[-158, -704], [-152, -394], [130, -259], [542, -176]], "from": 50, "to": 30 },

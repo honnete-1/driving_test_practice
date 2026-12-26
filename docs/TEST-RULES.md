@@ -50,7 +50,7 @@ Law n° 014/2026 of 6 March 2026 governs road traffic [9]. Article 24: driving i
 ## Our practice values, NOT official
 The `COST` table, the 80 pass mark in exam day, the yard sizes (`BAY`, `TBAY`, `REV`, `HILL`), the 2-minute limit on every yard lesson, the 40 km/h road and the stage order.
 
-On the circulation route (KG 644 Street), the map shows no STOP sign, no give-way sign and no speed limit. The STOP sign and line, the crossing with its sign, the give-way and roundabout signs and the 40 km/h signs are ours. Each one carries an "IMYITOZO / PRACTICE" plate. The demand to signal right before the STOP line is also our practice value. The lanes and widths are estimates where the map gives none.
+On the circulation route (KG 644 Street), the map shows no STOP sign, no give-way sign and no speed limit. The STOP sign and line, the crossing with its sign, the give-way and roundabout signs and the 40 km/h signs are ours. Each one carries an "IMYITOZO / PRACTICE" plate. The demand to signal right before the STOP line is also our practice value. The lanes and widths are estimates where the map gives none. Hitting a building ends the lesson and takes 100 points: that is our practice value too.
 
 ## Sources
 1. https://police.gov.rw/media/news-detail/news/allyouneedtoknowaboutbusanzaautomateddrivingtestcentre/

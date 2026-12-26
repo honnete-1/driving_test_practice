@@ -12,7 +12,7 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 - `npm install` once on each computer (Node 20.19+ or 22.12+)
 - `npm start` then open http://localhost:5173. Changes show at once.
 - `npm test` drives every lesson without graphics. It must pass before any task is called done.
-- `npm run build-area -- kcc` makes the real roads and hills again from open map data, into `public/areas/kcc.bin`. Add `--fresh` to download the map again. Only needed when `tools/` changes.
+- `npm run build-area -- kcc` makes the real roads and hills again from open map data, into `public/areas/kcc.bin`. Add `--fresh` to download the maps again (about 2 minutes). Only needed when `tools/` changes.
 - `npm run build` makes the small version to put online, in `dist/`. `npm run preview` shows it on http://localhost:4173.
 
 ## Code today (JavaScript modules, Vite, Three.js r188)
@@ -27,8 +27,8 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/hud.js`, `src/controls.js`, `src/sound.js` | Dashboard, inputs, sound |
 | `src/view.js` | Renderer, cameras, mirrors, slow-phone steps |
 | `src/roads.js` | Fetches the real roads while the learner is on the home screen |
-| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `area` draws the real roads |
-| `tools/build-area.mjs`, `tools/areas/kcc.json` | Makes an area file. The route, the practice stop and the crossing are set in the json file |
+| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `area` draws the real roads, `buildings` the real houses |
+| `tools/build-area.mjs`, `tools/buildings.mjs`, `tools/areas/kcc.json` | Makes an area file. The route, the practice stop and the crossing are set in the json file |
 
 Things that are easy to get wrong:
 - Plan coordinates are metres, x east and y north. In Three.js that is `(x, height, -y)`.

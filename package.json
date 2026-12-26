@@ -20,6 +20,8 @@
   "devDependencies": {
     "clipper-lib": "^6.4.2",
     "geotiff": "^3.0.5",
+    "hyparquet": "^1.35.3",
+    "hyparquet-compressors": "^1.1.5",
     "vite": "^8.4.6"
   }
 }

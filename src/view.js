@@ -11,15 +11,16 @@ if (!ren) { $('#load').textContent = w.noGl; throw new Error('no webgl'); }
 ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 0.92; ren.autoClear = false;
 export const W3 = makeWorld();
 const cam = new T.PerspectiveCamera(60, 1, 0.06, 1700), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+cam.layers.enable(1);
 let ratio = Math.min(devicePixelRatio || 1, 1.75), VW = 1, VH = 1;
 let small = false; const fit = () => { VW = innerWidth; small = document.body.classList.contains('home') && VW <= 900; VH = small ? Math.floor(innerHeight * 0.36) : innerHeight; el.style.height = small ? VH + 'px' : ''; ren.setPixelRatio(ratio); ren.setSize(VW, VH, false); cam.aspect = VW / VH; };
 addEventListener('resize', fit); fit();
 
-// Mirrors: each is a small backwards camera, flipped like real glass
+// Mirrors: each is a small backwards camera, flipped like real glass. They see 480 m, so the sky is pulled in for them
 const flipScene = new T.Scene(), flipCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2), flipG = new T.PlaneGeometry(2, 2);
 { const u = flipG.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
 const flipM = new T.MeshBasicMaterial({ toneMapped: false, depthTest: false, fog: false }), flipQ = new T.Mesh(flipG, flipM); flipQ.position.z = -1; flipScene.add(flipQ);
-const mirrors = [['#mL', 1.98, 1.05, -1.02, 0.2, 34], ['#mC', 1.3, 1.36, 0, 0, 24], ['#mR', 1.98, 1.05, 1.02, -0.2, 34]].map(([id, x, y, z, yaw, fov]) => ({ el: $(id), x, y, z, yaw, cam: new T.PerspectiveCamera(fov, 2, 0.1, 1700), rt: new T.WebGLRenderTarget(384, 192, { type: T.HalfFloatType, samples: 2 }) }));
+const mirrors = [['#mL', 1.98, 1.05, -1.02, 0.2, 34], ['#mC', 1.3, 1.36, 0, 0, 24], ['#mR', 1.98, 1.05, 1.02, -0.2, 34]].map(([id, x, y, z, yaw, fov]) => ({ el: $(id), x, y, z, yaw, cam: new T.PerspectiveCamera(fov, 2, 0.1, 480), rt: new T.WebGLRenderTarget(384, 192, { type: T.HalfFloatType, samples: 2 }) }));
 let mi = 0;
 
 // Rings show where mistakes happened, in the replay
@@ -48,7 +49,7 @@ export function paint() {
   ren.setScissorTest(false); ren.setViewport(0, 0, VW, VH); ren.clear(); ren.render(W3.scene, cam);
   if (S.mode === 'drive' && S.view === 'drive') {
     const m = mirrors[mi++ % 3], c = W3.car; a.set(m.x, m.y, m.z); m.cam.position.copy(c.localToWorld(a)); b.set(m.x - 5, m.y - (m.yaw ? 0.75 : 0.35), m.z - Math.sin(m.yaw) * 5); m.cam.lookAt(c.localToWorld(b));
-    const sh = ren.shadowMap.autoUpdate; ren.shadowMap.autoUpdate = false; const cv = W3.cabin.visible; if (!m.yaw) W3.cabin.visible = false; ren.setRenderTarget(m.rt); ren.clear(); ren.render(W3.scene, m.cam); ren.setRenderTarget(null); W3.cabin.visible = cv; ren.shadowMap.autoUpdate = sh;
+    const sh = ren.shadowMap.autoUpdate; ren.shadowMap.autoUpdate = false; const cv = W3.cabin.visible; if (!m.yaw) W3.cabin.visible = false; W3.sky.scale.setScalar(0.27); ren.setRenderTarget(m.rt); ren.clear(); ren.render(W3.scene, m.cam); ren.setRenderTarget(null); W3.sky.scale.setScalar(1); W3.cabin.visible = cv; ren.shadowMap.autoUpdate = sh;
     ren.setScissorTest(true); for (const q of mirrors) { const r = q.el.getBoundingClientRect(); if (r.width < 4) continue; ren.setViewport(r.left, VH - r.bottom, r.width, r.height); ren.setScissor(r.left, VH - r.bottom, r.width, r.height); flipM.map = q.rt.texture; ren.render(flipScene, flipCam); } ren.setScissorTest(false);
   }
 }

@@ -4,7 +4,8 @@ Add a line for everything that is not our own work. Read the licence at its sour
 
 | Item | Source | Licence | Where used | Credit shown in the app |
 |---|---|---|---|---|
-| Three.js r160 | https://threejs.org | MIT, see `public/vendor/three-LICENSE.txt` | 3D drawing | Not required on screen |
+| Three.js r188 | https://threejs.org | MIT, see `public/licences/three.txt` | 3D drawing | Not required on screen |
+| Vite 8 | https://vite.dev | MIT | Builds the game | Not required on screen |
 | Overpass font | Google Fonts | SIL Open Font License | Text | Not required on screen |
 
 ## Before adding map data

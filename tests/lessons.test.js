@@ -1,4 +1,4 @@
-const S = require('../public/js/sim.js');
+import * as S from '../src/sim/index.js';
 // Runs every lesson twice: once driven by the teacher, once by a pretend learner who follows each cue.
 const bad = []; const check = (ok, what) => { if (!ok) bad.push(what); };
 for (const id of S.ORDER) for (const auto of [false, true]) {

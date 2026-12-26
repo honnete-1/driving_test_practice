@@ -9,17 +9,23 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 - `docs/ROADMAP.md`: the work in order, with "done when" checks. Tick boxes as you finish.
 
 ## Run
-- `npm start` then open http://localhost:5173 (Node 18 or newer, nothing to install)
+- `npm install` once on each computer (Node 20.19+ or 22.12+)
+- `npm start` then open http://localhost:5173. Changes show at once.
 - `npm test` drives every lesson without graphics. It must pass before any task is called done.
+- `npm run build` makes the small version to put online, in `dist/`. `npm run preview` shows it on http://localhost:4173.
 
-## Code today (plain scripts, Three.js r160, loaded in this order)
+## Code today (JavaScript modules, Vite, Three.js r188)
 | File | Job |
 |---|---|
-| `public/js/sim.js` | Car physics, yard sizes, stages, faults, teacher cues. No drawing. Also runs in Node. |
-| `public/js/strings.js` | Every word on screen, `en` and `rw` |
-| `public/js/world.js` | Yard, roads, hills, city, car, people |
-| `public/js/main.js` | Screens, controls, cameras, sound, main loop |
-| `public/index.html` | Page and styles |
+| `index.html`, `src/styles.css` | Page and styles |
+| `src/main.js` | Main loop, and `window.app` for tests |
+| `src/sim/` | No drawing, also runs in Node. `car` physics, `layout` yard and road, `stages` lessons and points, `run` one attempt, `coach` next instruction |
+| `src/strings.js` | Every word on screen, `en` and `rw` |
+| `src/state.js`, `src/save.js` | What is happening now (`S`), and what the device remembers |
+| `src/home.js`, `src/lesson.js`, `src/results.js` | Home screen, starting a lesson, result cards and exam day |
+| `src/hud.js`, `src/controls.js`, `src/sound.js` | Dashboard, inputs, sound |
+| `src/view.js` | Renderer, cameras, mirrors, slow-phone steps |
+| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props |
 
 Things that are easy to get wrong:
 - Plan coordinates are metres, x east and y north. In Three.js that is `(x, height, -y)`.
@@ -27,6 +33,7 @@ Things that are easy to get wrong:
 - `steer` is -1 (full right) to 1 (full left). `clu` is 1 when the clutch is pressed.
 - Rwanda drives on the right. The driver sits on the left. Roundabouts run anticlockwise.
 - Each stage is a list of `phases`. The teacher's demo, the guide line and the cues all use the same list, so change it in one place.
+- The world's parts share one seeded random list, so changing the build order in `src/world/index.js` changes the city.
 - `window.app` is there for browser tests: `app.start('parking','guide')`, `app.step(1/60, false)`.
 
 ## Rules

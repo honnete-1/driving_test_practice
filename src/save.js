@@ -1,0 +1,8 @@
+// What we remember on this device, and the words in the chosen language.
+import { WORDS } from './strings.js';
+
+export const save = { lang: 'en', auto: false, help: 'show', best: {}, sound: true };
+try { Object.assign(save, JSON.parse(localStorage.getItem('kigali-drive') || '{}')); } catch { /* storage can be off */ }
+export const keep = () => { try { localStorage.setItem('kigali-drive', JSON.stringify(save)); } catch { /* fine */ } };
+export let w = WORDS[save.lang];
+export function setLang(lang) { save.lang = lang; w = WORDS[lang]; }

@@ -1,5 +1,5 @@
 // All words in both languages. To correct the Kinyarwanda, edit the "rw" side only.
-const WORDS = {
+export const WORDS = {
   en: {
     title: 'Practise the Kigali driving test', sub: 'A teacher sits beside you, shows you each move, then lets you drive alone.',
     gearbox: 'Your car', manual: 'Manual', auto: 'Automatic', help: 'Teacher’s help', show: 'Show me', guide: 'Guide me', watch: 'Drive alone',

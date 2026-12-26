@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kigali driving practice</title>
+<meta name="claude:search" content="A 3D driving simulator for practising the Rwandan driving test, in Kinyarwanda and English. A person picks a manual or automatic car, learns reversing, parking, T-cross, hill start and road driving with a teacher, then takes a mock exam with an examiner. It shows a sunny practice yard among Kigali's green hills with road-sign blue controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+</head><body>
+<div id="load">Kigali…</div>
+<canvas id="gl" tabindex="-1" aria-label="3D driving view"></canvas>
+
+<main id="home"></main>
+
+<div id="hud">
+  <div id="top"><div id="info"><span id="name"></span><span id="clock">0:00</span></div><div class="tb"><button id="skip"></button><button id="view"><span></span></button><button id="sound"><span></span></button><button id="quit"><span></span></button></div></div>
+  <div id="mir" aria-hidden="true"><div id="mL"></div><div id="mC"></div><div id="mR"></div></div>
+  <div id="tell" aria-live="polite"><div id="who"></div><p id="say"></p><div id="do" hidden></div></div>
+  <div id="dock">
+    <div id="wheel" role="img" aria-label="Steering wheel"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="8"/><path d="M12 50h76M50 50v38" stroke="#fff" stroke-width="8"/><circle cx="50" cy="50" r="12" fill="#fff"/><path d="M45 4h10v11h-10z" fill="#ffd23e"/></svg></div>
+    <div id="mid"><div class="r1"><div id="speed"><b id="kph">0</b> <span id="kmh"></span><div id="rpm"><i></i></div></div><div id="gears"></div><button id="back"><span></span></button></div>
+      <div class="r1"><button id="belt"><span></span></button><button id="engine"><span></span></button><button id="hand"><span></span></button><button id="left">◀ <span></span></button><button id="right"><span></span> ▶</button></div></div>
+    <div id="pedals"><div class="ped" id="clutch"><i></i><span></span></div><div class="ped" id="brake"><i></i><span></span></div><div class="ped" id="gas"><i></i><span></span></div></div>
+  </div>
+  <p id="rot"></p>
+</div>
+<div id="toast" role="status"></div>
+
+<div id="card" role="dialog" aria-modal="true" hidden></div>
+
+<script type="module" src="/src/main.js"></script>
+</body></html>

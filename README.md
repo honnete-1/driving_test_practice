@@ -4,5 +4,6 @@
 
 New here? Open `START-HERE.md`.
 
+    npm install  # once on each computer
     npm start    # then open http://localhost:5173
     npm test     # drives every lesson

@@ -1,0 +1,33 @@
+// The home screen.
+import { ORDER } from './sim/index.js';
+import { keep, save, setLang, w } from './save.js';
+import { $, S } from './state.js';
+import { wake } from './sound.js';
+import { W3, rings } from './view.js';
+import { esc, hud } from './hud.js';
+import { start } from './lesson.js';
+import { papers } from './results.js';
+
+const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${esc(w[name])}">${opts.map(([v, t]) => `<button data-${name}="${v}" aria-pressed="${v === cur}">${esc(t)}</button>`).join('')}</div>`;
+export function home() {
+  S.mode = 'home'; S.run = null; S.exam = null; S.replay = null; rings([]); W3.guide(null); document.body.className = 'home'; $('#card').hidden = true;
+  document.documentElement.lang = save.lang; const k = save.auto ? 'a' : 'm';
+  $('#home').innerHTML = `
+    <div class="lang">${[['rw', 'Kinyarwanda'], ['en', 'English']].map(([v, t]) => `<button data-lang="${v}" aria-pressed="${v === save.lang}">${t}</button>`).join('')}</div>
+    <h1>${esc(w.title)}</h1><p class="sub">${esc(w.sub)}</p>
+    <div class="opts"><div><h2>${esc(w.gearbox)}</h2>${seg('gearbox', [['m', w.manual], ['a', w.auto]], k)}</div>
+    <div><h2>${esc(w.help)}</h2>${seg('help', [['show', w.show], ['guide', w.guide], ['watch', w.watch]], save.help)}<p class="note">${esc(w[save.help + 'N'])}</p></div></div>
+    <h2>${esc(w.lessons)}</h2><ol class="less">${ORDER.map(id => { const b = save.best[k + id], off = id === 'hill' && save.auto; return `<li><button data-go="${id}"><b>${esc(w.st[id])}</b><span>${esc(off ? w.notAuto : w.sd[id])}</span>${b !== undefined ? `<em class="${b >= 80 ? 'ok' : ''}">${b >= 80 ? '✓ ' : ''}${b}</em>` : ''}</button></li>`; }).join('')}</ol>
+    <button class="exam" data-exam="1"><b>${esc(w.exam)}</b><span>${esc(w.examN)}</span></button>
+    <h2>${esc(w.sites)}</h2><table><thead><tr><th>${esc(w.site)}</th><th>${esc(w.carq)}</th><th>${esc(w.price)}</th></tr></thead><tbody>${[['Busanza', '55,000'], ['Gahanga', '10,000'], ['Nyarugenge', '10,000'], ['Musanze', '10,000']].map(([a, b]) => `<tr><td>${a}</td><td>${esc(w.bothT)}</td><td>Rwf ${b}</td></tr>`).join('')}</tbody></table>
+    <p class="note">${esc(w.busN)}</p><p class="note">${esc(w.sitesN)} <a href="https://support.irembo.gov.rw/en/support/solutions/articles/47001234811-how-to-register-for-the-definitive-driving-test" target="_blank" rel="noopener">Irembo</a></p>
+    <details><summary>${esc(w.keys)}</summary><dl>${w.keyList.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></details>
+    <p class="note">${esc(w.sample)}</p>`;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+$('#home').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset; wake();
+  if (d.lang) { setLang(d.lang); hud(); } else if (d.gearbox) save.auto = d.gearbox === 'a'; else if (d.help) save.help = d.help;
+  else if (d.go) return start(d.go, save.help); else if (d.exam) return papers();
+  keep(); const y = $('#home').scrollTop, sel = d.lang ? `[data-lang="${d.lang}"]` : d.gearbox ? `[data-gearbox="${d.gearbox}"]` : `[data-help="${d.help}"]`; home(); $('#home').scrollTop = y; $('#home').querySelector(sel)?.focus();
+});

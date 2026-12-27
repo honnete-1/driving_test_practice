@@ -40,6 +40,21 @@ On the road, these fail the test: belt worn badly, speeding, ignoring signs, pol
 ## Law
 Law n° 014/2026 of 6 March 2026 governs road traffic [9]. Article 24: driving instruction is given by an authorised school. Test procedures are set by a Ministerial Order, which we have not seen.
 
+## Road signs and traffic lights: where our questions come from
+Checked on 27 December 2026.
+
+| What we read | What it gives |
+|---|---|
+| Presidential Decree n° 85/01 of 02/09/2002, articles 91 to 119, in Kinyarwanda and English [11], [12] | Shape and colour of each group of signs, where a ban ends, STOP and give-way lines, traffic lights |
+| Law n° 014/2026, articles 5, 6 and 43 [13] | An officer's instructions come before signs. The Minister sets the detailed traffic rules by order. The 1987 traffic law is repealed |
+
+**What is not certain:**
+- [ ] **Is the 2002 decree still in force?** It was made under the 1987 law, which the 2026 law repeals. The 2026 law does not name the decree. We found no newer order with sign rules. Ask the police or MININFRA.
+- [ ] **The sign drawings.** The decree shows them in annexes 1 to 4, but both copies we found leave the annexes out. Our drawings follow its words on shape and colour, and the symbols used in most countries. An instructor must compare them with the real signs.
+- [ ] **The changes of 2008** (Presidential Order n° 63/01 of 30/12/2008). We could not open that gazette, so we do not know if it changed a sign article. The 2015 order [14] does not change articles 91 to 119.
+- [ ] Both decree copies come from other websites, not from the government. They agree on the rules we used, apart from small spelling differences. In other places the Kinyarwanda and English texts give different numbers, for example article 33, paragraph 3 h (10 or 50 metres), so no question uses those.
+- [ ] How many answers a real question has. Ours have four.
+
 ## Not confirmed: ask the police
 - [ ] One outlet reported in June 2026 that a "Mini-Automated System" would run about 80% of the exam from September 2026, with proof of training required [10]. No police confirmation found.
 - [ ] Is "Norvege" the local name for Nyarugenge Site A or Site B? No official page uses it.
@@ -65,5 +80,11 @@ Green direction signs: white letters on dark green follow the Rwanda Standards B
 8. https://allafrica.com/stories/202409060446.html
 9. https://police.gov.rw/uploads/tx_download/OG_n___Special_of_10.03.2026__Ikoreshwa_ry_umuhanda.pdf
 10. https://agaciropress.com/rwanda-driving-permit-reforms-2026/
+11. https://ntaganira.github.io/documents/Igazeti_Rwanda_Heritier.pdf
+12. https://imbere.rw/wp-content/uploads/2022/12/Igazeti-yamategeko-yumuhanda-pdf.pdf (Kinyarwanda only)
+13. https://www.minijust.gov.rw/fileadmin/user_upload/Minijust/Official_gazettes_2/____2026_Igazeti_ya_Leta/______WERURWE-March-Mars/OG_n___Special_of_10.03.2026__Ikoreshwa_ry_umuhanda.pdf
+14. https://imbere.rw/wp-content/uploads/2022/12/Igazeti-yo-muri-2015-pdf.pdf
+
+On 27 December 2026 the address of source 9 no longer worked. Source 13 is the same gazette.
 
 Sources 2, 3, 4, 7, 8 were read as search extracts, not in full.

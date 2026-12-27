@@ -26,6 +26,7 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/home.js`, `src/lesson.js`, `src/results.js` | Home screen, starting a lesson, result cards and exam day |
 | `src/hud.js`, `src/controls.js`, `src/sound.js` | Dashboard, inputs, sound |
 | `src/tour.js` | "Know the car": looks at one part at a time and says what it does |
+| `src/theory/` | Provisoire questions. `format` what a question must have, `signs` the questions, `pictures` the drawn signs, `round` which questions come next, `screen` the practice card |
 | `src/icons.js` | Pictures for the buttons and the warning lamps |
 | `src/view.js` | Renderer, cameras, mirrors, changing the graphics level and the time of day |
 | `src/quality.js` | What Low, Medium and High mean, in one table |
@@ -44,6 +45,7 @@ Things that are easy to get wrong:
 - The world's parts share one seeded random list, so changing the build order in `src/world/index.js` changes the city.
 - The three mirror pictures are drawn once each, then shown twice: in the boxes at the top and on the car's own mirror glass. `tests/car.test.js` checks the car's size and the way the mirrors face.
 - To light something only at dusk, set `object.userData.evening = true`. An unlit picture gets darker at dusk with `material.userData.dusk = 0.5`. Real lights are slow: there is only the sun and one headlight beam, everything else is a glow picture.
+- A question's `id` never changes: the learner's progress is stored under it. In the file the right answer is always first, the app mixes the order. Fill in `reviewedBy` only when a real instructor has approved the question.
 - All three cars keep the size in `CAR`, so the lessons fit each one. The 4x4's body and cabin sit higher by `own.lift`: add it to every height inside the car.
 - `W3.car`, `W3.own` and `W3.glasses` change when the learner chooses another car. Read them each time, do not keep them.
 - The dials are painted once. Lamps and numbers only move to another part of that picture. Do not paint a canvas while driving, it makes phones stutter.

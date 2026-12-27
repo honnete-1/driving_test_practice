@@ -8,7 +8,7 @@ import { esc } from './hud.js';
 import { home } from './home.js';
 import { start } from './lesson.js';
 
-function card(html) { $('#card').hidden = false; $('#card').innerHTML = `<div class="in">${html}</div>`; $('#card').querySelector('button,input')?.focus(); quiet(); }
+export function card(html) { $('#card').hidden = false; $('#card').innerHTML = `<div class="in">${html}</div>`; $('#card').querySelector('button,input')?.focus(); quiet(); }
 const listF = f => { const c = new Map(); f.forEach(q => c.set(q.k, (c.get(q.k) || 0) + 1)); return `<ul class="faults">${[...c].map(([k, n]) => `<li><span>${esc(w.f[k])}${n > 1 ? ` × ${n}` : ''}</span><b>−${COST[k] * n}</b></li>`).join('')}</ul>`; };
 export function finish() {
   const r = S.run, sc = r.failed ? 0 : scoreOf(r.faults); S.mode = 'done'; if (window.speechSynthesis) speechSynthesis.cancel();

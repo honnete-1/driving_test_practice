@@ -30,7 +30,9 @@ Done when: an instructor and two recent candidates say it matches the real yard.
 
 ## Step 3. Provisoire
 Can be done before step 2 if measurements are late.
-- [ ] Question format: `id, topic, rw, en, picture, answers, correct, reason, article, checkedOn, reviewedBy`
+- [x] Question format: `id, topic, rw, en, picture, answers, correct, reason, article, checkedOn, reviewedBy`. It is explained in `src/theory/format.js`, and `npm test` checks every question.
+- [x] A first set of 20 questions on road signs and traffic lights, with a practice screen. All 20 are marked "not yet reviewed by an instructor".
+- [ ] An instructor checks the 20 questions and the sign drawings, then we fill in `reviewedBy`.
 - [ ] Lessons for signs, priority, speed, parking, lights
 - [ ] At least 200 original, reviewed questions, then mock exams that follow the real format
 - [ ] Offline use

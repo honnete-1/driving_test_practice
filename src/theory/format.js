@@ -28,7 +28,7 @@ export function problems(q, pictures) {
     if (new Set(t.answers.map(a => a.toLowerCase())).size !== 4) bad.push(`${l}: two answers are the same`);
   }
   if (!Number.isInteger(q.correct) || q.correct < 0 || q.correct > 3) bad.push('no right answer');
-  if (!LAWS[q.article?.law] || !/^\d+( bis)?(\(\w\))*$/.test(q.article?.n || '')) bad.push('no article');
+  if (!LAWS[q.article?.law] || !/^\d+( bis)?(\(\w+\))*$/.test(q.article?.n || '')) bad.push('no article');
   if (!/^\d{4}-\d\d-\d\d$/.test(q.checkedOn || '') || Number.isNaN(Date.parse(q.checkedOn)) || Date.parse(q.checkedOn) > Date.now() + 864e5) bad.push('no good date');
   if (q.reviewedBy !== null && !text(q.reviewedBy)) bad.push('reviewedBy must be null or a name');
   return bad;

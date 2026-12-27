@@ -36,7 +36,9 @@ Can be done before step 2 if measurements are late.
 - [x] 20 questions on who goes first, with pictures of junctions and roundabouts from above. Also marked "not yet reviewed by an instructor".
 - [x] 20 questions on speed and distance, also marked "not yet reviewed by an instructor".
 - [ ] Ask the police for the general speed limits of private cars, then add questions about them. Our two copies of the decree disagree.
-- [ ] Questions for parking and lights
+- [x] 20 questions on stopping and parking, also marked "not yet reviewed by an instructor".
+- [ ] Ask the police for the parking distances listed in `docs/TEST-RULES.md`, then add questions about them.
+- [ ] Questions for lights
 - [ ] Lessons for signs, priority, speed, parking, lights
 - [ ] At least 200 original, reviewed questions, then mock exams that follow the real format
 - [ ] Offline use

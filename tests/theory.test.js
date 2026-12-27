@@ -11,6 +11,7 @@ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
 for (const q of ALL) { const p = problems(q, PICTURES); check(!p.length, `${q.id}: complete in both languages, with a source${p.length ? ' (' + p.join('; ') + ')' : ''}`); }
 const all = l => ALL.flatMap(q => [q[l].q, ...q[l].answers, q[l].reason]);
 check(TOPICS.speed.list.every(q => !/^29\((2\)\([ab]|3\)\(a)\)$/.test(q.article.n)), 'no question asks for a speed limit that the two copies of the decree disagree on');
+check(ALL.every(q => !/^33\((2\)\(g|3\)\(h)\)$|^32\((1\)\(a\)|7\))$/.test(q.article.n)), 'no question asks for a parking distance that the texts of the decree disagree on');
 check(new Set(ALL.map(q => q.id)).size === ALL.length && ['en', 'rw'].every(l => new Set(ALL.map(q => q[l].q + q.picture)).size === ALL.length), 'no question is there twice');
 // An answer such as "60 km/h" is the same in both languages
 check(all('en').every((t, i) => t !== all('rw')[i] || /^\d+ km\/h$/.test(t)), 'no text was left in English on the Kinyarwanda side');

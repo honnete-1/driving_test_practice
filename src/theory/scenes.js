@@ -1,12 +1,11 @@
 // Pictures for the speed questions, drawn by us in a box of 100 by 100. Seen from above, the learner is the blue car, as in junctions.js.
-import { car, cross, dash, field, me, RED, road, scene, upDown, walker, way, YELLOW, YOU } from './junctions.js';
+import { bush, car, cross, dash, field, me, RED, road, scene, upDown, walker, way, YELLOW, YOU } from './junctions.js';
 
 const INK = '#14181c', TAR = '#59626a', SKY = '#bfe0f2';
 const limit = (x, y, r, n) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c8201f"/><circle cx="${x}" cy="${y}" r="${r * 0.78}" fill="#fff"/><text x="${x}" y="${y + r * 0.33}" text-anchor="middle" font-family="Overpass,Arial,sans-serif" font-weight="800" font-size="${r * 0.95}" fill="${INK}">${n}</text>`;
 const wheel = (x, r = 7) => `<circle cx="${x}" cy="74" r="${r}" fill="${INK}"/><circle cx="${x}" cy="74" r="${r * 0.45}" fill="#c9ced2"/>`;
 const side = inside => `<rect width="100" height="100" fill="${SKY}"/><rect y="76" width="100" height="24" fill="${TAR}"/><path d="M0 90H100" stroke="#fff" stroke-width="2" stroke-dasharray="9 7"/>${inside}`;
 const cow = (x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><ellipse rx="5" ry="9" fill="#8a4b2a" stroke="${INK}" stroke-width=".8"/><ellipse cy="3" rx="3" ry="3.500" fill="#f3ece2"/><ellipse cy="-11" rx="2.800" ry="4" fill="#8a4b2a" stroke="${INK}" stroke-width=".8"/><path d="M-2.500-12Q-7-14-6-18M2.500-12Q7-14 6-18" fill="none" stroke="#f3ece2" stroke-width="1.600"/></g>`;
-const bush = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#3f7d3a"/><circle cx="${x - r / 4}" cy="${y - r / 4}" r="${r * 0.6}" fill="#5a9a4c"/>`;
 const pavement = '<rect x="69" width="31" height="100" fill="#c9ced2"/>';
 
 // REVIEW: all rw texts

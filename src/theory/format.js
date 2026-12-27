@@ -9,6 +9,7 @@
 //   reviewedBy  null until a driving instructor has approved it, then their name. The app shows "not yet reviewed" while it is null
 export const LAWS = {
   d2002: { en: 'Presidential Decree n° 85/01 of 02/09/2002', rw: 'Iteka rya Perezida n° 85/01 ryo ku wa 02/09/2002' },
+  o2015: { en: 'Presidential Order n° 25/01 of 25/02/2015', rw: 'Iteka rya Perezida n° 25/01 ryo ku wa 25/02/2015' },
   l2026: { en: 'Law n° 014/2026 of 06/03/2026', rw: 'Itegeko n° 014/2026 ryo ku wa 06/03/2026' }
 };
 // Short way to write questions: each language is a list with the question, the right answer, three wrong answers and the reason
@@ -27,7 +28,7 @@ export function problems(q, pictures) {
     if (new Set(t.answers.map(a => a.toLowerCase())).size !== 4) bad.push(`${l}: two answers are the same`);
   }
   if (!Number.isInteger(q.correct) || q.correct < 0 || q.correct > 3) bad.push('no right answer');
-  if (!LAWS[q.article?.law] || !/^\d+(\(\w\))*$/.test(q.article?.n || '')) bad.push('no article');
+  if (!LAWS[q.article?.law] || !/^\d+( bis)?(\(\w\))*$/.test(q.article?.n || '')) bad.push('no article');
   if (!/^\d{4}-\d\d-\d\d$/.test(q.checkedOn || '') || Number.isNaN(Date.parse(q.checkedOn)) || Date.parse(q.checkedOn) > Date.now() + 864e5) bad.push('no good date');
   if (q.reviewedBy !== null && !text(q.reviewedBy)) bad.push('reviewedBy must be null or a name');
   return bad;

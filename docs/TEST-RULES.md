@@ -47,13 +47,16 @@ Checked on 27 December 2026.
 |---|---|
 | Presidential Decree n° 85/01 of 02/09/2002, articles 91 to 119, in Kinyarwanda and English [11], [12] | Shape and colour of each group of signs, where a ban ends, STOP and give-way lines, traffic lights |
 | The same decree, articles 15, 16, 18, 20(5), 21(6), 25(3), 27, 37, 104(6) and 111(2) [11], [12] | Who goes first: from the right, roundabouts, earth roads, yards, turning, pedestrians, buses, steep roads, emergency vehicles |
+| The same decree, articles 14, 26, 28, 29(2)(d) and (e), 29(3)(b), 29(4), 31(1), 45, 97(1) and 98 [11], [12] | Speed: suiting it to the road, distance, animals, limits of heavy lorries, farm vehicles and lorries in built-up areas |
+| Presidential Order n° 25/01 of 25/02/2015, article 30 bis [14] | 60 km/h and a speed governor for public transport and goods vehicles |
 | Law n° 014/2026, articles 5, 6 and 43 [13] | An officer's instructions come before signs. The Minister sets the detailed traffic rules by order. The 1987 traffic law is repealed |
 
 **What is not certain:**
+- [ ] **The general speed limits of private cars, motorcycles and taxis.** Our two copies of the decree give different numbers in article 29. Copy [11]: 80 km/h for cars and motorcycles, 70 for taxis, 50 for private cars in built-up areas. Copy [12]: 100, 75 and 60. No question asks for these numbers, and a test makes sure of it. Ask the police which ones apply today.
 - [ ] **Is the 2002 decree still in force?** It was made under the 1987 law, which the 2026 law repeals. The 2026 law does not name the decree. We found no newer order with sign or priority rules. Ask the police or MININFRA.
 - [ ] **The sign drawings.** The decree shows them in annexes 1 to 4, but both copies we found leave the annexes out. Our drawings follow its words on shape and colour, and the symbols used in most countries. An instructor must compare them with the real signs.
-- [ ] **The changes of 2008** (Presidential Order n° 63/01 of 30/12/2008). We could not open that gazette, so we do not know if it changed an article we use. The 2015 order [14] changes only articles 6, 30 bis, 88 and 145, and no question uses those.
-- [ ] Both decree copies come from other websites, not from the government. They agree on the rules we used, apart from small spelling differences. In other places the Kinyarwanda and English texts give different numbers, for example article 33, paragraph 3 h (10 or 50 metres), so no question uses those.
+- [ ] **The changes of 2008** (Presidential Order n° 63/01 of 30/12/2008). We could not open that gazette, so we do not know if it changed an article we use. The 2015 order [14] adds article 30 bis, which we use, and changes only articles 6, 88 and 145, which we do not use.
+- [ ] Both decree copies come from other websites, not from the government. They agree on the rules we used, apart from small spelling differences. They do not agree on the general speed limits (see above). In other places the Kinyarwanda and English texts give different numbers, for example article 33, paragraph 3 h (10 or 50 metres), so no question uses those.
 - [ ] **Turning left with a car coming towards you.** Article 25(3) says to let pass the vehicles "on the way he is leaving". We read that as including cars that come towards you. An instructor must confirm it.
 - [ ] How many answers a real question has. Ours have four.
 

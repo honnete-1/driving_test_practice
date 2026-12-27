@@ -10,8 +10,10 @@ const bad = [], check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + w
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 for (const q of ALL) { const p = problems(q, PICTURES); check(!p.length, `${q.id}: complete in both languages, with a source${p.length ? ' (' + p.join('; ') + ')' : ''}`); }
 const all = l => ALL.flatMap(q => [q[l].q, ...q[l].answers, q[l].reason]);
+check(TOPICS.speed.list.every(q => !/^29\((2\)\([ab]|3\)\(a)\)$/.test(q.article.n)), 'no question asks for a speed limit that the two copies of the decree disagree on');
 check(new Set(ALL.map(q => q.id)).size === ALL.length && ['en', 'rw'].every(l => new Set(ALL.map(q => q[l].q + q.picture)).size === ALL.length), 'no question is there twice');
-check(all('en').every((t, i) => t !== all('rw')[i]), 'no text was left in English on the Kinyarwanda side');
+// An answer such as "60 km/h" is the same in both languages
+check(all('en').every((t, i) => t !== all('rw')[i] || /^\d+ km\/h$/.test(t)), 'no text was left in English on the Kinyarwanda side');
 check(Object.values(TOPICS).every(({ list }) => ['en', 'rw'].every(l => list.filter(q => q[l].answers.every((a, i) => i === q.correct || a.length < q[l].answers[q.correct].length)).length <= list.length / 2)), 'the longest answer is not usually the right one');
 check(Object.values(PICTURES).every(p => p.alt.en && p.alt.rw && !/undefined|NaN/.test(p.svg)) && Object.keys(PICTURES).every(k => ALL.some(q => q.picture === k)), 'every picture is used and is described in both languages');
 check(['en', 'rw'].every(l => Object.entries(TOPICS).every(([k, t]) => WORDS[l].quiz.topics[k][0] && WORDS[l].quiz.topics[k][1].includes(String(t.list.length)) && PICTURES[t.cover] && t.list.every(q => q.topic === k))), 'the home screen names the right number of questions');

@@ -1,25 +1,25 @@
 // Pictures of junctions seen from above, drawn by us in a box of 100 by 100. The learner is always the blue car.
 // Traffic keeps right: going up x is 59, going down 41, going left y is 41, going right 59.
 export const YOU = '#1f6fd0', RED = '#d3261f', YELLOW = '#ffc21a';
-const GRASS = '#9cc67a', TAR = '#59626a', EARTH = '#b57a45', LINE = '#fff';
-const field = inside => `<g><rect width="100" height="100" fill="${GRASS}"/>${inside}</g>`;
-const upDown = (from = 0, to = 100, col = TAR) => `<rect x="31" y="${from}" width="38" height="${to - from}" fill="${col}"/>`, across = `<rect y="31" width="100" height="38" fill="${TAR}"/>`;
-const dash = d => `<path d="${d}" stroke="${LINE}" stroke-width="1.500" stroke-dasharray="5 4"/>`;
-const cross = field(upDown() + across + dash('M50 0V29M50 71V100M0 50H29M71 50H100')), cut = s => s.replace(/<\/g>$/, '');
-const scene = (base, ...parts) => cut(base) + parts.join('') + '</g>';
+export const GRASS = '#9cc67a', TAR = '#59626a', EARTH = '#b57a45', LINE = '#fff';
+export const field = inside => `<g><rect width="100" height="100" fill="${GRASS}"/>${inside}</g>`;
+export const upDown = (from = 0, to = 100, col = TAR) => `<rect x="31" y="${from}" width="38" height="${to - from}" fill="${col}"/>`, across = `<rect y="31" width="100" height="38" fill="${TAR}"/>`;
+export const dash = d => `<path d="${d}" fill="none" stroke="${LINE}" stroke-width="1.500" stroke-dasharray="5 4"/>`;
+export const cross = field(upDown() + across + dash('M50 0V29M50 71V100M0 50H29M71 50H100')), cut = s => s.replace(/<\/g>$/, '');
+export const scene = (base, ...parts) => cut(base) + parts.join('') + '</g>';
 // A car with its middle at x, y. turn 0 points up, 90 right
-const car = (x, y, turn, col) => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-6" y="-10.500" width="12" height="21" rx="3.500" fill="${col}" stroke="#14181c" stroke-width="1"/><path d="M-4.500-4.500h9l-1 4h-7zM-4 7.500h8l-.8-2.500h-6.400z" fill="#14181c"/><path d="M-4.500-9.300h2.500M2-9.300h2.500" stroke="#fff6c8" stroke-width="1.600"/></g>`;
+export const car = (x, y, turn, col) => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-6" y="-10.500" width="12" height="21" rx="3.500" fill="${col}" stroke="#14181c" stroke-width="1"/><path d="M-4.500-4.500h9l-1 4h-7zM-4 7.500h8l-.8-2.500h-6.400z" fill="#14181c"/><path d="M-4.500-9.300h2.500M2-9.300h2.500" stroke="#fff6c8" stroke-width="1.600"/></g>`;
 const moto = (x, y, turn, col) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M0-9.500V9.500" stroke="#14181c" stroke-width="3.500" stroke-linecap="round"/><path d="M-5-5.500H5" stroke="#14181c" stroke-width="1.800" stroke-linecap="round"/><rect x="-3" y="-4" width="6" height="9" rx="2.500" fill="${col}"/><circle r="3.200" fill="#fff" stroke="#14181c"/></g>`;
-const long = (x, y, turn, col, roof = '') => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-7" y="-15" width="14" height="30" rx="2.500" fill="${col}" stroke="#14181c"/><path d="M-5.500-13h11v3.500h-11z" fill="#14181c"/>${roof}</g>`;
+export const long = (x, y, turn, col, roof = '') => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-7" y="-15" width="14" height="30" rx="2.500" fill="${col}" stroke="#14181c"/><path d="M-5.500-13h11v3.500h-11z" fill="#14181c"/>${roof}</g>`;
 // The way somebody wants to go: a white line, then the point at x, y
-const way = (d, x, y, turn) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="2.600" stroke-linejoin="round"/><path d="M0-6 5 3H-5z" fill="#fff" transform="translate(${x} ${y}) rotate(${turn})"/>`;
+export const way = (d, x, y, turn) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="2.600" stroke-linejoin="round"/><path d="M0-6 5 3H-5z" fill="#fff" transform="translate(${x} ${y}) rotate(${turn})"/>`;
 const giveSign = (x, y) => `<path d="M${x - 7} ${y - 6}h14l-7 12z" fill="#fff" stroke="#c8201f" stroke-width="2.600" stroke-linejoin="round"/>`;
 const teeth = (x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})">${[-7, -2.4, 2.2, 6.8].map(k => `<path d="M${k - 1.8} 0h3.600l-1.800 4z" fill="#fff"/>`).join('')}</g>`;
-const walker = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5.500" ry="3" fill="#ff8a00" stroke="#14181c" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="2.500" fill="#4a2b1a"/>`;
+export const walker = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5.500" ry="3" fill="#ff8a00" stroke="#14181c" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="2.500" fill="#4a2b1a"/>`;
 const zebra = (x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})">${[-15, -9, -3, 3, 9, 15].map(k => `<rect x="${k - 1.7}" y="-6" width="3.400" height="12" fill="#fff"/>`).join('')}</g>`;
 const ring = field(upDown() + across + `<circle cx="50" cy="50" r="37" fill="${TAR}"/><circle cx="50" cy="50" r="15" fill="${GRASS}" stroke="#fff" stroke-width="2"/>` + dash('M50 0V11M50 89V100M0 50H11M89 50H100'));
-const road = field(upDown() + dash('M50 0V100')), tee = col => field(upDown(60, 100, col) + across + dash('M0 50H100'));
-const me = car(59, 86, 0, YOU), up = way('M59 73V36', 59, 33, 0), fromRight = car(86, 41, -90, RED) + way('M73 41H36', 33, 41, -90), fromLeft = car(14, 59, 90, RED) + way('M27 59H64', 67, 59, 90);
+export const road = field(upDown() + dash('M50 0V100')), tee = col => field(upDown(60, 100, col) + across + dash('M0 50H100'));
+export const me = car(59, 86, 0, YOU), up = way('M59 73V36', 59, 33, 0), fromRight = car(86, 41, -90, RED) + way('M73 41H36', 33, 41, -90), fromLeft = car(14, 59, 90, RED) + way('M27 59H64', 67, 59, 90);
 
 // REVIEW: all rw texts
 export const JUNCTIONS = {

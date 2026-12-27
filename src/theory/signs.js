@@ -1,6 +1,7 @@
 // Theory questions about road signs and traffic lights. Our own questions, written from the articles named below. See format.js.
 // REVIEW: every Kinyarwanda text here. No instructor has approved any question yet.
-const q = (id, picture, law, n, en, rw) => { const side = ([ask, ...rest]) => ({ q: ask, answers: rest.slice(0, 4), reason: rest[4] }); return { id, topic: 'signs', picture, en: side(en), rw: side(rw), correct: 0, article: { law, n }, checkedOn: '2026-12-27', reviewedBy: null }; };
+import { maker } from './format.js';
+const q = maker('signs', '2026-12-27');
 // In each list: the question, the right answer, three wrong answers, the reason
 export const SIGNS = [
   q('signs-danger', 'danger', 'd2002', '93(1)',

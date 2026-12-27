@@ -40,19 +40,21 @@ On the road, these fail the test: belt worn badly, speeding, ignoring signs, pol
 ## Law
 Law n° 014/2026 of 6 March 2026 governs road traffic [9]. Article 24: driving instruction is given by an authorised school. Test procedures are set by a Ministerial Order, which we have not seen.
 
-## Road signs and traffic lights: where our questions come from
+## Theory questions: where they come from
 Checked on 27 December 2026.
 
 | What we read | What it gives |
 |---|---|
 | Presidential Decree n° 85/01 of 02/09/2002, articles 91 to 119, in Kinyarwanda and English [11], [12] | Shape and colour of each group of signs, where a ban ends, STOP and give-way lines, traffic lights |
+| The same decree, articles 15, 16, 18, 20(5), 21(6), 25(3), 27, 37, 104(6) and 111(2) [11], [12] | Who goes first: from the right, roundabouts, earth roads, yards, turning, pedestrians, buses, steep roads, emergency vehicles |
 | Law n° 014/2026, articles 5, 6 and 43 [13] | An officer's instructions come before signs. The Minister sets the detailed traffic rules by order. The 1987 traffic law is repealed |
 
 **What is not certain:**
-- [ ] **Is the 2002 decree still in force?** It was made under the 1987 law, which the 2026 law repeals. The 2026 law does not name the decree. We found no newer order with sign rules. Ask the police or MININFRA.
+- [ ] **Is the 2002 decree still in force?** It was made under the 1987 law, which the 2026 law repeals. The 2026 law does not name the decree. We found no newer order with sign or priority rules. Ask the police or MININFRA.
 - [ ] **The sign drawings.** The decree shows them in annexes 1 to 4, but both copies we found leave the annexes out. Our drawings follow its words on shape and colour, and the symbols used in most countries. An instructor must compare them with the real signs.
-- [ ] **The changes of 2008** (Presidential Order n° 63/01 of 30/12/2008). We could not open that gazette, so we do not know if it changed a sign article. The 2015 order [14] does not change articles 91 to 119.
+- [ ] **The changes of 2008** (Presidential Order n° 63/01 of 30/12/2008). We could not open that gazette, so we do not know if it changed an article we use. The 2015 order [14] changes only articles 6, 30 bis, 88 and 145, and no question uses those.
 - [ ] Both decree copies come from other websites, not from the government. They agree on the rules we used, apart from small spelling differences. In other places the Kinyarwanda and English texts give different numbers, for example article 33, paragraph 3 h (10 or 50 metres), so no question uses those.
+- [ ] **Turning left with a car coming towards you.** Article 25(3) says to let pass the vehicles "on the way he is leaving". We read that as including cars that come towards you. An instructor must confirm it.
 - [ ] How many answers a real question has. Ours have four.
 
 ## Not confirmed: ask the police

@@ -16,6 +16,7 @@ The goal is one small area at the level of `VISUAL-TARGET.md`, not the whole cit
 - [x] Replace the car with a realistic model, inside and outside, keeping its size in `CAR`.
 - [x] Low, Medium and High graphics, and a choice of daylight or dusk.
 - [x] The driver's seat is the main view, as Honnete asked: a real wheel with hands, live dials, a gear pattern and pedals. Three cars to choose from. The outside view is one press away.
+- [x] Make it look like the photos of Kigali: the Convention Centre and its grounds, the real mountains on the horizon, trees, walls, sky, and the hills around the exam yard.
 - [ ] Drive it on a real mid-range Android phone. Not done yet: all speeds so far are from one computer.
 
 Done when: the circulation lesson can be driven on these streets, tests pass, the pictures come close to the reference, and it runs on a real mid-range Android phone.

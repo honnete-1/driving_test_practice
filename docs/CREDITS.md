@@ -7,7 +7,7 @@ Add a line for everything that is not our own work. Read the licence at its sour
 | Three.js r188 | https://threejs.org | MIT, see `public/licences/three.txt` | 3D drawing | Not required on screen |
 | Vite 8 | https://vite.dev | MIT | Builds the game | Not required on screen |
 | Roads around the Kigali Convention Centre, map of 26 December 2026 | https://www.openstreetmap.org, through the Overpass API | Open Database License (ODbL) 1.0 | `public/areas/kcc.bin`: roads, junctions, traffic islands, street names, some crossings, 11 trees | Yes, home screen: "© OpenStreetMap contributors" with a link |
-| Heights of the hills, Copernicus DEM GLO-30 | https://registry.opendata.aws/copernicus-dem/ | Copernicus licence for COP-DEM-GLO-30-F: free to use, change and share, with the notice below | `public/areas/kcc.bin`: ground heights | Yes, home screen, full notice |
+| Heights of the hills, Copernicus DEM GLO-30 | https://registry.opendata.aws/copernicus-dem/ | Copernicus licence for COP-DEM-GLO-30-F: free to use, change and share, with the notice below | `public/areas/kcc.bin`: ground heights, and the outline of the mountains on the horizon out to 16 km | Yes, home screen, full notice |
 | Building footprints and counted floors, Overture Maps release 2026-12-16.0 | https://docs.overturemaps.org/attribution/ | ODbL 1.0. Made from OpenStreetMap, Microsoft and Google Open Buildings | `public/areas/kcc.bin`: buildings | Yes, home screen |
 | Building heights, Google Open Buildings 2.5D Temporal, 2023 | https://sites.research.google/gr/open-buildings/temporal/ | CC BY 4.0 or ODbL, our choice. We use CC BY 4.0 and say that we changed it into floors | `public/areas/kcc.bin`: number of floors where nobody counted them | Yes, home screen |
 | hyparquet, hyparquet-compressors | https://github.com/hyparam/hyparquet | MIT | Only in `tools/buildings.mjs`, not in the game | Not required |
@@ -20,7 +20,7 @@ Add a line for everything that is not our own work. Read the licence at its sour
 - **Heights notice, keep it word for word:** produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 - Do not suggest that OpenStreetMap, ESA or the European Union approves this app.
 - **Buildings we compared on 26 December 2026**, inside the 1 km square: OpenStreetMap had 733, Google found 281 more, Microsoft 44 more. Overture joins the three without doubles. We leave out computer-found buildings that Google's newer 2023 map does not show.
-- **What is real and what is ours:** the place and outline of each building are from the maps. Floors were counted by people for some, and are estimated from satellite heights for the rest. Google says it did not check its heights in Africa on the ground. Colours, windows and roof shapes are ours. The Convention Centre dome is our own simple model: place and width from the map, height and look estimated.
+- **What is real and what is ours:** the place and outline of each building are from the maps. Floors were counted by people for some, and are estimated from satellite heights for the rest. Google says it did not check its heights in Africa on the ground. Colours, windows and roof shapes are ours. The Convention Centre, the hall and the hotel are our own models: place and outline from the map, height, colours and details estimated while looking at photos.
 - **Beside the road, real:** street names, islands in the roundabouts and between carriageways, and 11 trees are from OpenStreetMap. The directions on the green signs were checked against its road network.
 - **Beside the road, ours:** all palms, the other trees, flower beds, black and white kerbs, brick pattern, the look and place of the name plates, and the place of the green signs. We drew every picture and shape ourselves in `src/world/plants.js`, `boards.js` and `area.js`. No photo or model was copied.
 - **Dusk and street lamps, ours:** the evening colours, the lit windows and the lamps are drawn by our own code. No map gave us lamps, so their places, height and look are guesses.
@@ -30,4 +30,21 @@ Add a line for everything that is not our own work. Read the licence at its sour
 - Read on 26 December 2026: openstreetmap.org/copyright, the OpenStreetMap Foundation attribution guidelines, the Overture attribution page, both Google Open Buildings pages, and the ESA licence for COP-DEM-GLO-30-F. We did not read the full legal text of the ODbL.
 
 ## Visual reference only
+Photos of Kigali that we looked at on Wikimedia Commons on 28 December 2026. **No photo is in the game or in this project.** We looked at the shapes, colours and plants, then drew everything ourselves. The main ones:
+  - [An aerial of Kigali Convention Center on June 19, 2019. Photo by Emmanuel Kwizera](https://commons.wikimedia.org/wiki/File:An_aerial_of_Kigali_Convention_Center_on_June_19,_2019._Photo_by_Emmanuel_Kwizera.jpg), Emmanuelkwizera, CC BY-SA 4.0
+  - [Kigali convention centre](https://commons.wikimedia.org/wiki/File:Kigali_convention_centre.jpg), Schlawgclart, CC0
+  - [Kigali Convention Centre](https://commons.wikimedia.org/wiki/File:Kigali_Convention_Centre.jpg), Igiraneza Divine, CC0
+  - [Kigali Convention center, Rwanda](https://commons.wikimedia.org/wiki/File:Kigali_Convention_center,_Rwanda.jpg), Jim Joel, CC BY-SA 4.0
+  - [Kigali Convention Center](https://commons.wikimedia.org/wiki/File:Kigali_Convention_Center.jpg), IGANZE, CC0
+  - [KCC umukecuru](https://commons.wikimedia.org/wiki/File:KCC_umukecuru.jpg), UWIMPUHWE Va, CC BY-SA 4.0
+  - [KCC monument](https://commons.wikimedia.org/wiki/File:KCC_monument.jpg), UWIMPUHWE Va, CC BY 4.0
+  - [Kigali Convention Center outside parking and compound](https://commons.wikimedia.org/wiki/File:Kigali_Convention_Center_outside_parking_and_compound.jpg), BalukuBrian, CC BY-SA 4.0
+  - [General view of Kigali 07 (Hebrew title)](https://commons.wikimedia.org/wiki/File:%D7%9E%D7%A8%D7%90%D7%94_%D7%9B%D7%9C%D7%9C%D7%99_%D7%A9%D7%9C_%D7%A7%D7%99%D7%92%D7%90%D7%9C%D7%99_%D7%91%D7%99%D7%A8%D7%AA_%D7%A8%D7%95%D7%90%D7%A0%D7%93%D7%94_07.jpg), Hanay, CC BY-SA 3.0
+  - [Kigali hills](https://commons.wikimedia.org/wiki/File:Kigali_hills.jpg), Alex shema, CC BY-SA 4.0
+  - [View of Kigali](https://commons.wikimedia.org/wiki/File:View_of_Kigali.jpg), Jenny Paul, CC BY-SA 4.0
+  - [Ruanda´s Hauptstadt Kigali](https://commons.wikimedia.org/wiki/File:Ruanda%C2%B4s_Hauptstadt_Kigali_.jpg), CSpross, CC BY-SA 4.0
+  - [Kigali city view](https://commons.wikimedia.org/wiki/File:Kigali_city_view.jpg), Baraka29, CC BY-SA 4.0
+
+What is a guess: the height of the dome (43.5 m) and of the hotel, the colours, the inside of the grounds, the size of the fountain and statue, which parking places are full, and all garden walls, hedges and groves of trees. The mountains have their real outline, but their houses, trees and the downtown towers are drawn by us. The hotel has no name on it, on purpose. We have not checked whether the owners of the Convention Centre or the artist of the statue must agree before their work is shown in a paid product: ask before payment starts.
+
 Kigali Drive by Thierry Iranzi, https://drive.instant.rw. Nothing from it is included in this project. Its GitHub link returned "not found" on 26 December 2026, so its licence could not be checked.

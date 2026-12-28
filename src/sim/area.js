@@ -15,15 +15,18 @@ function heightOn(g, n, cell, x0, y0) {
     return (a > b ? sw + (se - sw) * a + (ne - se) * b : sw + (ne - nw) * a + (nw - sw) * b) / 100;
   };
 }
-function readBuildings({ bPts, bInfo }, x0, y0, size) {
+function readBuildings({ bPts, bInfo, fences: f }, x0, y0, size, landmarks) {
   const list = []; walls = new Map();
+  const solid = p => { const xs = p.map(q => q[0]), ys = p.map(q => q[1]); for (let a = Math.floor(Math.min(...xs) / 16); a <= Math.floor(Math.max(...xs) / 16); a++) for (let c = Math.floor(Math.min(...ys) / 16); c <= Math.floor(Math.max(...ys) / 16); c++) { const key = a * 10000 + c; if (!walls.has(key)) walls.set(key, []); walls.get(key).push(p); } };
   for (let i = 0, k = 0; i < bInfo.length; i += 5) {
     const p = []; for (let j = 0; j < bInfo[i]; j++, k += 2) p.push([bPts[k] / 10 + AREA_X, bPts[k + 1] / 10]);
     const [x, y] = p[0], near = x > x0 && x < x0 + size && y > y0 && y < y0 + size, b = { p, floors: bInfo[i + 1], style: bInfo[i + 2], sloped: bInfo[i + 3] === 1, tone: bInfo[i + 4], near }; list.push(b);
     if (!near) continue;
-    const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
-    for (let a = Math.floor(Math.min(...xs) / 16); a <= Math.floor(Math.max(...xs) / 16); a++) for (let c = Math.floor(Math.min(...ys) / 16); c <= Math.floor(Math.max(...ys) / 16); c++) { const key = a * 10000 + c; if (!walls.has(key)) walls.set(key, []); walls.get(key).push(p); }
+    solid(p);
   }
+  for (const l of landmarks) if (l.p) solid(l.p.map(([x, y]) => [x + AREA_X, y]));
+  // Garden walls and hedges are solid too: thin strips, 0.4 m wide
+  for (let i = 0; i < f.length; i += 6) { const [ax, ay, bx, by] = [0, 1, 2, 3].map(k => f[i + k] / 10 + (k % 2 ? 0 : AREA_X)), l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * 0.2, ny = (bx - ax) / l * 0.2; solid([[ax - nx, ay - ny], [bx - nx, by - ny], [bx + nx, by + ny], [ax + nx, ay + ny]]); }
   return list;
 }
 // Is this point inside a building?
@@ -65,7 +68,7 @@ export function loadArea(buffer) {
   // Where the crossing traffic in the roundabout meets the learner's path
   let s = MARK.give; while (s < MARK.out) { const q = at(ROUTE, s), m = near(CROSSER, q.x, q.y); if (m.d < 0.9) { MARK.merge = m.s; break; } s += 0.5; }
   const trees = []; trunks = new Map(); for (let i = 0; i < d.trees.length; i += 4) { const t = { x: d.trees[i] / 10 + AREA_X, y: d.trees[i + 1] / 10, kind: d.trees[i + 2], size: d.trees[i + 3] / 100 }, k = Math.floor(t.x / 16) * 10000 + Math.floor(t.y / 16); trees.push(t); if (!trunks.has(k)) trunks.set(k, []); trunks.get(k).push(t); }
-  const buildings = readBuildings(d, x0, y0, size), lamps = placeLamps(d, head, trees);
+  const buildings = readBuildings(d, x0, y0, size, head.landmarks), lamps = placeLamps(d, head, trees);
   for (const t of lamps) { const k = Math.floor(t.x / 16) * 10000 + Math.floor(t.y / 16); if (!trunks.has(k)) trunks.set(k, []); trunks.get(k).push(t); }
   AREA = { head, d, x0, y0, size, trees, lamps, buildings };
   return AREA;

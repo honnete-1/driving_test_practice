@@ -6,7 +6,10 @@ import { addBuildings } from './buildings.js';
 import { addGuides, addPlates, boardMaker } from './boards.js';
 import { addPlants } from './plants.js';
 import { addLamps } from './lamps.js';
+import { addLandmarks } from './landmarks.js';
+import { addFences } from './fences.js';
 import { signMaker } from './signs.js';
+import { canopy } from './terrain.js';
 
 const TILE = 256, WALK = 0.12, DROP = 0.07; // pavement height, and how far the grass sits below the road edge
 
@@ -35,9 +38,9 @@ export function addArea(kit) {
   const normalAt = (x, y) => { const e = 3, a = (h(x - e, y) - h(x + e, y)) / (2 * e), b = (h(x, y - e) - h(x, y + e)) / (2 * e), l = Math.hypot(a, 1, b); return [a / l, 1 / l, -b / l]; };
 
   // Hills
-  const green = new T.Color(0x6d9f42), deep = new T.Color(0x437a35), dry = new T.Color(0x9a9450), soil = new T.Color(0xa9643e), k = new T.Color();
+  const lawn = head.lawn, mown = new T.Color(0x648f45), green = new T.Color(0x71904a), deep = new T.Color(0x4a7538), dry = new T.Color(0x868d4c), soil = new T.Color(0xa9643e), k = new T.Color();
   const wave = (x, y, s) => 0.5 + 0.25 * Math.sin(x * s + 1.3) * Math.cos(y * s * 0.86) + 0.25 * Math.sin((x * 0.7 + y) * s * 0.61 + 0.6);
-  const colour = (x, y, road) => { k.copy(green).lerp(deep, wave(y, x, 0.013)).lerp(dry, 0.4 * wave(x + 400, y, 0.031) ** 2); if (wave(x, y + 90, 0.047) > 0.86) k.lerp(soil, 0.6); if (road) k.lerp(soil, 0.35); return k; };
+  const colour = (x, y, road) => { if (lawn && x > lawn[0] && x < lawn[2] && y > lawn[1] && y < lawn[3]) return k.copy(mown).lerp(deep, 0.35 * wave(y, x, 0.05)); k.copy(green).lerp(deep, wave(y, x, 0.013)).lerp(dry, 0.4 * wave(x + 400, y, 0.031) ** 2); if (wave(x, y + 90, 0.047) > 0.86) k.lerp(soil, 0.6); if (road) k.lerp(soil, 0.35); return k; };
   {
     // Away from roads, blocks of B x B squares become one big square. Points on their edges are lined up so no gaps show.
     const B = 4, n = N + 1, rough = new Uint8Array((N / B) ** 2).fill(1), Z = Float32Array.from(d.heights, v => v / 100);
@@ -60,8 +63,8 @@ export function addArea(kit) {
       const i = r * (n + 1) + c, x = head.farX0 + c * F, y = head.farY0 + r * F; p.setXYZ(i, x - head.x0, d.far[i] / 100, head.y0 - y); colour(x, y).toArray(col, i * 3);
       if (r < n && c < n && !(c >= a && c < a + w && r >= b && r < b + w)) { const key = Math.floor(r / BL) * 5 + Math.floor(c / BL); if (!blocks.has(key)) blocks.set(key, []); blocks.get(key).push(i, i + 1, i + n + 2, i, i + n + 2, i + n + 1); }
     }
-    g.setIndex([...blocks.values()].flat()); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const far = paint({ vertexColors: true }, 0), v = new T.Vector3();
-    for (const list of blocks.values()) { const q = new T.BufferGeometry(), box = new T.Box3(); for (const k of ['position', 'normal', 'color']) q.setAttribute(k, g.attributes[k]); q.setIndex(list); for (const i of list) box.expandByPoint(v.fromBufferAttribute(p, i)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new T.Sphere()); const m = new T.Mesh(q, far); m.renderOrder = -31; land.add(m); }
+    g.setIndex([...blocks.values()].flat()); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('uv', uvOf(p.array, 150)); g.computeVertexNormals(); const far = paint({ vertexColors: true, map: canopy(pic) }, 0), v = new T.Vector3();
+    for (const list of blocks.values()) { const q = new T.BufferGeometry(), box = new T.Box3(); for (const k of ['position', 'normal', 'color', 'uv']) q.setAttribute(k, g.attributes[k]); q.setIndex(list); for (const i of list) box.expandByPoint(v.fromBufferAttribute(p, i)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new T.Sphere()); const m = new T.Mesh(q, far); m.renderOrder = -31; land.add(m); }
   }
 
   // Roads and pavements, lying on the same triangles as the hills
@@ -102,7 +105,7 @@ export function addArea(kit) {
     lay(new Float32Array(pos), ix, new Float32Array(nor), paint({ color: 0xf4f1e6 }, 2), -25);
   }
 
-  addBuildings(group);
+  addBuildings(group); const marks = addLandmarks(group), fences = addFences(group);
 
   // Our practice signs, on the learner's right. None of them is on the map, so each one says so.
   const { S, txt } = signMaker(kit, group), boards = boardMaker(), plate = (c, w, t) => { c.fillStyle = '#ffd23e'; c.fillRect(0, 0, w, t); c.lineWidth = 6; c.strokeStyle = '#1b1a10'; c.strokeRect(5, 5, w - 10, t - 10); txt(c, 'IMYITOZO', w / 2, t * 0.33, 40, '#1b1a10'); txt(c, 'PRACTICE', w / 2, t * 0.7, 40, '#1b1a10'); }; // REVIEW
@@ -111,7 +114,7 @@ export function addArea(kit) {
   addPlates(boards, txt); addGuides(boards, txt, s => at(ROUTE, s)); boards.finish(group);
   const plants = addPlants(kit, group), lamps = addLamps(kit, group);
   let detail = Infinity; group.reach = level => { detail = level.detail; plants.reach(level); lamps.reach(level); };
-  group.follow = (x, y) => { plants.follow(x, y); lamps.follow(x, y); const u = x - x0, v = y0 - y; for (const { m, b } of fine) m.visible = Math.hypot(Math.max(b.min.x - u, 0, u - b.max.x), Math.max(b.min.z - v, 0, v - b.max.z)) < detail; };
+  group.follow = (x, y) => { plants.follow(x, y); lamps.follow(x, y); const see = Math.min(detail, 700); marks.follow(x, y, see); fences.follow(x, y, see); const u = x - x0, v = y0 - y; for (const { m, b } of fine) m.visible = Math.hypot(Math.max(b.min.x - u, 0, u - b.max.x), Math.max(b.min.z - v, 0, v - b.max.z)) < detail; };
   scene.add(group);
   return group;
 }

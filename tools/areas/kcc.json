@@ -6,7 +6,17 @@
   "corner": [-460, -720],
   "laneOffset": 1.9,
   "buildingHeights": { "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/19dcc_2023_06_30/tile_C85_VVcqEDs.tif", "zone": 35, "x": 843000, "y": 9787816, "size": 12500 },
-  "landmarks": [{ "osm": "w454634582", "kind": "dome", "height": 38 }],
+  "eye": [60, -160],
+  "fountain": [-83, 115],
+  "downtown": [-1.9442, 30.0600],
+  "shapes": { "r13200013": "hall", "w1242167474": "hotel" },
+  "grounds": {
+    "avenue": [25796249, 461391119, 25796216, 456430454, 505745222, 567248088, 567248090, 586299126],
+    "bays": [581404588, 581404589, 581404590, 581404591, 581404592, 581404598, 581404599, 581404600, 581404601],
+    "garden": [581404586, 581404587, 581404593, 581404594, 581404595, 581404596, 581404597, 581404602, 581404603, 581404604, 581404605, 581383340, 1249268872, 952513731, 950280238],
+    "lawn": [-150, -235, 300, 175]
+  },
+  "landmarks": [{ "osm": "w454634582", "kind": "dome", "height": 43.5 }],
   "guides": [
     { "mark": "stop", "after": -48, "lines": [["left", "KG 624 St"], ["right", "KG 6 Ave"]] },
     { "mark": "give", "after": -62, "lines": [["left", "KG 6 Ave"]] },

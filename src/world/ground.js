@@ -10,7 +10,7 @@ export function addGround({ scene, mat, box }) {
   const rrect = (a, b, r, S = T.Shape) => { const s = new S(); s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, 1.5 * Math.PI); return s; };
   const disc = (x, y, r) => { const s = new T.Shape(); s.absarc(x, y, r, 0, 6.2832); return s; };
   const W = 0xf4f1e6, ASPH = 0x55585c, PAVE = 0xb9a48c;
-  flat(rect(-108, -88, 108, 88), 0x68963f);
+  flat(rect(-108, -88, 108, 88), 0x648a45);
   const ring = (a, b, r, c, d, q, col) => { const s = rrect(a, b, r); s.holes.push(rrect(c, d, q, T.Path)); flat(s, col); };
   ring(68.5, 50.5, 14.5, 55.5, 37.5, 2, PAVE); flat(disc(62, 44, 17), PAVE);
   flat(rect(60, 37.5, 108, 50.5), PAVE); flat(rect(55.5, 40, 68.5, 88), PAVE); flat(rect(-108, 37.5, -56, 50.5), PAVE);

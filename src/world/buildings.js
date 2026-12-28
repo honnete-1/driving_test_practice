@@ -6,8 +6,8 @@ import { NIGHT } from './light.js';
 
 const LAYER = { plaster: 0, brick: 1, office: 2, glass: 3, balcony: 4, iron: 5, tiles: 6, slab: 7, plain: 8 }, PX = 256;
 const C = list => list.map(c => new T.Color(c));
-const PAINT = C([0xf1e6cf, 0xf5f2ea, 0xecd79c, 0xe6c19c, 0xd2d1ca, 0xcfd9c0, 0xcb8d66, 0xf0ddc0]), BRICK = C([0xb4623f, 0xa65a3d, 0xc27a56]), OFFICE = C([0xe8e6de, 0xd3d7d8, 0xcbb99c, 0xf2efe6]), GLASS = C([0x9fc3d4, 0x8fb0a8, 0xb4c4cc]);
-const ROOF = C([0x8f5443, 0x7b5346, 0x949ca1, 0xb7bab8, 0x66786a, 0x99503d, 0x8a6250, 0xa3a19a]), SLAB = C([0xbdb8ac, 0xa9a69e, 0xc9c1b2]), BASE = new T.Color(0xa79a8a);
+const PAINT = C([0xf1e6cf, 0xf5f2ea, 0xead9ae, 0xe8cba8, 0xdedbd2, 0xf4eee0, 0xcf9a74, 0xf0ddc0]), BRICK = C([0xb4623f, 0xa65a3d, 0xc27a56]), OFFICE = C([0xe8e6de, 0xd3d7d8, 0xcbb99c, 0xf2efe6]), GLASS = C([0x8fbfd6, 0x86bdac, 0xa6c6cc]);
+const ROOF = C([0xa85a40, 0x90503c, 0x9aa1a5, 0xb4664a, 0x84483a, 0xa9573c, 0x9b6048, 0xb0aea6]), SLAB = C([0xbdb8ac, 0xa9a69e, 0xc9c1b2]), BASE = new T.Color(0xa79a8a);
 
 // One picture per wall or roof kind. Alpha says how much of the building's own colour shows: walls 1, windows 0
 function pictures() {
@@ -48,7 +48,7 @@ function wallMaterial() {
 }
 
 export function addBuildings(group) {
-  const { head, x0, y0, buildings } = AREA, bins = new Map(), material = wallMaterial();
+  const { x0, y0, buildings } = AREA, bins = new Map(), material = wallMaterial();
   const bin = (x, y, near) => { const w = near ? 256 : 640, k = near + ',' + Math.floor((x - x0) / w) + ',' + Math.floor((y - y0) / w); if (!bins.has(k)) bins.set(k, { near, pos: [], nor: [], col: [], cell: [], ix: [] }); return bins.get(k); };
   // A flat piece from its corners [x, y, height], each with its place in the picture
   const face = (q, pts, uv, layer, c) => { const [a, b, d, f = b] = pts, o = pts[3] ? b : a, t = pts[3] ? f : d, w = pts[3] ? d : b, ux = w[0] - a[0], uy = w[1] - a[1], uz = w[2] - a[2], vx = t[0] - o[0], vy = t[1] - o[1], vz = t[2] - o[2], n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(...n) || 1, s = q.pos.length / 3; pts.forEach((p, i) => { q.pos.push(p[0], p[2], -p[1]); q.nor.push(n[0] / l, n[2] / l, -n[1] / l); q.col.push(c.r, c.g, c.b); q.cell.push(uv[i][0], uv[i][1], layer); }); for (let i = 2; i < pts.length; i++) q.ix.push(s, s + i - 1, s + i); };
@@ -78,15 +78,4 @@ export function addBuildings(group) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q.pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(q.nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(q.col, 3)); g.setAttribute('cell', new T.Float32BufferAttribute(q.cell, 3)); g.setIndex(q.ix); g.computeBoundingSphere();
     const m = new T.Mesh(g, material); m.castShadow = m.receiveShadow = !!q.near; if (!q.near) m.layers.set(1); group.add(m); // layer 1: too far away for the mirrors
   }
-  for (const l of head.landmarks) if (l.kind === 'dome') group.add(dome(l, x0 - head.x0));
-}
-
-// The Convention Centre dome: our own simple shape. Its place and width are from the map, its height and look are estimates
-function dome({ x, y, r, height }, east) {
-  const g = new T.Group(), c = document.createElement('canvas'); c.width = 1024; c.height = 512; const k = c.getContext('2d');
-  const sky = k.createLinearGradient(0, 0, 0, 512); sky.addColorStop(0, '#8fa6b1'); sky.addColorStop(1, '#4d626e'); k.fillStyle = sky; k.fillRect(0, 0, 1024, 512);
-  k.strokeStyle = '#e8e2d2'; for (const [n, w, lean] of [[14, 13, 300], [28, 3, -420]]) { k.lineWidth = w; for (let i = -n; i < n * 2; i++) { k.beginPath(); k.moveTo(i * 1024 / n, 512); k.lineTo(i * 1024 / n + lean, 0); k.stroke(); } } k.lineWidth = 5; for (let i = 1; i < 12; i++) { k.beginPath(); k.moveTo(0, i * 43); k.lineTo(1024, i * 43); k.stroke(); }
-  const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.wrapS = T.RepeatWrapping; map.anisotropy = 4;
-  const shape = [[1, 0], [1.03, 0.12], [1.01, 0.28], [0.93, 0.46], [0.79, 0.64], [0.6, 0.79], [0.38, 0.91], [0.17, 0.98], [0.001, 1]].map(([a, b]) => new T.Vector2(a * r, b * (height - 5))), shell = new T.Mesh(new T.LatheGeometry(shape, 48), new T.MeshLambertMaterial({ map, side: T.DoubleSide, emissive: 0x000000, emissiveMap: map })); shell.material.userData.dusk = 0x6b5a3c;
-  shell.position.y = 5; const foot = new T.Mesh(new T.CylinderGeometry(r * 1.06, r * 1.06, 9, 48), new T.MeshLambertMaterial({ color: 0xd9d2c2 })); foot.position.y = 0.6; g.add(shell, foot); g.position.set(x + east, groundAt(x + east, y), -y); return g;
 }

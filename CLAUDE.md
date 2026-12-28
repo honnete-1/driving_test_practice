@@ -32,9 +32,9 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/view.js` | Renderer, cameras, mirrors, changing the graphics level and the time of day |
 | `src/quality.js` | What Low, Medium and High mean, in one table |
 | `src/roads.js` | Fetches the real roads while the learner is on the home screen |
-| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there |
+| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers for the road and the yard, `landmarks` the Convention Centre, hotel, fountain and parked cars, `horizon` the real mountains far away, `fences` garden walls and hedges, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there |
 | `tools/print-questions.mjs` | Makes the review sheets. The list of open points on page 2 is written there: keep it the same as `docs/TEST-RULES.md` |
-| `tools/build-area.mjs`, `tools/buildings.mjs`, `tools/street.mjs`, `tools/areas/kcc.json` | Makes an area file. The route, the practice stop, the crossing and the green signs are set in the json file |
+| `tools/build-area.mjs`, `tools/buildings.mjs`, `tools/street.mjs`, `tools/horizon.mjs`, `tools/areas/kcc.json` | Makes an area file. The route, the practice stop, the crossing, the green signs, the landmarks and the Convention Centre grounds are set in the json file |
 
 Things that are easy to get wrong:
 - Plan coordinates are metres, x east and y north. In Three.js that is `(x, height, -y)`.
@@ -52,6 +52,8 @@ Things that are easy to get wrong:
 - `W3.car`, `W3.own` and `W3.glasses` change when the learner chooses another car. Read them each time, do not keep them.
 - The dials are painted once. Lamps and numbers only move to another part of that picture. Do not paint a canvas while driving, it makes phones stutter.
 - Phones start on Low and everything else on Medium. A slow device steps down by itself, for that visit only.
+- The mountains hang on the sky and are drawn first, so they never hide anything. Everything still in the yard is joined into one shape in `src/world/index.js`: a yard part that must move later has to be kept out of it.
+- Garden walls, hedges and landmarks are solid, like buildings. `inBuilding` answers for all of them.
 - Things on layer 1 are not drawn in the mirrors. Use it for what is too small or too far to see there.
 - `window.app` is there for browser tests: `app.start('parking','guide')`, `app.step(1/60, false)`, `app.openTour()`.
 

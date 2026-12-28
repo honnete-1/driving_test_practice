@@ -4,8 +4,8 @@ import { groundAt } from '../sim/index.js';
 
 // sky: straight up, at the horizon, and at the horizon where the sun is. sun: colour, strength, and where it stands seen from the car (x east, up, z south)
 export const TIMES = {
-  day: { sky: [0x2f86d6, 0xdcecf3, 0xdcecf3], hemi: [0xdcefff, 0x7d6a4a, 1.7], sun: [0xfff0d2, 2.6, [28, 52, 30]], fog: [0xc4dcea, 160, 1050], cloud: [0xffffff, 0.75], shine: 0.75, exposure: 0.92 },
-  dusk: { sky: [0x24365f, 0xb98a86, 0xffa552], hemi: [0xa3add6, 0x6a5a5c, 1.9], sun: [0xff9a55, 1.9, [-60, 21, 20]], fog: [0x94798a, 110, 950], cloud: [0xe58f7c, 0.6], shine: 0.5, exposure: 1.05 }
+  day: { sky: [0x2c74c0, 0xcfe0ea, 0xd8e6ee], hemi: [0xdcefff, 0x7d6a4a, 1.7], sun: [0xfff0d2, 2.6, [28, 52, 30]], fog: [0xb3c4d4, 260, 3400], cloud: [0xffffff, 1], shine: 0.75, exposure: 0.92 },
+  dusk: { sky: [0x24365f, 0xb98a86, 0xffa552], hemi: [0xa3add6, 0x6a5a5c, 1.9], sun: [0xff9a55, 1.9, [-60, 21, 20]], fog: [0x8a7488, 180, 2900], cloud: [0xd98f86, 0.85], shine: 0.5, exposure: 1.05 }
 };
 export const NIGHT = { value: 0 }; // 1 at dusk. The window pictures read it directly
 

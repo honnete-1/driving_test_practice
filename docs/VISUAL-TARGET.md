@@ -3,7 +3,15 @@
 Reference: Kigali Drive by Thierry Iranzi. Page: https://neongamewall.com/game/kigali-drive  Game: https://drive.instant.rw
 Open it and look at it before any visual work. Match the **level of realism**, not its files (see rule 7 in CLAUDE.md).
 
-Our current look is simple low-poly shapes with an invented city. That is the part to replace.
+## What photos of Kigali show, and what we did with it
+From about 50 open photos, 28 December 2026. Sources are in `docs/CREDITS.md`.
+- **Convention Centre:** a dome of about nine rings, dark rails between them, silver panels below and beige above, a small mast. Below it dark glass with the name in white letters. A long white hall beside it, a curved hotel with thin coloured fins, a fountain with a white statue in the big roundabout, a fan of parking rows with yellow flowers and flat-topped trees. In the evening the dome is green, orange and blue. Built in `src/world/landmarks.js`.
+- **Hills:** houses with red-brown roofs close together, trees between them, blue haze, higher mountains behind. In the evening many small lights. Built in `src/world/horizon.js` and `city.js`.
+- **Plants:** royal palms with a green neck, flat-topped acacias, tall slim dark trees, hedges. Built in `src/world/plants.js` and `fences.js`.
+- **Sky:** deep blue with white heaps of cloud that are grey and flat below.
+- **Not done yet:** curved garden paths on the lawns, dark grey paving in a zigzag pattern, more people in the street.
+
+The exam yard uses the same trees, houses, sky and mountains. Its own hills and streets are still invented: see step 2 in `docs/ROADMAP.md`.
 
 ## What makes the reference feel like Kigali
 Seen in its daylight and dusk screenshots:
@@ -55,7 +63,16 @@ Measured on 26 December 2026, before the new inside of the car (it adds about 10
 | Triangles, average and highest | 181,000 / 261,000 | 268,000 / 313,000 | 531,000 / 591,000 |
 | Draw calls, average and highest | 126 / 172 | 187 / 222 | 329 / 375 |
 
-The whole build is 2.1 MB. Low still goes over 150 draw calls in about one picture in five.
+Measured on 28 December 2026 with the new view, in daylight, at nine places on the road and one in the yard, from the driver's seat, on a computer:
+
+| | Low | Medium | High |
+|---|---|---|---|
+| Road: triangles, average and highest | 213,000 / 301,000 | 327,000 / 376,000 | 644,000 / 677,000 |
+| Road: draw calls, average and highest | 139 / 189 | 228 / 260 | 405 / 433 |
+| Yard: triangles, average and highest | 147,000 / 192,000 | 210,000 / 211,000 | 407,000 / 407,000 |
+| Yard: draw calls, average and highest | 119 / 158 | 220 / 237 | 348 / 348 |
+
+The whole build is 2.5 MB. The highest pictures on Low (those that also draw a mirror) and High go over the draw call target. A real phone must show whether that matters.
 
 ## Check every visual step
 Take the same five pictures each time: driver's seat in the yard, parking from behind, road in daylight, road at dusk, and phone portrait. Compare them with the previous set and with the reference.

@@ -32,7 +32,8 @@ Done when: an instructor and two recent candidates say it matches the real yard.
 Can be done before step 2 if measurements are late.
 - [x] Question format: `id, topic, rw, en, picture, answers, correct, reason, article, checkedOn, reviewedBy`. It is explained in `src/theory/format.js`, and `npm test` checks every question.
 - [x] A first set of 20 questions on road signs and traffic lights, with a practice screen. All 20 are marked "not yet reviewed by an instructor".
-- [ ] An instructor checks the 20 questions and the sign drawings, then we fill in `reviewedBy`.
+- [x] Review sheets on paper for an instructor: `npm run print-questions` writes `print/questions.pdf` with every question, answer, reason and law article, and a page with the points we are not sure of.
+- [ ] An instructor checks all 100 questions and the drawings on those sheets, then we correct the questions and fill in `reviewedBy`.
 - [x] 20 questions on who goes first, with pictures of junctions and roundabouts from above. Also marked "not yet reviewed by an instructor".
 - [x] 20 questions on speed and distance, also marked "not yet reviewed by an instructor".
 - [ ] Ask the police for the general speed limits of private cars, then add questions about them. Our two copies of the decree disagree.

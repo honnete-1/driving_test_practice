@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node tests/lessons.test.js && node tests/area.test.js && node tests/car.test.js && node tests/looks.test.js && node tests/theory.test.js",
-    "build-area": "node tools/build-area.mjs"
+    "build-area": "node tools/build-area.mjs",
+    "print-questions": "node tools/print-questions.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

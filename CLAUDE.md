@@ -13,6 +13,7 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 - `npm start` then open http://localhost:5173. Changes show at once.
 - `npm test` drives every lesson without graphics. It must pass before any task is called done.
 - `npm run build-area -- kcc` makes the real roads and hills again from open map data, into `public/areas/kcc.bin`. Add `--fresh` to download the maps again (about 2 minutes). Only needed when `tools/` changes.
+- `npm run print-questions` writes `print/questions.pdf`, the theory questions on paper for an instructor to mark. It needs Edge or Chrome. The folder `print/` is not in git: make it again after changing a question.
 - `npm run build` makes the small version to put online, in `dist/`. `npm run preview` shows it on http://localhost:4173.
 
 ## Code today (JavaScript modules, Vite, Three.js r188)
@@ -32,6 +33,7 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/quality.js` | What Low, Medium and High mean, in one table |
 | `src/roads.js` | Fetches the real roads while the learner is on the home screen |
 | `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there |
+| `tools/print-questions.mjs` | Makes the review sheets. The list of open points on page 2 is written there: keep it the same as `docs/TEST-RULES.md` |
 | `tools/build-area.mjs`, `tools/buildings.mjs`, `tools/street.mjs`, `tools/areas/kcc.json` | Makes an area file. The route, the practice stop, the crossing and the green signs are set in the json file |
 
 Things that are easy to get wrong:

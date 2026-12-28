@@ -1,17 +1,20 @@
 import fs from 'node:fs';
 import * as S from '../src/sim/index.js';
-S.loadArea(new Uint8Array(fs.readFileSync('public/areas/kcc.bin')).buffer);
+import { AREAS } from '../src/areas.js';
+const load = a => S.loadArea(new Uint8Array(fs.readFileSync(`public/areas/${a}.bin`)).buffer);
+// Every lesson, and the circulation lesson once in each part of Kigali
+const JOBS = [...S.ORDER.filter(id => id !== 'road').map(id => [id, 'kcc']), ...Object.keys(AREAS).map(a => ['road', a])]; load('kcc');
 // Runs every lesson twice: once driven by the teacher, once by a pretend learner who follows each cue.
 const bad = []; const check = (ok, what) => { if (!ok) bad.push(what); };
-for (const id of S.ORDER) for (const auto of [false, true]) {
-  const r = S.newRun(id, { auto, demo: true }); r.demoCheck = 1; let hit = 0;
+for (const [id, place] of JOBS) for (const auto of [false, true]) {
+  if (S.STAGES[id].road && S.AREA.head.name !== place) load(place); const r = S.newRun(id, { auto, demo: true }); r.demoCheck = 1; let hit = 0;
   while (!r.done && r.t < 400) { S.tick(r, 1 / 60); }
-  check(r.done && r.down.size === 0, `teacher demo: ${id} ${auto ? 'automatic' : 'manual'}`);
-  console.log('demo', id, auto, r.done, r.t.toFixed(1), 'poles', [...r.down], 'ph', r.ph, r.car.x.toFixed(2), r.car.y.toFixed(2), r.car.th.toFixed(2), 's', r.s.toFixed(0));
+  check(r.done && r.down.size === 0, `teacher demo: ${id} ${place} ${auto ? 'automatic' : 'manual'}`);
+  console.log('demo', id, place, auto, r.done, r.t.toFixed(1), 'poles', [...r.down], 'ph', r.ph, r.car.x.toFixed(2), r.car.y.toFixed(2), r.car.th.toFixed(2), 's', r.s.toFixed(0));
 }
 // a "learner" that does exactly what the coach says
-for (const id of S.ORDER) for (const auto of [false, true]) {
-  const r = S.newRun(id, { auto }), s = r.car; let last = '', log = [];
+for (const [id, place] of JOBS) for (const auto of [false, true]) {
+  if (S.STAGES[id].road && S.AREA.head.name !== place) load(place); const r = S.newRun(id, { auto }), s = r.car; let last = '', log = [];
   while (!r.done && !r.failed && r.t < 400) {
     const [k] = S.coach(r), dt = 1 / 60, p = r.st.phases[r.ph];
     if (k !== last) { log.push(k || '-'); last = k; }
@@ -30,8 +33,8 @@ for (const id of S.ORDER) for (const auto of [false, true]) {
     s.thr = thr; s.brk = brk; s.clu = Math.max(0, clu);
     S.tick(r, dt);
   }
-  check(r.done && !r.failed, `learner following cues: ${id} ${auto ? 'automatic' : 'manual'}`);
-  console.log('learner', id, auto ? 'auto' : 'man', 'done', r.done, 'fail', r.failed, r.t.toFixed(0) + 's', JSON.stringify(r.faults.map(f => f.k + '@' + f.t.toFixed(0) + ':' + f.x.toFixed(0) + ',' + f.y.toFixed(0))), 'ph', r.st.phases[r.ph].id, 'steps', log.length, r.done ? '' : log.slice(-12).join('>') + ` x${s.x.toFixed(1)} y${s.y.toFixed(1)} th${s.th.toFixed(2)} v${s.v.toFixed(2)} s${r.s}`);
+  check(r.done && !r.failed, `learner following cues: ${id} ${place} ${auto ? 'automatic' : 'manual'}`);
+  console.log('learner', id, place, auto ? 'auto' : 'man', 'done', r.done, 'fail', r.failed, r.t.toFixed(0) + 's', JSON.stringify(r.faults.map(f => f.k + '@' + f.t.toFixed(0) + ':' + f.x.toFixed(0) + ',' + f.y.toFixed(0))), 'ph', r.st.phases[r.ph].id, 'steps', log.length, r.done ? '' : log.slice(-12).join('>') + ` x${s.x.toFixed(1)} y${s.y.toFixed(1)} th${s.th.toFixed(2)} v${s.v.toFixed(2)} s${r.s}`);
 }
 console.log('hill', [-14, -13, -10, 0, 3, 4, 6, 10, 12, 25].map(x => S.hillAt(x).toFixed(2)).join(' '));
 // dumping the clutch should stall; easing it should not

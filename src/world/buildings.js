@@ -2,9 +2,9 @@
 // Each tile of the city is one mesh, and all walls and roofs share one stack of small pictures, so phones draw it in few calls.
 import * as T from 'three';
 import { AREA, groundAt } from '../sim/index.js';
-import { NIGHT } from './light.js';
+import { MIRROR, NIGHT, useSky } from './light.js';
 
-const LAYER = { plaster: 0, brick: 1, office: 2, glass: 3, balcony: 4, iron: 5, tiles: 6, slab: 7, plain: 8 }, PX = 256;
+const LAYER = { plaster: 0, brick: 1, office: 2, glass: 3, balcony: 4, iron: 5, tiles: 6, slab: 7, plain: 8, shop: 9 }, PX = 256;
 const C = list => list.map(c => new T.Color(c));
 const PAINT = C([0xf1e6cf, 0xf5f2ea, 0xead9ae, 0xe8cba8, 0xdedbd2, 0xf4eee0, 0xcf9a74, 0xf0ddc0]), BRICK = C([0xb4623f, 0xa65a3d, 0xc27a56]), OFFICE = C([0xe8e6de, 0xd3d7d8, 0xcbb99c, 0xf2efe6]), GLASS = C([0x8fbfd6, 0x86bdac, 0xa6c6cc]);
 const ROOF = C([0xa85a40, 0x90503c, 0x9aa1a5, 0xb4664a, 0x84483a, 0xa9573c, 0x9b6048, 0xb0aea6]), SLAB = C([0xbdb8ac, 0xa9a69e, 0xc9c1b2]), BASE = new T.Color(0xa79a8a);
@@ -28,26 +28,35 @@ function pictures() {
   draw(LAYER.tiles, R => { for (let r = 0; r < 8; r++) { R(0, r * 32, PX, 5, '#9c9c9c'); for (let q = 0; q < 8; q++) { const g = 205 + Math.floor(rnd() * 45); R(q * 32 + (r % 2) * 16, r * 32 + 5, 30, 27, `rgb(${g},${g},${g})`); } } });
   draw(LAYER.slab, R => { for (let i = 0; i < 26; i++) { const g = 215 + Math.floor(rnd() * 36); R(rnd() * PX, rnd() * PX, 20 + rnd() * 50, 12 + rnd() * 40, `rgb(${g},${g},${g})`); } });
   draw(LAYER.plain, R => { R(0, 240, PX, 16, '#d6d1c7'); });
+  // Shops at street level: wide panes, a coloured awning, and goods behind the glass. No names
+  draw(LAYER.shop, R => { R(0, 0, PX, PX, '#d9d4c8', 0.8); for (const [x, wide, c] of [[8, 112, '#b5452f'], [136, 112, '#2f6f8f']]) { R(x, 74, wide, 160, '#2a3640', 0); R(x, 74, wide, 60, '#3a4c59', 0); R(x + wide * 0.62, 74, 4, 160, '#cfd2d2', 0); for (let i = 0; i < 11; i++) { const g = 60 + rnd() * 90; R(x + 5 + i * 6, 190 - rnd() * 34, 5, 30 + rnd() * 10, `rgb(${g + 30},${g},${g * 0.7})`, 0); } for (let i = 0; i < 7; i++) R(x - 4 + i * (wide + 8) / 7, 48, (wide + 8) / 7, 30, i % 2 ? '#efe9da' : c, 0); R(x - 4, 76, wide + 8, 4, '#5a544a', 0); } R(0, 236, PX, 20, '#9d968a', 0.4); R(0, 0, PX, 40, '#e8e5dc', 0.9); });
   const t = new T.DataArrayTexture(data, PX, PX, n); Object.assign(t, { colorSpace: T.SRGBColorSpace, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); return t;
 }
+let walls = null; // every area uses the same pictures
 function wallMaterial() {
-  const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), pics = { value: pictures() };
+  if (walls) return walls; const m = walls = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, userData: { keep: true } }), pics = { value: pictures() };
   m.onBeforeCompile = s => {
-    s.uniforms.pics = pics; s.uniforms.night = NIGHT;
+    s.uniforms.pics = pics; s.uniforms.night = NIGHT; useSky(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 cell; varying vec3 vCell;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCell = cell;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DArray pics; uniform float night; varying vec3 vCell;').replace('#include <color_fragment>', 'vec4 pic = texture(pics, vCell); diffuseColor.rgb *= mix(pic.rgb, pic.rgb * vColor.rgb, pic.a);')
-      // At dusk about half of the rooms have a light on. Panes are the dark blue parts of the pictures
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DArray pics; uniform float night; varying vec3 vCell;\n' + MIRROR).replace('#include <color_fragment>', 'vec4 pic = texture(pics, vCell); diffuseColor.rgb *= mix(pic.rgb, pic.rgb * vColor.rgb, pic.a);')
+      // Panes are the dark blue parts of the pictures. They mirror the sky, each a little differently, more so when seen from the side
+      .replace('#include <opaque_fragment>', `{ float sheet = step(2.5, vCell.z) * step(vCell.z, 3.5), dim = step(pic.a, 0.04) * step(pic.r, pic.b) * step(pic.b, 0.4), m = max(sheet * step(pic.a, 0.8) * 0.85, dim * step(vCell.z, 4.5)); vec2 tile = floor(vCell.xy * vec2(sheet > 0.5 ? 4.0 : 1.0, 1.0)); float w = fract(sin(dot(tile, vec2(41.3, 17.9))) * 9731.7), graze; vec3 seen = mirrored(normalize(normal + (viewMatrix * vec4(0.0, (w - 0.5) * 0.12, 0.0, 0.0)).xyz), normalize(vViewPosition), graze); outgoingLight = mix(outgoingLight, seen * (0.75 + 0.3 * w), m * clamp(0.24 + 0.6 * graze, 0.0, 0.8)); }
+#include <opaque_fragment>`)
+      // At dusk more than half of the rooms and nearly all shops have a light on
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (night > 0.5 && vCell.z > 8.5) { float shut = step(0.86, fract(sin(floor(vCell.x * 2.0) * 57.3 + dot(vColor.rgb, vec3(37.7, 91.3, 17.1))) * 9137.1)); totalEmissiveRadiance += (1.0 - shut) * step(pic.a, 0.04) * (pic.rgb * vec3(1.5, 1.2, 0.9) + vec3(0.34, 0.17, 0.05) * step(fract(vCell.y), 0.71) * smoothstep(-0.1, 0.75, fract(vCell.y))); }
         if (night > 0.5 && vCell.z < 4.5) {
           float glassy = step(2.5, vCell.z) * step(vCell.z, 3.5), pane = max(step(pic.a, 0.04) * step(pic.r + 0.01, pic.b) * step(pic.b, 0.25), glassy * step(pic.r + 0.02, pic.b));
-          vec2 room = floor(vec2(vCell.x * (glassy > 0.5 ? 2.0 : 1.0), vCell.y)); float r = fract(sin(dot(room, vec2(12.99, 78.23)) + dot(vColor.rgb, vec3(37.7, 91.3, 17.1))) * 43758.5);
-          totalEmissiveRadiance += pane * step(0.52, r) * mix(vec3(1.0, 0.36, 0.07), vec3(0.9, 0.62, 0.32), fract(r * 7.0)) * (0.4 + 0.45 * fract(r * 13.0));
+          pane *= 1.0 - glassy * step(fract(vCell.y), 0.27); vec2 part = floor(vec2(vCell.x * (glassy > 0.5 ? 4.0 : 2.0), vCell.y)), room = floor(vec2(vCell.x, vCell.y)); float own = fract(sin(dot(part, vec2(61.7, 27.1))) * 7351.3); // own: blinds and lamps differ behind each pane
+          float r = fract(sin(dot(room, vec2(12.99, 78.23)) + dot(vColor.rgb, vec3(37.7, 91.3, 17.1))) * 43758.5);
+          totalEmissiveRadiance += pane * step(glassy > 0.5 ? 0.34 : 0.45, r) * (fract(r * 17.0) > 0.86 ? vec3(0.3, 0.48, 0.72) : mix(vec3(1.0, 0.36, 0.07), vec3(0.95, 0.55, 0.22), fract(r * 7.0))) * (0.22 + 0.55 * fract(r * 13.0)) * (0.35 + 0.8 * own) * (0.55 + 0.6 * smoothstep(0.25, 1.0, fract(vCell.y)));
         }`);
   };
   return m;
 }
 
 export function addBuildings(group) {
+  const all = [];
   const { x0, y0, buildings } = AREA, bins = new Map(), material = wallMaterial();
   const bin = (x, y, near) => { const w = near ? 256 : 640, k = near + ',' + Math.floor((x - x0) / w) + ',' + Math.floor((y - y0) / w); if (!bins.has(k)) bins.set(k, { near, pos: [], nor: [], col: [], cell: [], ix: [] }); return bins.get(k); };
   // A flat piece from its corners [x, y, height], each with its place in the picture
@@ -58,7 +67,9 @@ export function addBuildings(group) {
     const pick = (list, k) => list[Math.floor(tone / k) % list.length], paint = pick(style === LAYER.brick ? BRICK : style === LAYER.glass ? GLASS : style === LAYER.plaster ? PAINT : OFFICE, 1);
     p.forEach((a, i) => {
       const j = (i + 1) % p.length, e = p[j], L = Math.hypot(e[0] - a[0], e[1] - a[1]), bays = L < 1.8 ? L / BAY : Math.max(1, Math.round(L / BAY)), layer = L < 1.8 ? LAYER.plain : style, foot = near ? floor : Math.min(g[i], g[j]) - 0.5, v = (foot - floor) / tall;
-      face(q, [[...a, foot], [...e, foot], [...e, top], [...a, top]], [[0, v], [bays, v], [bays, floors], [0, floors]], layer, paint);
+      const shops = near && style >= LAYER.office && floors > 1 && L > 5, sill = shops ? floor + tall : foot, w = shops ? 1 : v; // the lowest floor of offices and flats has shops
+      if (shops) { const n = Math.max(1, Math.round(L / 7)); face(q, [[...a, floor], [...e, floor], [...e, sill], [...a, sill]], [[0, 0], [n, 0], [n, 1], [0, 1]], LAYER.shop, paint); }
+      face(q, [[...a, sill], [...e, sill], [...e, top], [...a, top]], [[0, w], [bays, w], [bays, floors], [0, floors]], layer, paint);
       if (near && Math.min(g[i], g[j]) < floor) { const [ga, ge] = [Math.min(floor, g[i] - 0.4), Math.min(floor, g[j] - 0.4)]; face(q, [[...a, ga], [...e, ge], [...e, floor], [...a, floor]], [[0, 0.2], [L / BAY, 0.2], [L / BAY, 0.9], [0, 0.9]], LAYER.plain, BASE); }
     });
     if (b.sloped) { // the first side is the long one
@@ -75,7 +86,9 @@ export function addBuildings(group) {
     }
   }
   for (const q of bins.values()) {
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q.pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(q.nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(q.col, 3)); g.setAttribute('cell', new T.Float32BufferAttribute(q.cell, 3)); g.setIndex(q.ix); g.computeBoundingSphere();
-    const m = new T.Mesh(g, material); m.castShadow = m.receiveShadow = !!q.near; if (!q.near) m.layers.set(1); group.add(m); // layer 1: too far away for the mirrors
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q.pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(q.nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(q.col, 3)); g.setAttribute('cell', new T.Float32BufferAttribute(q.cell, 3)); g.setIndex(q.ix); g.computeBoundingSphere(); g.computeBoundingBox();
+    const m = new T.Mesh(g, material); m.castShadow = m.receiveShadow = !!q.near; if (!q.near) m.layers.set(1); group.add(m); all.push(m); // layer 1: too far away for the mirrors
   }
+  // Blocks of houses that lie wholly beyond what we can see are not sent to the screen
+  return { follow(x, y, far) { for (const m of all) { const { min, max } = m.geometry.boundingBox; m.visible = Math.hypot(Math.max(min.x - x, 0, x - max.x), Math.max(min.z + y, 0, -y - max.z)) < far; } } };
 }

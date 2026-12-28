@@ -17,6 +17,9 @@ The goal is one small area at the level of `VISUAL-TARGET.md`, not the whole cit
 - [x] Low, Medium and High graphics, and a choice of daylight or dusk.
 - [x] The driver's seat is the main view, as Honnete asked: a real wheel with hands, live dials, a gear pattern and pedals. Three cars to choose from. The outside view is one press away.
 - [x] Make it look like the photos of Kigali: the Convention Centre and its grounds, the real mountains on the horizon, trees, walls, sky, and the hills around the exam yard.
+- [x] Five more areas, as Honnete asked: Downtown, Nyamirambo, Kimironko, Remera and Nyabugogo, with a choice on the home screen.
+- [x] More realistic: deep blue evening with stars and a moon, lit windows and shops, glass that mirrors the sky, smoother asphalt, worn kerbs, long-leaved plants, thicker palms, people on the pavements.
+- [ ] Someone who knows these streets drives all six areas and says what is wrong: turns, directions of traffic, landmarks.
 - [ ] Drive it on a real mid-range Android phone. Not done yet: all speeds so far are from one computer.
 
 Done when: the circulation lesson can be driven on these streets, tests pass, the pictures come close to the reference, and it runs on a real mid-range Android phone.

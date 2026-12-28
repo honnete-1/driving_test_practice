@@ -4,15 +4,15 @@ import { clamp, setAreaHeight } from './car.js';
 import { at, near, track } from './layout.js';
 
 export const AREA_X = 3000;
-export let AREA = null, ROUTE = null, ONCOMING = null, CROSSER = null, MARK = null, CROSS = null;
+export let AREA = null, ROUTE = null, ONCOMING = null, CROSSER = null, MARK = null, CROSS = null, CLASH = null;
 const KINDS = { Int16Array, Int32Array, Uint8Array, Uint16Array, Uint32Array };
 
 // Height on the same triangles that are drawn: each square is cut from south-west to north-east
-function heightOn(g, n, cell, x0, y0) {
+function heightOn(g, n, cell, x0, y0, step = 100) {
   return (x, y) => {
     const u = clamp((x - x0) / cell, 0, n - 1e-6), v = clamp((y - y0) / cell, 0, n - 1e-6), c = Math.floor(u), r = Math.floor(v), a = u - c, b = v - r, q = r * (n + 1) + c;
     const sw = g[q], se = g[q + 1], nw = g[q + n + 1], ne = g[q + n + 2];
-    return (a > b ? sw + (se - sw) * a + (ne - se) * b : sw + (ne - nw) * a + (nw - sw) * b) / 100;
+    return (a > b ? sw + (se - sw) * a + (ne - se) * b : sw + (ne - nw) * a + (nw - sw) * b) / step;
   };
 }
 function readBuildings({ bPts, bInfo, fences: f }, x0, y0, size, landmarks) {
@@ -25,6 +25,8 @@ function readBuildings({ bPts, bInfo, fences: f }, x0, y0, size, landmarks) {
     solid(p);
   }
   for (const l of landmarks) if (l.p) solid(l.p.map(([x, y]) => [x + AREA_X, y]));
+  // Waiting buses: 8.2 m long, 2.3 m wide
+  for (const l of landmarks) for (const [x, y, th] of l.buses || []) { const c = Math.cos(th), s = Math.sin(th); solid([[-4.1, -1.15], [4.1, -1.15], [4.1, 1.15], [-4.1, 1.15]].map(([u, v]) => [x + AREA_X + u * c - v * s, y + u * s + v * c])); }
   // Garden walls and hedges are solid too: thin strips, 0.4 m wide
   for (let i = 0; i < f.length; i += 6) { const [ax, ay, bx, by] = [0, 1, 2, 3].map(k => f[i + k] / 10 + (k % 2 ? 0 : AREA_X)), l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * 0.2, ny = (bx - ax) / l * 0.2; solid([[ax - nx, ay - ny], [bx - nx, by - ny], [bx + nx, by + ny], [ax + nx, ay + ny]]); }
   return list;
@@ -58,15 +60,18 @@ export function loadArea(buffer) {
   const n = new DataView(buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, n))), d = {};
   for (const [k, [kind, from, len]] of Object.entries(head.arrays)) d[k] = new KINDS[kind](buffer, 4 + n + from, len);
   const x0 = head.x0 + AREA_X, y0 = head.y0, size = head.cell * head.n, fx = head.farX0 + AREA_X, fy = head.farY0;
-  const inner = heightOn(d.heights, head.n, head.cell, x0, y0), outer = heightOn(d.far, head.farN, head.farCell, fx, fy);
+  const inner = heightOn(d.heights, head.n, head.cell, x0, y0), outer = heightOn(d.far, head.farN, head.farCell, fx, fy, head.farStep);
   setAreaHeight((x, y) => (x >= x0 && x <= x0 + size && y >= y0 && y <= y0 + size ? inner : outer)(x, y));
   const road = a => { const p = []; for (let i = 0; i < a.length; i += 2) p.push([a[i] / 1000 + AREA_X, a[i + 1] / 1000]); return track(p); };
   ROUTE = road(d.route); ONCOMING = road(d.oncoming); CROSSER = road(d.crosser);
   // The crossing: its centre, the way the learner drives (u), and the learner's right-hand side (r)
-  const { c, u, hw } = head.crossing; CROSS = { x: c[0] + AREA_X, y: c[1], u, r: [u[1], -u[0]], hw, oncoming: near(ONCOMING, c[0] + AREA_X, c[1]).s };
-  MARK = { stop: head.marks.stop, zebra: head.marks.zebra - 3, give: head.marks.give, out: head.marks.out, end: ROUTE.len };
+  const { c, u, hw, far = 5.5 } = head.crossing; CROSS = { x: c[0] + AREA_X, y: c[1], u, r: [u[1], -u[0]], hw, far, oncoming: near(ONCOMING, c[0] + AREA_X, c[1]).s };
+  MARK = { stop: head.marks.stop, zebra: head.marks.zebra - 3, give: head.marks.give, out: head.marks.out, end: ROUTE.len, ring: head.ring !== false };
+  MARK.sig = MARK.ring ? MARK.out - 18 : MARK.give - 32; // from here on the learner signals for leaving, or for turning right
   // Where the crossing traffic in the roundabout meets the learner's path
   let s = MARK.give; while (s < MARK.out) { const q = at(ROUTE, s), m = near(CROSSER, q.x, q.y); if (m.d < 0.9) { MARK.merge = m.s; break; } s += 0.5; }
+  // Where the oncoming traffic and the crossing traffic cut through each other, if they do: they take turns there
+  CLASH = null; for (let q = 0; q < ONCOMING.len && !CLASH; q += 1) { const p = at(ONCOMING, q), m = near(CROSSER, p.x, p.y); if (m.d < 1 && m.s > 5 && Math.abs(Math.sin(at(CROSSER, m.s).th - p.th)) > 0.5) CLASH = { on: q, cross: m.s }; }
   const trees = []; trunks = new Map(); for (let i = 0; i < d.trees.length; i += 4) { const t = { x: d.trees[i] / 10 + AREA_X, y: d.trees[i + 1] / 10, kind: d.trees[i + 2], size: d.trees[i + 3] / 100 }, k = Math.floor(t.x / 16) * 10000 + Math.floor(t.y / 16); trees.push(t); if (!trunks.has(k)) trunks.set(k, []); trunks.get(k).push(t); }
   const buildings = readBuildings(d, x0, y0, size, head.landmarks), lamps = placeLamps(d, head, trees);
   for (const t of lamps) { const k = Math.floor(t.x / 16) * 10000 + Math.floor(t.y / 16); if (!trunks.has(k)) trunks.set(k, []); trunks.get(k).push(t); }

@@ -2,15 +2,16 @@
 // Places and outlines are from the map. Shapes, heights and colours are ours, made while looking at open photos (docs/CREDITS.md). No photo is copied and no company name is shown.
 import * as T from 'three';
 import { AREA, groundAt } from '../sim/index.js';
+import { dimmed } from './light.js';
 import { place, shell } from './mesh.js';
 
-const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); Object.assign(t, { colorSpace: T.SRGBColorSpace, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, anisotropy: 4 }); return t; };
-const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+export const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); Object.assign(t, { colorSpace: T.SRGBColorSpace, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, anisotropy: 4 }); return t; };
+export const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 // Lights up at dusk with its own picture of lights. See setEvening in light.js
-const glowing = (map, emissiveMap, dusk = 0xffffff, more = {}) => { const m = new T.MeshLambertMaterial({ map, emissiveMap, emissive: 0x000000, ...more }); m.userData.dusk = dusk; return m; };
+export const glowing = (map, emissiveMap, dusk = 0xffffff, more = {}) => { const m = new T.MeshLambertMaterial({ map, emissiveMap, emissive: 0x000000, ...more }); m.userData.dusk = dusk; return m; };
 
 // Flat pieces with a picture. Points are plan [x, y, height]
-function flats() {
+export function flats() {
   const pos = [], nor = [], uv = [], ix = [], A = new T.Vector3(), B = new T.Vector3();
   const face = (pts, st) => { const s = pos.length / 3; A.set(pts[1][0] - pts[0][0], pts[1][2] - pts[0][2], pts[0][1] - pts[1][1]); B.set(pts[2][0] - pts[0][0], pts[2][2] - pts[0][2], pts[0][1] - pts[2][1]); A.cross(B).normalize(); pts.forEach(([x, y, z], i) => { pos.push(x, z, -y); nor.push(A.x, A.y, A.z); uv.push(...st[i]); }); for (let i = 2; i < pts.length; i++) ix.push(s, s + i - 1, s + i); };
   // Upright walls around an outline (anticlockwise). wide: metres for one picture. v0, v1: which part of its height
@@ -36,7 +37,7 @@ function dome(r, high) {
     const e = rp.length / 3; for (const { a, t0, r0 } of q) for (const [d, z] of [[-0.8, 0.16], [0.5, 0.14], [0.5, -0.2], [-0.2, -0.22]]) rp.push(Math.cos(a) * (r0 + d), t0 * high + z, -Math.sin(a) * (r0 + d)); for (let k = 0; k < 3; k++) ri.push(e + k, e + k + 1, e + k + 5, e + k, e + k + 5, e + k + 4);
   }
   const make = (p, i, m, t) => { const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(p, 3)); if (t) b.setAttribute('uv', new T.Float32BufferAttribute(t, 2)); b.setIndex(i); b.computeVertexNormals(); const o = new T.Mesh(b, m); o.castShadow = true; g.add(o); };
-  make(pos, ix, glowing(map, lights, 0xd8d8d8, { side: T.DoubleSide }), uv); make(rp, ri, new T.MeshLambertMaterial({ color: 0x2f3134, side: T.DoubleSide }));
+  make(pos, ix, dimmed(glowing(map, lights, 0xffffff, { side: T.DoubleSide, emissiveIntensity: 1.25 }), 0.16), uv); make(rp, ri, new T.MeshLambertMaterial({ color: 0x2f3134, side: T.DoubleSide }));
   // The flat top with its small mast
   const top = wideAt(1) * r; rail.add(new T.CylinderGeometry(top, top + 0.3, 0.5, 24), 0x8f887b, place(0, high, 0)); rail.add(new T.CylinderGeometry(0.06, 0.12, 9, 5), 0xdfe3e5, place(0, high + 4.6, 0)); for (let i = 0; i < 4; i++) { const a = i * 1.571; rail.add(new T.CylinderGeometry(0.08, 0.08, 6.2, 4), 0xdfe3e5, place(Math.cos(a) * 2.6, high + 1.6, Math.sin(a) * 2.6, 0, -a, 1.02)); } g.add(new T.Mesh(rail.geometry(), new T.MeshLambertMaterial({ vertexColors: true })));
   return g;

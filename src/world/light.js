@@ -5,9 +5,17 @@ import { groundAt } from '../sim/index.js';
 // sky: straight up, at the horizon, and at the horizon where the sun is. sun: colour, strength, and where it stands seen from the car (x east, up, z south)
 export const TIMES = {
   day: { sky: [0x2c74c0, 0xcfe0ea, 0xd8e6ee], hemi: [0xdcefff, 0x7d6a4a, 1.7], sun: [0xfff0d2, 2.6, [28, 52, 30]], fog: [0xb3c4d4, 260, 3400], cloud: [0xffffff, 1], shine: 0.75, exposure: 0.92 },
-  dusk: { sky: [0x24365f, 0xb98a86, 0xffa552], hemi: [0xa3add6, 0x6a5a5c, 1.9], sun: [0xff9a55, 1.9, [-60, 21, 20]], fog: [0x8a7488, 180, 2900], cloud: [0xd98f86, 0.85], shine: 0.5, exposure: 1.05 }
+  dusk: { sky: [0x0d1f52, 0x4a62a0, 0xa07f8c], hemi: [0xb0bbdc, 0x5c5650, 1.35], sun: [0xc3cff5, 0.95, [-46, 34, 24]], fog: [0x33457a, 170, 2700], cloud: [0x5d6da0, 0.6], shine: 0.4, exposure: 1.15 }
 };
 export const NIGHT = { value: 0 }; // 1 at dusk. The window pictures read it directly
+// The sky as glass and wet-looking asphalt mirror it: straight up and at the horizon
+export const SKY = [{ value: new T.Color() }, { value: new T.Color() }];
+// Shader lines that work out the colour of the sky in a mirror. e: how far up the mirrored view goes
+export const MIRROR = `uniform vec3 skyTop; uniform vec3 skyEdge;
+vec3 mirrored(vec3 n, vec3 v, out float grazing) { vec3 up = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz; float e = dot(reflect(-v, n), up); grazing = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0); return mix(skyEdge * mix(0.3, 1.0, smoothstep(-0.02, 0.14, e)), skyTop, clamp(e * 2.4, 0.0, 1.0)); }`;
+// Makes a thing darker in the evening, so that its own lights keep their colour. k: how much of its daylight look is left
+export const dimmed = (m, k) => { m.onBeforeCompile = s => { s.uniforms.night = NIGHT; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float night;').replace('#include <map_fragment>', `#include <map_fragment>\ndiffuseColor.rgb *= mix(1.0, ${k.toFixed(2)}, night);`); }; m.customProgramCacheKey = () => 'dim' + k; return m; };
+export const useSky = s => { [s.uniforms.skyTop, s.uniforms.skyEdge] = SKY; };
 
 // What changes at dusk is written on the thing itself: material.userData.dusk is how bright an unlit picture stays, and object.userData.evening shows it only then
 export function setEvening(root, dusk) {
@@ -21,7 +29,7 @@ export function setEvening(root, dusk) {
 // Soft light without real lamps, which would be slow: pale round pictures added on top. All glows of one thing are one drawing
 let shared = null;
 function glowMaterial(pic) {
-  return shared ||= new T.MeshBasicMaterial({ map: pic(64, 64, (c, W) => { const g = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); for (const [t, v] of [[0, 255], [0.12, 190], [0.35, 84], [0.65, 22], [1, 0]]) g.addColorStop(t, `rgb(${v},${v},${v})`); c.fillStyle = g; c.fillRect(0, 0, W, W); }), vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -24 });
+  return shared ||= new T.MeshBasicMaterial({ map: pic(64, 64, (c, W) => { const g = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); for (const [t, v] of [[0, 255], [0.12, 190], [0.35, 84], [0.65, 22], [1, 0]]) g.addColorStop(t, `rgb(${v},${v},${v})`); c.fillStyle = g; c.fillRect(0, 0, W, W); }), vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -24, userData: { keep: true } });
 }
 export function glows(pic) {
   const pos = [], uv = [], col = [], ix = [], k = new T.Color(), point = (x, y, z, u, v) => { pos.push(x, y, z); uv.push(u, v); col.push(k.r, k.g, k.b); };

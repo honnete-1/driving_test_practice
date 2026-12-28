@@ -1,8 +1,10 @@
 // What we remember on this device, and the words in the chosen language.
+import { AREAS } from './areas.js';
 import { WORDS } from './strings.js';
 
-export const save = { lang: 'en', auto: false, help: 'show', best: {}, sound: true, time: 'day', gfx: null, car: 'hatch', signs: {} }; // signs: the theory questions of every topic, { id: right or not }
+export const save = { lang: 'en', auto: false, help: 'show', best: {}, sound: true, time: 'day', gfx: null, car: 'hatch', area: 'kcc', signs: {} }; // signs: the theory questions of every topic, { id: right or not }
 try { Object.assign(save, JSON.parse(localStorage.getItem('kigali-drive') || '{}')); } catch { /* storage can be off */ }
+if (!(save.area in AREAS)) save.area = 'kcc';
 if (!save.signs || typeof save.signs !== 'object') save.signs = {};
 export const keep = () => { try { localStorage.setItem('kigali-drive', JSON.stringify(save)); } catch { /* fine */ } };
 export let w = WORDS[save.lang];

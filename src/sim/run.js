@@ -1,6 +1,6 @@
 // One attempt at a lesson: traffic, road rules, the teacher's own driving, and the clock.
 import { CAR, HILL, clamp, corners, hits, local, move, newCar, physics } from './car.js';
-import { CROSS, CROSSER, MARK, ONCOMING, ROUTE, inBuilding, treesNear } from './area.js';
+import { CLASH, CROSS, CROSSER, MARK, ONCOMING, ROUTE, inBuilding, treesNear } from './area.js';
 import { BAY, LIMIT, POLES, TBAY, at, near } from './layout.js';
 import { COST, STAGES, parkedIn } from './stages.js';
 
@@ -24,7 +24,7 @@ function walkTo(p, k) { p.k = k; p.x = CROSS.x + CROSS.r[0] * k; p.y = CROSS.y +
 function traffic(r, dt) {
   const s = r.car, pd = r.ped;
   if (r.s > MARK.zebra - 34 && !pd.gone) pd.on = true;
-  if (pd.on) { walkTo(pd, pd.k - 1.35 * dt); if (pd.k < -5.5) { pd.on = false; pd.gone = true; } }
+  if (pd.on) { walkTo(pd, pd.k - 1.35 * dt); if (pd.k < -CROSS.far) { pd.on = false; pd.gone = true; } }
   // Two vehicles come into the roundabout from the left, timed to meet the learner there
   if (r.s > MARK.give - 210 && !r.sent && !r.npcs.some(n => Math.hypot(n.x - CROSSER.p[0][0], n.y - CROSSER.p[0][1]) < 20)) { r.sent = true; r.npcs.push({ t: CROSSER, s: 0, v: 8, k: 'car', once: true }, { t: CROSSER, s: -13, v: 8, k: 'moto', once: true }); }
   for (const n of r.npcs) {
@@ -33,8 +33,9 @@ function traffic(r, dt) {
     const gap = CROSS.oncoming - n.s - 6.5, walk = pd.on && n.t === ONCOMING && gap > -2 && gap < 7 && pd.k < 3;
     const jam = r.npcs.some(o => { if (o === n) return false; if (o.t === n.t) return o.s > n.s && o.s - n.s < 8; if (n.x === undefined || o.x === undefined || o.s < 0) return false; const [f, l] = local(n, o.x, o.y); return f > 0 && f < 10 && Math.abs(l) < 2 && Math.cos(o.th - n.th) > 0.3; });
     // Vehicles heading for the roundabout adjust their speed, so the learner always has someone to give way to
-    if (n.t === CROSSER) n.v = n.s < MARK.merge - 32 && r.s < MARK.give - 4 ? clamp((MARK.merge - 16 - n.s) / ((MARK.give - r.s) / Math.max(4, s.v)), 1.5, 10) : 6.5;
-    n.now = (n.now ?? n.v) + clamp((me || walk || jam ? 0 : n.v) - (n.now ?? n.v), -7 * dt, 2.5 * dt);
+    if (n.t === CROSSER) n.v = n.s < MARK.merge - 32 && r.s < MARK.give - 4 ? clamp((MARK.merge - 16 - n.s) / ((MARK.give - r.s) / Math.max(4, s.v)), 1.5, 10) : MARK.ring || n.s < MARK.merge + 8 ? 6.5 : 9.5;
+    let turn = false; if (CLASH) { const mine = n.t === ONCOMING ? CLASH.on : CLASH.cross, other = n.t === ONCOMING ? CLASH.cross : CLASH.on, g = mine - n.s; turn = g > 6 && g < 17 && r.npcs.some(o => o.t !== n.t && o.s > other - (n.t === ONCOMING ? 32 : 9) && o.s < other + 9); }
+    n.now = (n.now ?? n.v) + clamp((me || walk || jam || turn ? 0 : n.v) - (n.now ?? n.v), -7 * dt, 2.5 * dt);
     n.s += n.now * dt;
     if (!n.once && n.s >= n.t.len) n.s -= n.t.len;
     const q = at(n.t, n.s); Object.assign(n, { x: q.x, y: q.y, th: q.th });
@@ -61,7 +62,7 @@ function roadRules(r) {
   if (nose(MARK.stop + 0.7) && !r.stopped) fault(r, 'stop');
   if (r.s < 14 && s.ind === 1) r.signals.go = true;
   if (r.s > MARK.stop - 30 && r.s < MARK.stop + 5 && s.ind === -1) r.signals.turn = true;
-  if (r.s > MARK.out - 18 && r.s < MARK.out + 6 && s.ind === -1) r.signals.out = true;
+  if (r.s > MARK.sig && r.s < MARK.out + 6 && s.ind === -1) r.signals.out = true;
   if (was < 14 && r.s >= 14 && !r.signals.go) fault(r, 'signal', 0);
   if (was < MARK.stop + 5 && r.s >= MARK.stop + 5 && !r.signals.turn) fault(r, 'signal', 0);
   if (was < MARK.out + 6 && r.s >= MARK.out + 6 && !r.signals.out) fault(r, 'signal', 0);
@@ -81,8 +82,9 @@ function demoDrive(r, dt) {
     if (r.s + 3 < MARK.give && r.s > MARK.give - 45) want = Math.min(want, inRing(r) || (r.sent && r.npcs.some(n => n.t === CROSSER && n.s < MARK.merge + 6)) ? stopAt(MARK.give) : 5);
     if (!r.stopped && r.s < MARK.stop) { want = Math.min(want, stopAt(MARK.stop)); if (r.s + CAR.front > MARK.stop - 2.2 && want < 0.75) { want = 0; } }
     if (r.s > MARK.end - 30) want = Math.min(want, Math.sqrt(Math.max(0, 3.2 * (MARK.end - 18 - r.s))));
+    for (const n of r.npcs) { if (n.x === undefined || n.s <= 0 || Math.cos(n.th - s.th) < 0.5) continue; const [f, l] = local(s, n.x, n.y); if (f > 3 && f < 34 && Math.abs(l) < 1.7) want = Math.min(want, Math.max(0, n.now + (f - 11) * 0.4)); } // keep a safe distance
     if (p.id === 'rdEnd' && want < 0.5) want = 0;
-    s.ind = r.s < 14 ? 1 : (r.s > MARK.stop - 30 && r.s < MARK.stop + 12) || p.id === 'rdOut' || p.id === 'rdEnd' ? -1 : 0;
+    s.ind = r.s < 14 ? 1 : (r.s > MARK.stop - 30 && r.s < MARK.stop + 12) || (!MARK.ring && r.s > MARK.sig && r.s < MARK.out + 6) || p.id === 'rdOut' || p.id === 'rdEnd' ? -1 : 0;
   } else s.steer += clamp(p.steer - s.steer, -1.6 * dt, 1.6 * dt);
   const dv = clamp(want - s.v, -3.2 * dt, 1.5 * dt * (p.dir < 0 ? 1 : 1)); s.v += dv; if (Math.abs(s.v) < 0.03 && want === 0) s.v = 0;
   s.thr = dv > 0.001 && p.dir > 0 || dv < -0.001 && p.dir < 0 && want < 0 ? 0.35 : 0; s.brk = Math.abs(want) < Math.abs(s.v) - 0.02 || want === 0 ? 0.5 : 0;

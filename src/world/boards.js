@@ -3,10 +3,11 @@
 import * as T from 'three';
 import { AREA, groundAt } from '../sim/index.js';
 
-const W = 2048, H = 1024;
+const W = 2048;
 export const DISTRICT = { KG: 'Gasabo', KN: 'Nyarugenge', KK: 'Kicukiro' }; // the second letter of a Kigali street code is its district
 
 export function boardMaker() {
+  const H = new Set(AREA.head.plates.flatMap(p => p.n.map(([name]) => name))).size > 40 ? 2048 : 1024; // busy parts of the city have many street names
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; const c = canvas.getContext('2d'), cells = new Map(), pen = { x: 0, y: 0, row: 0 };
   const face = { pos: [], uv: [], ix: [] }, iron = { pos: [], nor: [], ix: [] };
   // Draws a picture once; the same key uses it again

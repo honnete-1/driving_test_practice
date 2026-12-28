@@ -5,6 +5,7 @@ import { $, S } from './state.js';
 import { beep, quiet, say, wake } from './sound.js';
 import { W3, rings } from './view.js';
 import { esc } from './hud.js';
+import { order } from './areas.js';
 import { home } from './home.js';
 import { start } from './lesson.js';
 
@@ -26,7 +27,7 @@ export function papers(bad) {
   S.mode = 'done'; document.body.className = 'cardon';
   card(`<h2>${esc(w.papers)}</h2><p>${esc(bad ? w.noPapers : w.papersN)}</p><div class="papers">${['id', 'pass', 'prov', 'code'].map(k => `<label><input type="checkbox" id="p-${k}"> <span>${esc(w[k])}</span></label>`).join('')}</div><div class="row"><button class="main" data-a="papers">${esc(w.go)}</button><button data-a="home">${esc(w.home)}</button></div>`); say(bad ? w.noPapers : w.papers);
 }
-function brief() { document.body.className = 'cardon'; const id = S.exam.list[S.exam.i], first = S.exam.i === 0; card(`<h2>${esc(w.stage)} ${S.exam.i + 1} / ${S.exam.list.length}: ${esc(w.st[id])}</h2>${first ? `<p>${esc(w.off1)}</p>` : ''}<p>${esc(w.offS[id])}</p>${first ? `<p>${esc(w.off2)}</p>` : ''}<div class="row"><button class="main" data-a="stage">${esc(w.begin)}</button><button data-a="home">${esc(w.quit)}</button></div>`); say((first ? w.off1 + ' ' : '') + w.offS[id] + (first ? ' ' + w.off2 : '')); }
+function brief() { document.body.className = 'cardon'; const id = S.exam.list[S.exam.i], first = S.exam.i === 0; card(`<h2>${esc(w.stage)} ${S.exam.i + 1} / ${S.exam.list.length}: ${esc(w.st[id])}</h2>${first ? `<p>${esc(w.off1)}</p>` : ''}<p>${esc(order(w, id, save.area))}</p>${first ? `<p>${esc(w.off2)}</p>` : ''}<div class="row"><button class="main" data-a="stage">${esc(w.begin)}</button><button data-a="home">${esc(w.quit)}</button></div>`); say((first ? w.off1 + ' ' : '') + order(w, id, save.area) + (first ? ' ' + w.off2 : '')); }
 function verdict() {
   const all = S.exam.stages.flatMap(s => s.faults), failed = S.exam.stages.some(s => s.failed), sc = failed ? 0 : scoreOf(all), ok = sc >= 80; beep(ok ? 660 : 220, 0.4); document.body.className = 'cardon';
   card(`<h2>${esc(ok ? w.pass1 : w.fail1)}</h2><p class="score"><b>${sc}</b> ${esc(w.score)}</p><p>${esc(w.passN)}</p>${S.exam.list.map((id, i) => { const s = S.exam.stages[i]; return `<section><h3>${s && !s.failed && !s.faults.length ? '✓ ' : ''}${esc(w.st[id])}${s ? '' : ` <small>${esc(w.notReached)}</small>`}</h3>${s && s.faults.length ? listF(s.faults) + `<button data-a="learn" data-n="${id}">${esc(w.learn)}</button>` : ''}</section>`; }).join('')}<div class="row"><button class="main" data-a="home">${esc(w.home)}</button></div>`); say(ok ? w.pass1 : w.fail1); S.exam.over = true;

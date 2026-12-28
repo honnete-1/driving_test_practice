@@ -23,6 +23,7 @@ function picture() {
   const t = new T.CanvasTexture(cv); Object.assign(t, { colorSpace: T.SRGBColorSpace, wrapS: T.RepeatWrapping, anisotropy: 4 }); return t;
 }
 
+let look = null; // every area uses the same picture
 export function makeHorizon({ d, head }) {
   const STEP = 2, N = head.directions, sky = d.sky, pos = [], uv = [], hz = [], ix = [], point = (a, e, r, u, v, haze, lights) => { pos.push(Math.cos(a) * r, Math.tan(e) * r, -Math.sin(a) * r); uv.push(u, 1 - v / ROWS); hz.push(haze, lights / ROWS); };
   const HAZE = [0.36, 0.6, 0.8], towers = () => {
@@ -34,7 +35,7 @@ export function makeHorizon({ d, head }) {
     if (r === 1) towers();
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('hz', new T.Float32BufferAttribute(hz, 2)); g.setIndex(ix);
-  const m = new T.MeshBasicMaterial({ map: picture(), side: T.DoubleSide, depthWrite: false, depthTest: false });
+  const m = look ||= new T.MeshBasicMaterial({ map: picture(), side: T.DoubleSide, depthWrite: false, depthTest: false, userData: { keep: true } });
   m.onBeforeCompile = s => {
     s.uniforms.night = NIGHT; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 hz; varying vec2 vHz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHz = hz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float night; varying vec2 vHz;').replace('#include <fog_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb * mix(1.0, 0.34, night), fogColor, vHz.x * mix(1.0, 0.72, night)) + night * texture2D(map, vMapUv - vec2(0.0, vHz.y)).rgb * (1.05 - vHz.x);');

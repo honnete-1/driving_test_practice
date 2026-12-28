@@ -19,11 +19,11 @@ export function coach(r) {
     const nose = r.s + CAR.front;
     if (r.s < 12 && s.ind !== 1) return ['sigLeft', 'left'];
     if (r.s > MARK.stop - 28 && r.s < MARK.stop + 4 && s.ind !== -1) return ['sigRight', 'right'];
-    if (s.ind && !still && ((r.s > 18 && r.s < MARK.stop - 32) || (r.s > MARK.stop + 16 && r.s < MARK.out - 22) || p.id === 'rdBack' && r.s > MARK.out + 10)) return ['sigOff', s.ind === 1 ? 'left' : 'right'];
+    if (s.ind && !still && ((r.s > 18 && r.s < MARK.stop - 32) || (r.s > MARK.stop + 16 && r.s < MARK.sig - 4) || p.id === 'rdBack' && r.s > MARK.out + 10)) return ['sigOff', s.ind === 1 ? 'left' : 'right'];
     if (nose < MARK.zebra && nose > MARK.zebra - 14 && r.ped.on && r.ped.k > -1.5) dir = 0;
     if (nose < MARK.give && nose > MARK.give - 14 && inRing(r)) dir = 0;
     if (!r.stopped && nose < MARK.stop && nose > MARK.stop - 14) dir = nose > MARK.stop - 4 - s.v * s.v / 6 ? 0 : 1;
-    if (p.id === 'rdOut' && s.ind !== -1) return ['sigRight', 'right'];
+    if ((p.id === 'rdOut' || (!MARK.ring && r.s > MARK.sig + 2 && r.s < MARK.out)) && s.ind !== -1) return ['sigRight', 'right'];
     if (s.v * 3.6 > LIMIT - 1) return ['slow', 'brake'];
     if (dir === 0 && still && p.id !== 'rdEnd') return ['wait', a ? 'brake' : 'clutch'];
   }

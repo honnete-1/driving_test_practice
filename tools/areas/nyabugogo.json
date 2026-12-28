@@ -1,0 +1,94 @@
+{
+ "name": "nyabugogo",
+ "title": "Nyabugogo: KN 8 Street, KN 1 Road and the bus station",
+ "about": "x is metres east and y metres north of 'origin'. Points in 'via' only choose which real streets to follow. 'back' moves a mark back along the route (minus: forward).",
+ "origin": [-1.9427, 30.0458],
+ "corner": [-560, -470],
+ "laneOffset": 1.9,
+ "calmRoads": 10,
+ "oneWayOffset": 1.9,
+ "ring": false,
+ "buildingHeights": {
+  "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/19dcc_2023_06_30/tile_4OAu2L7oDBs.tif",
+  "zone": 35,
+  "x": 830500,
+  "y": 9787816,
+  "size": 12500
+ },
+ "eye": [0, 0],
+ "downtown": [-1.9442, 30.06],
+ "sites": [
+  {
+   "osm": "w253125007",
+   "kind": "buspark",
+   "height": 0,
+   "p": [
+    [-126, 112.7], [-30.1, 153.7], [-19.8, 158], [-29, 180], [-68.7, 217], [-84.4, 239.4], [-106.5, 291.8], [-119.7, 288.5], [-190.5, 273.5], [-207.6, 263.4], [-214, 242.4], [-204.5, 193.9], [-200.1, 185], [-160.2, 103.3], [-139, 115.4], [-133.1, 114.2]
+   ]
+  }
+ ],
+ "landmarks": [],
+ "guides": [
+  {
+   "mark": "stop",
+   "after": -48,
+   "lines": [
+    ["right", "KN 1 Rd"],
+    ["left", "KN 1 Rd"]
+   ]
+  },
+  {
+   "mark": "give",
+   "after": -62,
+   "lines": [
+    ["ahead", "KN 1 Rd"],
+    ["right", "KN 7 Rd"]
+   ]
+  },
+  {
+   "mark": "out",
+   "after": 50,
+   "lines": [
+    ["ahead", "KN 7 Rd"]
+   ]
+  }
+ ],
+ "tracks": {
+  "route": {
+   "via": [
+    [246, 389], [140, 226], [-232, 292]
+   ],
+   "from": 0,
+   "to": 0
+  },
+  "oncoming": {
+   "via": [
+    [-384, 1], [135, 208], [485, 301]
+   ],
+   "to": 60
+  },
+  "crosser": {
+   "via": [
+    [-205, -36], [-232, 292]
+   ]
+  }
+ },
+ "marks": {
+  "stop": {
+   "at": [140, 228],
+   "back": 7
+  },
+  "zebra": {
+   "at": [140, 228],
+   "back": -150
+  },
+  "give": {
+   "at": [-165, 100],
+   "back": 7
+  },
+  "out": {
+   "at": [-165, 100],
+   "back": -12
+  }
+ }
+}

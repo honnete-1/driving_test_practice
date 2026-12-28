@@ -7,9 +7,12 @@ import { addGuides, addPlates, boardMaker } from './boards.js';
 import { addPlants } from './plants.js';
 import { addLamps } from './lamps.js';
 import { addLandmarks } from './landmarks.js';
+import { addPlaces } from './places.js';
 import { addFences } from './fences.js';
+import { addCrowd } from './crowd.js';
 import { signMaker } from './signs.js';
 import { canopy } from './terrain.js';
+import { MIRROR, useSky } from './light.js';
 
 const TILE = 256, WALK = 0.12, DROP = 0.07; // pavement height, and how far the grass sits below the road edge
 
@@ -60,7 +63,7 @@ export function addArea(kit) {
   { // The hills around, coarser, with a hole where the detailed square is. Cut into blocks, so those behind are not drawn
     const n = head.farN, F = head.farCell, g = new T.PlaneGeometry(1, 1, n, n), p = g.attributes.position, col = [], blocks = new Map(), BL = Math.ceil(n / 5), a = Math.round((head.x0 - head.farX0) / F), b = Math.round((head.y0 - head.farY0) / F), w = size / F;
     for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) {
-      const i = r * (n + 1) + c, x = head.farX0 + c * F, y = head.farY0 + r * F; p.setXYZ(i, x - head.x0, d.far[i] / 100, head.y0 - y); colour(x, y).toArray(col, i * 3);
+      const i = r * (n + 1) + c, x = head.farX0 + c * F, y = head.farY0 + r * F; p.setXYZ(i, x - head.x0, d.far[i] / head.farStep, head.y0 - y); colour(x, y).toArray(col, i * 3);
       if (r < n && c < n && !(c >= a && c < a + w && r >= b && r < b + w)) { const key = Math.floor(r / BL) * 5 + Math.floor(c / BL); if (!blocks.has(key)) blocks.set(key, []); blocks.get(key).push(i, i + 1, i + n + 2, i, i + n + 2, i + n + 1); }
     }
     g.setIndex([...blocks.values()].flat()); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('uv', uvOf(p.array, 150)); g.computeVertexNormals(); const far = paint({ vertexColors: true, map: canopy(pic) }, 0), v = new T.Vector3();
@@ -68,13 +71,16 @@ export function addArea(kit) {
   }
 
   // Roads and pavements, lying on the same triangles as the hills
-  const asphalt = grain(256, 196, 255, 26), flat = (name, material, order, up, scale, small) => {
+  const asphalt = grain(512, 214, 250, 34); asphalt.anisotropy = 8; const tar = paint({ color: 0x54575b, map: asphalt }, 1);
+  // Worn asphalt: broad paler and darker patches, and a soft shine of the sky when you look along the road
+  tar.onBeforeCompile = s => { useSky(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + MIRROR).replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 0.62 + 0.5 * texture2D(map, vMapUv * 0.083).g * texture2D(map, vMapUv * 0.27 + 0.37).g;').replace('#include <opaque_fragment>', '{ float graze; vec3 seen = mirrored(normalize(normal), normalize(vViewPosition), graze); outgoingLight = mix(outgoingLight, seen * 0.7, 0.34 * graze); }\n#include <opaque_fragment>'); };
+  const flat = (name, material, order, up, scale, small) => {
     const v = d[name + 'V'], n = v.length / 2, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const x = v[i * 2] / head.step, y = v[i * 2 + 1] / head.step; pos.set([x, h(x, y) + up, -y], i * 3); nor.set(normalAt(x, y), i * 3); }
     lay(pos, d[name + 'I'], nor, material, order, { uv: uvOf(pos, scale) }, small);
   };
   flat('dirt', paint({ color: 0xb06a42, map: grain(256, 190, 255, 50) }, 1), -29, 0, 7);
-  flat('asphalt', paint({ color: 0x5d6063, map: asphalt }, 1), -28, 0, 5);
+  flat('asphalt', tar, -28, 0, 5);
   // Small paving bricks, laid in rows
   const brick = pic(256, 256, (c, W) => { let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; c.fillStyle = '#94705c'; c.fillRect(0, 0, W, W); for (let r = 0; r < 16; r++) for (let q = -1; q < 8; q++) { const t = 0.9 + rnd() * 0.2; c.fillStyle = `rgb(${166 * t},${103 * t},${81 * t})`; c.fillRect(q * 32 + (r % 2) * 16 + 1, r * 16 + 1, 30, 14); } }); brick.wrapS = brick.wrapT = T.RepeatWrapping; brick.anisotropy = 8;
   flat('walk', paint({ color: 0xffffff, map: brick }, 1), -27, WALK, 1.7);
@@ -84,7 +90,10 @@ export function addArea(kit) {
     const e = d.walkEdge, n = e.length / 4, pos = new Float32Array(n * 12), nor = new Float32Array(n * 12), ix = [];
     for (let i = 0; i < n; i++) { const [a, b, c, f] = Array.from(e.subarray(i * 4, i * 4 + 4), v => v / head.step), H = h(a, b), K = h(c, f), l = Math.hypot(c - a, f - b) || 1, q = i * 4; pos.set([a, H + WALK, -b, c, K + WALK, -f, a, H - DROP, -b, c, K - DROP, -f], i * 12); for (let j = 0; j < 4; j++) nor.set([(f - b) / l * 0.6, 0.8, (c - a) / l * 0.6], q * 3 + j * 3); ix.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
     // Kerbs beside the road: black and white on the main streets, plain on the small ones. One picture holds both, painted in its upper half
-    const look = pic(128, 64, c => { c.fillStyle = '#f3f1ea'; c.fillRect(0, 0, 128, 32); c.fillStyle = '#23262a'; c.fillRect(0, 0, 64, 32); c.fillStyle = '#b9b4a8'; c.fillRect(0, 32, 128, 32); }); look.wrapS = T.RepeatWrapping; look.anisotropy = 8;
+    const look = pic(512, 128, c => {
+      let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, chip = (y, tone, n, big) => { for (let i = 0; i < n; i++) { c.fillStyle = `rgba(${tone},${0.08 + rnd() * 0.3})`; c.fillRect(rnd() * 512, y + rnd() * 62, 2 + rnd() * big, 1 + rnd() * 4); } };
+      c.fillStyle = '#e9e6dc'; c.fillRect(0, 0, 512, 64); c.fillStyle = '#25282b'; c.fillRect(0, 0, 256, 64); c.fillStyle = '#b3aea2'; c.fillRect(0, 64, 512, 64); chip(0, '120,112,100', 190, 26); chip(0, '196,190,178', 60, 12); chip(64, '90,84,76', 170, 24); // paint worn off by tyres, and dust
+      for (const y of [0, 64]) for (let x = 0; x < 512; x += 256) { c.fillStyle = 'rgba(40,36,32,.75)'; c.fillRect(x, y, 3, 64); } }); look.wrapS = T.RepeatWrapping; look.anisotropy = 8;
     const k = d.kerb, m = k.length / 10, kp = new Float32Array(m * 18), kn = new Float32Array(m * 18), ku = new Float32Array(m * 12), ki = [], TOP = WALK + 0.025;
     for (let i = 0; i < m; i++) {
       const o = i * 10, [ax, ay, bx, by, cx, cy, ex, ey] = Array.from(k.subarray(o, o + 8), v => v / head.step), u = k[o + 8] / 200, row = k[o + 9] ? 0.75 : 0.25, L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L, ny = (bx - ax) / L, A = h(ax, ay), B = h(bx, by), q = i * 6;
@@ -105,16 +114,16 @@ export function addArea(kit) {
     lay(new Float32Array(pos), ix, new Float32Array(nor), paint({ color: 0xf4f1e6 }, 2), -25);
   }
 
-  addBuildings(group); const marks = addLandmarks(group), fences = addFences(group);
+  const houses = addBuildings(group), marks = addLandmarks(group), places = addPlaces(kit, group), fences = addFences(group);
 
   // Our practice signs, on the learner's right. None of them is on the map, so each one says so.
   const { S, txt } = signMaker(kit, group), boards = boardMaker(), plate = (c, w, t) => { c.fillStyle = '#ffd23e'; c.fillRect(0, 0, w, t); c.lineWidth = 6; c.strokeStyle = '#1b1a10'; c.strokeRect(5, 5, w - 10, t - 10); txt(c, 'IMYITOZO', w / 2, t * 0.33, 40, '#1b1a10'); txt(c, 'PRACTICE', w / 2, t * 0.7, 40, '#1b1a10'); }; // REVIEW
   const put = (s, name, side = 3.1) => { const q = at(ROUTE, s), x = q.x + Math.sin(q.th) * side, y = q.y - Math.cos(q.th) * side, face = q.th - Math.PI / 2; boards.post(x, y, 2.4); boards.board(x, y, face, boards.cell(name, 256, 256, S[name]), 0.8, 0.8, 2.15, 0.05, false); boards.board(x, y, face, boards.cell('practice', 256, 128, plate), 0.8, 0.4, 1.57); };
-  put(22, 'limit'); put(MARK.stop + 0.6, 'stop', 3.4); put(MARK.stop + 40, 'limit'); put(MARK.zebra + 1, 'zebra'); put(MARK.give - 26, 'ring'); put(MARK.give, 'give', 3.4); put(MARK.out + 45, 'limit');
+  put(22, 'limit'); put(MARK.stop + 0.6, 'stop', 3.4); put(MARK.stop + 40, 'limit'); put(MARK.zebra + 1, 'zebra'); if (MARK.ring) put(MARK.give - 26, 'ring'); put(MARK.give, 'give', 3.4); put(MARK.out + 45, 'limit');
   addPlates(boards, txt); addGuides(boards, txt, s => at(ROUTE, s)); boards.finish(group);
-  const plants = addPlants(kit, group), lamps = addLamps(kit, group);
-  let detail = Infinity; group.reach = level => { detail = level.detail; plants.reach(level); lamps.reach(level); };
-  group.follow = (x, y) => { plants.follow(x, y); lamps.follow(x, y); const see = Math.min(detail, 700); marks.follow(x, y, see); fences.follow(x, y, see); const u = x - x0, v = y0 - y; for (const { m, b } of fine) m.visible = Math.hypot(Math.max(b.min.x - u, 0, u - b.max.x), Math.max(b.min.z - v, 0, v - b.max.z)) < detail; };
+  const plants = addPlants(kit, group), lamps = addLamps(kit, group), crowd = addCrowd(group);
+  let detail = Infinity, far = 1700; group.reach = level => { detail = level.detail; far = level.far + 60; plants.reach(level); lamps.reach(level); crowd.reach(level); };
+  group.follow = (x, y) => { plants.follow(x, y); lamps.follow(x, y); crowd.follow(x, y); houses.follow(x, y, far); const see = Math.min(detail, 700); marks.follow(x, y, see); places.follow(x, y, see); fences.follow(x, y, see); const u = x - x0, v = y0 - y; for (const { m, b } of fine) m.visible = Math.hypot(Math.max(b.min.x - u, 0, u - b.max.x), Math.max(b.min.z - v, 0, v - b.max.z)) < detail; };
   scene.add(group);
   return group;
 }

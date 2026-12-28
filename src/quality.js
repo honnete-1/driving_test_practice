@@ -5,7 +5,7 @@
 export const LEVELS = {
   low: { pixels: 1.25, shadow: 0, reach: 24, far: 520, mirror: [256, 128, 170], rest: 1, all: false, fine: false, trees: 30, shade: 0, flowers: 22, lamps: 130, detail: 200 },
   medium: { pixels: 1.75, shadow: 1536, reach: 24, far: 1700, mirror: [384, 192, 320], rest: 0, all: false, fine: true, trees: 52, shade: 34, flowers: 42, lamps: 260, detail: 420 },
-  high: { pixels: 2, shadow: 3072, reach: 44, far: 1700, mirror: [768, 384, 480], rest: 0, all: true, fine: true, trees: 140, shade: 62, flowers: 95, lamps: 520, detail: 1500 }
+  high: { pixels: 2, shadow: 3072, reach: 44, far: 1700, mirror: [768, 384, 480], rest: 0, all: true, fine: true, trees: 140, shade: 62, flowers: 95, lamps: 520, detail: 700 }
 };
 export const NAMES = ['low', 'medium', 'high'];
 // Phones and small tablets start on Low, everything else on Medium. The learner can change it on the home screen

@@ -28,7 +28,7 @@ There is no single "latest exam" to copy: police say the computer draws 20 quest
 
 ## Part 2: driving practice (first version built)
 Manual or automatic, with a teacher in the passenger seat. Three levels: Show me, Guide me, Drive alone.
-Built: reverse between cones, parking, T-cross, démarrage, circulation. Automatic learners skip démarrage.
+Built: reverse between cones, parking, T-cross, démarrage, circulation. Circulation can be driven in six real parts of Kigali: Convention Centre, Downtown, Nyamirambo, Kimironko, Remera and Nyabugogo. Automatic learners skip démarrage.
 Missing: "know the car" and "move and stop" lessons, zigzag, gear course, emergency braking.
 
 ## Part 3: exam day (first version built)

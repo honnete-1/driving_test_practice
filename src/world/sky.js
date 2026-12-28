@@ -1,7 +1,7 @@
 // Light, sky and clouds. The sun follows the car, the sky follows the camera.
 import * as T from 'three';
 import { clamp } from '../sim/index.js';
-import { NIGHT, TIMES, setEvening } from './light.js';
+import { NIGHT, SKY, TIMES, setEvening } from './light.js';
 
 // Four white heaps with a flat grey foot, painted in one picture
 function clouds(pic) {
@@ -31,11 +31,21 @@ export function addSky({ scene, rnd, pic }) {
   sky.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false, depthWrite: false, toneMapped: false })));
   sky.children[0].renderOrder = -40; const cm = new T.MeshBasicMaterial({ map: clouds(pic), color: 0xffffff, transparent: true, fog: false, depthWrite: false, toneMapped: false, side: T.DoubleSide }), cg = shapeClouds(rnd), cl = new T.Mesh(cg, cm); cl.renderOrder = -38; cl.frustumCulled = false; sky.add(cl);
 
+  { // Stars and a moon for the evening. The moon stands where its light comes from
+    const n = 620, at = new Float32Array(n * 3), tone = new Float32Array(n * 3); let s = 53; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) { const a = r() * 6.2832, up = 0.1 + 1.35 * r() ** 1.3, b = 0.25 + 0.75 * r() ** 4; at.set([Math.cos(a) * Math.cos(up) * 1300, Math.sin(up) * 1300, Math.sin(a) * Math.cos(up) * 1300], i * 3); tone.set([b * (0.85 + r() * 0.15), b * 0.92, b], i * 3); }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(at, 3)); sg.setAttribute('color', new T.BufferAttribute(tone, 3));
+    const stars = new T.Points(sg, new T.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, transparent: true, blending: T.AdditiveBlending, fog: false, depthWrite: false, toneMapped: false })); stars.renderOrder = -39.5; stars.frustumCulled = false;
+    const face = pic(256, 256, c => { const halo = c.createRadialGradient(128, 128, 30, 128, 128, 128); halo.addColorStop(0, 'rgba(190,210,255,.5)'); halo.addColorStop(0.35, 'rgba(150,175,240,.14)'); halo.addColorStop(1, 'rgba(120,150,230,0)'); c.fillStyle = halo; c.fillRect(0, 0, 256, 256); c.fillStyle = '#f3f1e6'; c.beginPath(); c.arc(128, 128, 34, 0, 7); c.fill(); c.save(); c.clip(); for (let i = 0; i < 16; i++) { c.fillStyle = `rgba(150,152,160,${0.1 + r() * 0.18})`; c.beginPath(); c.arc(98 + r() * 60, 98 + r() * 60, 3 + r() * 11, 0, 7); c.fill(); } c.restore(); });
+    const moon = new T.Mesh(new T.PlaneGeometry(300, 300), new T.MeshBasicMaterial({ map: face, transparent: true, fog: false, depthWrite: false, toneMapped: false })); moon.position.fromArray(TIMES.dusk.sun[2]).normalize().multiplyScalar(1290); moon.lookAt(0, 0, 0); moon.renderOrder = -39.4; moon.frustumCulled = false;
+    for (const o of [stars, moon]) { o.userData.evening = true; o.visible = false; sky.add(o); }
+  }
+
   function setTime(name) {
     const t = TIMES[name]; NIGHT.value = name === 'dusk' ? 1 : 0;
     hemi.color.set(t.hemi[0]); hemi.groundColor.set(t.hemi[1]); hemi.intensity = t.hemi[2]; sun.color.set(t.sun[0]); sun.intensity = t.sun[1]; sunAt.fromArray(t.sun[2]);
     scene.fog.color.set(t.fog[0]); cm.color.set(t.cloud[0]); cm.opacity = t.cloud[1]; scene.environmentIntensity = t.shine;
-    [top, edge, glow].forEach((c, i) => c.set(t.sky[i])); w.set(sunAt.x, 0, sunAt.z).normalize(); const c = g.attributes.color;
+    [top, edge, glow].forEach((c, i) => c.set(t.sky[i])); SKY[0].value.copy(top); SKY[1].value.copy(edge); w.set(sunAt.x, 0, sunAt.z).normalize().multiplyScalar(name === 'dusk' ? -1 : 1); /* the last daylight, opposite the moon */ const c = g.attributes.color;
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const up = clamp(v.y / 700, 0, 1), near = clamp((v.x * w.x + v.z * w.z) / 1500, 0, 1) ** 2; k.copy(edge).lerp(glow, near).lerp(top, up ** (0.6 - 0.05 * near)); c.setXYZ(i, k.r, k.g, k.b); }
     c.needsUpdate = true; setEvening(scene, name === 'dusk');
   }

@@ -11,8 +11,8 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 ## Run
 - `npm install` once on each computer (Node 20.19+ or 22.12+)
 - `npm start` then open http://localhost:5173. Changes show at once.
-- `npm test` drives every lesson without graphics. It must pass before any task is called done.
-- `npm run build-area -- kcc` makes the real roads and hills again from open map data, into `public/areas/kcc.bin`. Add `--fresh` to download the maps again (about 2 minutes). Only needed when `tools/` changes.
+- `npm test` drives every lesson without graphics, and the circulation lesson in all six areas. It must pass before any task is called done. The tests run side by side (about 20 seconds). One area alone: `node tests/area.test.js remera`.
+- `npm run build-area -- kcc` makes the real roads and hills again from open map data, into `public/areas/kcc.bin`. The areas are `kcc`, `downtown`, `nyamirambo`, `kimironko`, `remera` and `nyabugogo`. Add `--fresh` to download the maps again (about 2 minutes). Only needed when `tools/` changes.
 - `npm run print-questions` writes `print/questions.pdf`, the theory questions on paper for an instructor to mark. It needs Edge or Chrome. The folder `print/` is not in git: make it again after changing a question.
 - `npm run build` makes the small version to put online, in `dist/`. `npm run preview` shows it on http://localhost:4173.
 
@@ -31,10 +31,11 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/icons.js` | Pictures for the buttons and the warning lamps |
 | `src/view.js` | Renderer, cameras, mirrors, changing the graphics level and the time of day |
 | `src/quality.js` | What Low, Medium and High mean, in one table |
-| `src/roads.js` | Fetches the real roads while the learner is on the home screen |
-| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers for the road and the yard, `landmarks` the Convention Centre, hotel, fountain and parked cars, `horizon` the real mountains far away, `fences` garden walls and hedges, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there |
+| `src/areas.js` | The six parts of Kigali, and the words that change with each: turn left, go ahead, turn right |
+| `src/roads.js` | Fetches the roads of the chosen area while the learner is on the home screen |
+| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers for the road and the yard, `landmarks` the Convention Centre, hotel, fountain and parked cars, `horizon` the real mountains far away, `fences` garden walls and hedges, `places` the stadiums, arena, markets, mosque, tower and bus parks of the other areas, `crowd` people on the pavements, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there |
 | `tools/print-questions.mjs` | Makes the review sheets. The list of open points on page 2 is written there: keep it the same as `docs/TEST-RULES.md` |
-| `tools/build-area.mjs`, `tools/buildings.mjs`, `tools/street.mjs`, `tools/horizon.mjs`, `tools/areas/kcc.json` | Makes an area file. The route, the practice stop, the crossing, the green signs, the landmarks and the Convention Centre grounds are set in the json file |
+| `tools/build-area.mjs`, `tools/buildings.mjs`, `tools/street.mjs`, `tools/horizon.mjs`, `tools/areas/*.json` | Makes an area file. The route, the practice stop, the crossing, the green signs, the landmarks and the Convention Centre grounds are set in the json file |
 
 Things that are easy to get wrong:
 - Plan coordinates are metres, x east and y north. In Three.js that is `(x, height, -y)`.
@@ -43,9 +44,14 @@ Things that are easy to get wrong:
 - Rwanda drives on the right. The driver sits on the left. Roundabouts run anticlockwise.
 - Each stage is a list of `phases`. The teacher's demo, the guide line and the cues all use the same list, so change it in one place.
 - The real area sits 3,000 m east of the yard (`AREA_X`) in the same coordinates. `groundAt(x, y)` gives the height of both, and the car, the traffic and the drawing all use it.
-- `ROUTE`, `MARK` and `CROSS` are empty until `loadArea()` has run. Tests load the file themselves.
+- `ROUTE`, `MARK` and `CROSS` are empty until `loadArea()` has run. Tests load the file themselves. They change when the learner chooses another area: read them each time.
+- Three areas have a roundabout (`MARK.ring` is true): kcc, downtown, remera. In Nyamirambo, Kimironko and Nyabugogo the map shows none near the route, so the learner gives way at a real junction and turns right. Never write "roundabout" in a text of the circulation lesson without checking `MARK.ring`; use `sentence()` and `order()` from `src/areas.js`.
+- When an area changes, `addArea()` throws the old one away, also its materials. A material that every area shares needs `userData.keep = true`.
+- Numbers in the area files wrap round: kerbs and surfaces are 0 to 65,535. A point just outside the map must be moved to the edge first.
 - The world's parts share one seeded random list, so changing the build order in `src/world/index.js` changes the city.
 - The three mirror pictures are drawn once each, then shown twice: in the boxes at the top and on the car's own mirror glass. `tests/car.test.js` checks the car's size and the way the mirrors face.
+- Glass and asphalt mirror the sky with a few shader lines (`MIRROR` in `src/world/light.js`), not with a real reflection. The moon stands where the evening light comes from, the last daylight is on the other side.
+- People on the pavements never stand near the STOP line, the crossing or the give-way line: a learner could think they want to cross.
 - To light something only at dusk, set `object.userData.evening = true`. An unlit picture gets darker at dusk with `material.userData.dusk = 0.5`. Real lights are slow: there is only the sun and one headlight beam, everything else is a glow picture.
 - A question's `id` never changes: the learner's progress is stored under it, for every topic in `save.signs`. The id starts with its topic. In the file the right answer is always first, the app mixes the order. In pictures from above the learner is always the blue car. Do not use an `id` inside a picture: the home screen and the card show the same one. Never ask for the general speed limit of private cars, motorcycles or taxis until the police confirm it: our two copies of the decree disagree. The same goes for the parking distances listed in `docs/TEST-RULES.md`. Fill in `reviewedBy` only when a real instructor has approved the question.
 - All three cars keep the size in `CAR`, so the lessons fit each one. The 4x4's body and cabin sit higher by `own.lift`: add it to every height inside the car.

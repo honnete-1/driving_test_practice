@@ -25,7 +25,7 @@ export function makeWorld() {
   addTerrain(kit); addGround(kit); addSigns(kit);
   const person = makePeople(kit);
   addYard(kit, person); const wood = addCity(kit);
-  const yard = new T.Group(), yardParts = scene.children.slice(first), still = new T.Group(); let roads = null; // shown one at a time
+  const yard = new T.Group(), yardParts = scene.children.slice(first), still = new T.Group(); let roads = null, hills = null; // shown one at a time
   // Walls, people, rails and posts of the yard never move, so they become one shape. Flat paint stays apart: it is drawn in layers
   { const keep = []; still.add(...yardParts); still.traverse(o => { if (o.isMesh && (!o.material.depthWrite || o.material.side !== T.FrontSide || o.renderOrder)) keep.push(o); }); join(still, keep); }
   const { carBody, moto, bus } = makeVehicles(kit, person);
@@ -62,5 +62,5 @@ export function makeWorld() {
   // Puts the learner in another car
   function setCar(kind) { if (car) scene.remove(car); own = built[kind] ||= makeOwnCar(kit, person, kind); car = own.car; scene.add(car); car.add(beam, beam.target, lit); lit.position.y = own.lift * 0.7; own.setFine(level.fine); setEvening(car, time === 'dusk'); }
   setCar('hatch');
-  return { scene, get car() { return car; }, get own() { return own; }, get cabin() { return own.cabin; }, get glasses() { return own.glasses; }, sun, sky, sync, guide, placeCar, setCar, setLight, setLevel, addArea() { sky.add(makeHorizon(AREA)); roads = addArea(kit); roads.visible = false; roads.reach(level); setEvening(roads, time === 'dusk'); } };
+  return { scene, get car() { return car; }, get own() { return own; }, get cabin() { return own.cabin; }, get glasses() { return own.glasses; }, sun, sky, sync, guide, placeCar, setCar, setLight, setLevel, addArea() { for (const old of [hills, roads]) if (old) { old.removeFromParent(); old.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material && !o.material.userData.keep) { o.material.map?.dispose(); o.material.emissiveMap?.dispose(); o.material.dispose(); } }); } hills = makeHorizon(AREA); sky.add(hills); roads = addArea(kit); roads.visible = false; roads.reach(level); setEvening(roads, time === 'dusk'); } };
 }

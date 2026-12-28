@@ -11,7 +11,7 @@ export function addLamps({ pic }, group) {
   const { lamps } = AREA, q = shell(), grey = 0x7f888e;
   q.add(new T.CylinderGeometry(0.05, 0.1, HIGH, 6, 1, true), grey, place(0, HIGH / 2, 0)); q.add(new T.CylinderGeometry(0.035, 0.045, ARM, 5, 1, true), grey, place(ARM / 2 - 0.03, HIGH + 0.1, 0, 0, 0, -Math.PI / 2 + 0.1)); q.add(new T.BoxGeometry(0.62, 0.09, 0.24), 0x5d666c, place(ARM + 0.1, HIGH + 0.18, 0)); q.add(new T.BoxGeometry(0.5, 0.02, 0.18), 0xf4f0e2, place(ARM + 0.1, HIGH + 0.125, 0));
   const posts = new T.InstancedMesh(q.geometry(), new T.MeshLambertMaterial({ vertexColors: true }), lamps.length), m = new T.Matrix4(), lit = glows(pic), parts = []; posts.frustumCulled = false; group.add(posts);
-  for (const t of lamps) { const from = lit.size(), x = t.x + Math.cos(t.to) * (ARM + 0.1), y = t.y + Math.sin(t.to) * (ARM + 0.1); lit.ball(x, groundAt(t.x, t.y) + HIGH + 0.1, -y, 1.7, WARM); lit.pool(x, y, 11, WARM, 0.75); parts.push(lit.index.slice(from)); }
+  for (const t of lamps) { const from = lit.size(), x = t.x + Math.cos(t.to) * (ARM + 0.1), y = t.y + Math.sin(t.to) * (ARM + 0.1); lit.ball(x, groundAt(t.x, t.y) + HIGH + 0.1, -y, 1.7, WARM); lit.pool(x, y, 14, WARM, 0.62); parts.push(lit.index.slice(from)); }
   const glow = lit.mesh(), ix = glow.geometry.index; glow.frustumCulled = false; group.add(glow);
   let lx = 1e9, ly = 1e9, far = LEVELS.medium.lamps;
   return {

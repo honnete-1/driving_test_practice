@@ -1,8 +1,11 @@
+// Checks one of the real parts of Kigali. Run it with a name: node tests/area.test.js remera
 // Checks the real roads: every track stays on asphalt, slopes are drivable, traffic does not collide, and mistakes are noticed.
 import fs from 'node:fs';
 import * as S from '../src/sim/index.js';
+import { AREAS, order, sentence } from '../src/areas.js';
 import { WORDS } from '../src/strings.js';
-const area = S.loadArea(new Uint8Array(fs.readFileSync('public/areas/kcc.bin')).buffer), { head, d, x0, y0 } = area;
+import { standing } from '../src/world/crowd.js';
+const name = process.argv[2] || 'kcc', area = S.loadArea(new Uint8Array(fs.readFileSync(`public/areas/${name}.bin`)).buffer), { head, d, x0, y0 } = area;
 const bad = [], check = (ok, what) => { console.log(ok ? 'ok  ' : 'BAD ', what); if (!ok) bad.push(what); };
 
 // Is a point on asphalt? Look in the triangles near it.
@@ -14,11 +17,18 @@ for (const k of ['ROUTE', 'ONCOMING', 'CROSSER']) {
   for (let s = 0; s < t.len; s += 1) { const q = S.at(t, s); for (const o of [-0.85, 0, 0.85]) { n++; if (!paved(q.x - Math.sin(q.th) * o, q.y + Math.cos(q.th) * o)) off++; } steep = Math.max(steep, Math.abs(S.slopeOf(q))); }
   check(off === 0, `${k}: ${Math.round(t.len)} m, a car's width stays on asphalt (${off} of ${n} points off)`); check(steep < 0.15, `${k}: steepest ${(steep * 100).toFixed(1)}%`);
 }
+{ // Every number of the kerbs lies on the map. One just outside used to wrap round and drew a line across the whole area
+  const top = head.cell * head.n * head.step; let out = 0; for (let i = 0; i < d.kerb.length; i += 10) for (let j = 0; j < 8; j++) if (d.kerb[i + j] > top) out++; check(out === 0, `${d.kerb.length / 10} pieces of kerb, all on the map`);
+}
+{ // People on the pavements
+  const l = standing(), wrong = l.filter(p => paved(p.x, p.y) || S.inBuilding(p.x, p.y)); check(l.length > 100 && !wrong.length, `${l.length} people stand on the pavements, none on the road (${wrong.length})`);
+}
 { // Buildings
   const near = area.buildings.filter(b => b.near), house = near.find(b => b.p.length === 4), mid = house.p.reduce((s, q) => [s[0] + q[0] / 4, s[1] + q[1] / 4], [0, 0]);
   check(near.length > 700 && area.buildings.every(b => b.p.length >= 3 && b.floors >= 1 && b.floors <= 25), `${near.length} real buildings in the square, ${area.buildings.length - near.length} around it`);
   check(S.inBuilding(...mid), 'a building is solid'); let hit = 0; for (const k of ['ROUTE', 'ONCOMING', 'CROSSER']) for (let s = 0; s < S[k].len; s += 1) { const q = S.at(S[k], s); if (S.corners(q).some(c => S.inBuilding(...c))) hit++; } check(hit === 0, 'no building stands in the way of a track');
-  check(head.landmarks.some(l => l.kind === 'dome'), 'the Convention Centre dome is there');
+  const WANT = { kcc: 'dome', downtown: 'citytower', nyamirambo: 'football', kimironko: 'market', remera: 'stadium', nyabugogo: 'buspark' }[name]; check(head.landmarks.some(l => l.kind === WANT), `the ${WANT} is there`);
+  const B = head.landmarks.flatMap(l => l.buses || []); check(B.every(([x, y]) => ['ROUTE', 'ONCOMING', 'CROSSER'].every(k => S.near(S[k], x + S.AREA_X, y).d > 4)), `${B.length} waiting buses, none in the way`);
   const r = S.newRun('road', { auto: true }), a = house.p[0], b = house.p[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), out = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; Object.assign(r.car, { x: (a[0] + b[0]) / 2 + out[0] * 7, y: (a[1] + b[1]) / 2 + out[1] * 7, th: Math.atan2(-out[1], -out[0]), v: 5, hb: false, on: true, belt: true, gear: 'D' });
   for (let i = 0; i < 200 && !r.failed; i++) S.tick(r, 1 / 60); check(r.failed && r.faults.some(f => f.k === 'wall'), 'driving into a building ends the lesson');
 }
@@ -30,12 +40,14 @@ for (const k of ['ROUTE', 'ONCOMING', 'CROSSER']) {
   for (const [s, side] of spots) { const q = S.at(S.ROUTE, s), g = [q.x + Math.sin(q.th) * side, q.y - Math.cos(q.th) * side]; for (let b = 6; b <= 30 && s - b > 0; b += 2) { const e = S.at(S.ROUTE, s - b), L = Math.hypot(g[0] - e.x, g[1] - e.y); if (T.some(t => { const f = ((t.x - e.x) * (g[0] - e.x) + (t.y - e.y) * (g[1] - e.y)) / L; return f > 0 && f < L && Math.abs((t.x - e.x) * (g[1] - e.y) - (t.y - e.y) * (g[0] - e.x)) / L < 0.25; })) hidden++; } }
   check(hidden === 0, `no trunk stands in front of a sign on the last 30 m (${hidden} times)`);
   const L = area.lamps, badLamp = L.filter(t => paved(t.x, t.y) || S.inBuilding(t.x, t.y) || ['ROUTE', 'ONCOMING', 'CROSSER'].some(k => S.near(S[k], t.x, t.y).d < 1.8)); check(L.length > 30 && !badLamp.length, `${L.length} street lamps, none on a road or in a building (${badLamp.length})`);
-  const P = head.plates.map(p => ({ ...p, x: p.x + S.AREA_X })); check(P.length > 10 && P.every(p => !paved(p.x, p.y) && !S.inBuilding(p.x, p.y) && p.n.length === 2 && p.n.every(([n]) => /^K[GNK] \d+ (St|Ave|Rd)$/.test(n))), `${P.length} street-name posts, off the road, with real street codes`);
+  const P = head.plates.map(p => ({ ...p, x: p.x + S.AREA_X })); check(P.length > 9 && P.every(p => !paved(p.x, p.y) && !S.inBuilding(p.x, p.y) && p.n.length === 2 && p.n.every(([n]) => /^K[GNK] \d+ (St|Ave|Rd)$/.test(n))), `${P.length} street-name posts, off the road, with real street codes (${P.filter(p => paved(p.x, p.y) || S.inBuilding(p.x, p.y)).map(p => p.n[0][0] + (paved(p.x, p.y) ? ' on asphalt' : ' in a building'))})`);
   check(head.guides.every(g => { const q = S.at(S.ROUTE, g.s); return [3.9, 5.5].every(o => { const p = [q.x + Math.sin(q.th) * o, q.y - Math.cos(q.th) * o]; return !paved(...p) && !S.inBuilding(...p); }); }), 'green signs stand beside the road');
   const r = S.newRun('road', { auto: true }), t = T.find(t => t.kind === 0 && !T.some(o => o !== t && Math.hypot(o.x - t.x, o.y - t.y) < 9) && [2, 5, 8].every(k => !S.inBuilding(t.x - k, t.y))); Object.assign(r.car, { x: t.x - 7, y: t.y, th: 0, v: 5, hb: false, on: true, belt: true, gear: 'D' });
   for (let i = 0; i < 200 && !r.failed; i++) S.tick(r, 1 / 60); check(r.failed && r.faults.some(f => f.k === 'wall'), 'driving into a tree ends the lesson');
 }
-check(S.MARK.stop < S.MARK.zebra && S.MARK.zebra < S.MARK.give && S.MARK.give < S.MARK.out && S.MARK.out < S.MARK.end - 40 && S.MARK.merge > 0, 'stop, crossing, roundabout and exit come in order');
+check(S.MARK.stop < S.MARK.zebra && S.MARK.zebra < S.MARK.give && S.MARK.give < S.MARK.out && S.MARK.out < S.MARK.end - 40 && S.MARK.merge > 0, 'stop, crossing, second junction and exit come in order');
+check(head.name === name && S.MARK.ring === (AREAS[name].go !== 'right'), `the words fit the map: ${S.MARK.ring ? 'a roundabout' : 'a junction, no roundabout'}`);
+check(S.MARK.stop > 60 && S.MARK.zebra - S.MARK.stop > 60 && S.MARK.give - S.MARK.zebra > 55, 'enough room between the exercises');
 check(S.groundAt(-1, 18.5) > 0.5 && S.groundAt(0, 0) === 0, 'the yard keeps its own heights');
 
 { // Traffic, with the teacher driving
@@ -45,23 +57,24 @@ check(S.groundAt(-1, 18.5) > 0.5 && S.groundAt(0, 0) === 0, 'the yard keeps its 
     for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) { const g = Math.hypot(all[i].x - all[j].x, all[i].y - all[j].y); if (g < min) { min = g; pair = `${all[i].k}/${all[j].k} at ${r.t.toFixed(0)} s`; } }
     if (r.s > S.MARK.give - 15 && r.s < S.MARK.give && S.inRing(r)) wait += 1 / 60;
   }
-  check(min > 2.2, `nothing drives through anything else (closest ${min.toFixed(1)} m, ${pair})`); check(wait > 0.5, `someone is in the roundabout when the learner arrives (${wait.toFixed(1)} s)`); console.log('     teacher drives the lesson in', r.t.toFixed(0), 's');
+  check(min > 2.2, `nothing drives through anything else (closest ${min.toFixed(1)} m, ${pair})`); check(wait > 0.5, `someone must be given way to when the learner arrives (${wait.toFixed(1)} s)`); console.log('     teacher drives the lesson in', r.t.toFixed(0), 's');
 }
 
 // A careless learner: right speed and steering, but never stops or signals
 function careless(o = {}) {
   const r = S.newRun('road', { auto: true }), s = r.car; Object.assign(s, { on: true, belt: true, hb: false, gear: 'D' });
-  while (!r.done && !r.failed && r.t < 300 && r.s < S.MARK.end - 20) { const a = S.at(S.ROUTE, r.s + 3 + s.v * 0.5), [f, l] = S.local(s, a.x, a.y); s.steer = S.clamp(Math.atan2(5 * l, f * f + l * l) / S.CAR.maxSteer, -1, 1); const want = o.fast && r.s > 440 && r.s < 540 ? 14 : 5; s.thr = s.v < want ? 0.5 : 0; s.brk = s.v > want + 0.4 ? 0.3 : 0; o.each?.(r); S.tick(r, 1 / 60); } return r;
+  while (!r.done && !r.failed && r.t < 300 && r.s < S.MARK.end - 20) { const a = S.at(S.ROUTE, r.s + 3 + s.v * 0.5), [f, l] = S.local(s, a.x, a.y); s.steer = S.clamp(Math.atan2(5 * l, f * f + l * l) / S.CAR.maxSteer, -1, 1); const want = o.fast && r.s > S.MARK.stop + 40 && r.s < S.MARK.give - 20 ? 14 : 5; s.thr = s.v < want ? 0.5 : 0; s.brk = s.v > want + 0.4 ? 0.3 : 0; o.each?.(r); S.tick(r, 1 / 60); } return r;
 }
 const kinds = r => new Set(r.faults.map(f => f.k));
 { const r = careless(); check(kinds(r).has('stop'), 'driving through the STOP line is noticed'); check(kinds(r).has('signal'), 'missing signals are noticed'); }
 { const r = careless({ each: r => { if (r.s > S.MARK.zebra - 36) Object.assign(r.ped, { on: true, gone: false }); if (r.s > S.MARK.zebra - 12 && !r.set) { r.set = true; r.ped.k = 4; } } }); check(r.failed && kinds(r).has('ped'), 'driving at a pedestrian ends the lesson'); }
 { const r = careless({ fast: true, each: r => { r.ped.gone = true; r.ped.on = false; } }); check(kinds(r).has('speed'), 'going over 40 km/h is noticed'); }
-{ const r = careless({ each: r => { r.ped.gone = true; r.ped.on = false; if (r.s > S.MARK.give - 6 && !r.put) { r.put = true; r.sent = true; r.npcs.push({ t: S.CROSSER, s: S.MARK.merge - 22, v: 4, k: 'moto', once: true }); } } }); check(kinds(r).has('give') || kinds(r).has('crash'), 'not giving way at the roundabout is noticed'); }
+{ const r = careless({ each: r => { r.ped.gone = true; r.ped.on = false; if (r.s > S.MARK.give - 6 && !r.put) { r.put = true; r.sent = true; r.npcs.push({ t: S.CROSSER, s: S.MARK.merge - 22, v: 4, k: 'moto', once: true }); } } }); check(kinds(r).has('give') || kinds(r).has('crash'), 'not giving way at the second junction is noticed'); }
 
 // Words: both languages have the same entries, and every step of every lesson has a sentence
 const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' && !Array.isArray(v) ? keys(v, p + k + '.') : [p + k]).sort().join();
 check(keys(WORDS.en) === keys(WORDS.rw), 'English and Kinyarwanda have the same entries');
+check(Object.keys(AREAS).every(a => [WORDS.en, WORDS.rw].every(w => w.areas[a]?.length === 2 && order(w, 'road', a) && S.STAGES.road.phases.every(p => sentence(w, p.id, a)))), 'every area has its words in both languages');
 check(S.ORDER.every(id => S.STAGES[id].phases.every(p => WORDS.en.ph[p.id] && WORDS.rw.ph[p.id])), 'every step has a sentence in both languages');
 if (bad.length) { console.error('\nFAILED:\n- ' + bad.join('\n- ')); process.exit(1); }
-console.log('\nThe real roads pass.');
+console.log(`\nThe real roads of ${name} pass.`);

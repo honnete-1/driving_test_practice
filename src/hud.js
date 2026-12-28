@@ -3,6 +3,7 @@ import { ROUTE, at, clamp, coach } from './sim/index.js';
 import { save, w } from './save.js';
 import { $, S } from './state.js';
 import { beep, say } from './sound.js';
+import { order, sentence } from './areas.js';
 import { icon } from './icons.js';
 import { W3, wheelSpot } from './view.js';
 import { pathOf } from './lesson.js';
@@ -35,7 +36,7 @@ export function show() {
   // On a big screen the car's own mirrors are large enough. When reversing, and on small screens, larger pictures help
   $('#mir').hidden = innerWidth > 1000 && innerHeight > 560 && s.gear !== 'R'; { const on = (s.ind !== 0 || s.haz) && S.clock % 0.8 < 0.45; if (on !== tick) { tick = on; beep(on ? 1500 : 1150, 0.018, 0.035); } }
   const p = r.st.phases[r.ph], told = r.help !== 'watch';
-  if (r.ph !== S.shownPh) { S.shownPh = r.ph; if (told) { $('#say').textContent = w.ph[p.id]; say(w.ph[p.id]); if (r.help === 'guide' && !r.st.road) W3.guide(pathOf(r.id)[r.ph]); } else $('#say').textContent = r.ph === 0 ? (S.exam ? w.offS[r.id] : w.sd[r.id]) : ''; }
+  if (r.ph !== S.shownPh) { S.shownPh = r.ph; if (told) { const now = sentence(w, p.id, save.area), old = $('#say').textContent; if (now !== old || !r.ph) { $('#say').textContent = now; say(now); } if (r.help === 'guide' && !r.st.road) W3.guide(pathOf(r.id)[r.ph]); } else $('#say').textContent = r.ph === 0 ? (S.exam ? order(w, r.id, save.area) : w.sd[r.id]) : ''; }
   if (told && r.st.road && Math.abs(r.s - S.trailS) > 2) { S.trailS = r.s; W3.guide(Array.from({ length: 22 }, (_, i) => { const q = at(ROUTE, Math.min(ROUTE.len, r.s + 5 + i * 1.3)); return [q.x, q.y]; })); }
   let key = '', ctl = ''; if (r.help === 'guide') [key, ctl] = coach(r); else if (r.help === 'show') { ctl = r.pause > 0 && p.steer ? 'wheel' : s.brk > 0.1 ? 'brake' : s.thr > 0.1 ? 'gas' : ''; key = ctl === 'wheel' ? (p.steer > 0 ? 'fullLeft' : 'fullRight') : ''; }
   const id = key + ctl; if (id !== S.coachKey) { S.coachKey = id; document.querySelectorAll('.lit').forEach(q => q.classList.remove('lit')); const sel = CTL[ctl] || (ctl ? '#' + ctl : ''); if (sel) $(sel)?.classList.add('lit'); const ks = ctl === 'wheel' ? (key === 'fullLeft' ? '←' : key === 'fullRight' ? '→' : 'X') : HINT[ctl]; $('#do').innerHTML = key ? `<b>${esc(w.co[key])}</b>${ks && !r.demo ? `<kbd>${ks}</kbd>` : ''}` : ''; $('#do').hidden = !key; }

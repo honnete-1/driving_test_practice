@@ -26,7 +26,7 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/home.js`, `src/lesson.js`, `src/results.js` | Home screen, starting a lesson, result cards and exam day |
 | `src/hud.js`, `src/controls.js`, `src/sound.js` | Dashboard, inputs, sound |
 | `src/tour.js` | "Know the car": looks at one part at a time and says what it does |
-| `src/theory/` | Provisoire questions. `format` what a question must have, `topics` the list of topics, `signs`, `priority`, `speed` and `parking` their questions, `pictures` the drawn signs, `junctions` the junctions from above, `scenes` the speed pictures, `places` the parking pictures, `round` which questions come next, `screen` the practice card |
+| `src/theory/` | Provisoire questions. `format` what a question must have, `topics` the list of topics, `signs`, `priority`, `speed`, `parking` and `lights` their questions, `pictures` the drawn signs, `junctions` the junctions from above, `scenes` the speed pictures, `places` the parking pictures, `beams` the pictures of lights, `round` which questions come next, `screen` the practice card |
 | `src/icons.js` | Pictures for the buttons and the warning lamps |
 | `src/view.js` | Renderer, cameras, mirrors, changing the graphics level and the time of day |
 | `src/quality.js` | What Low, Medium and High mean, in one table |

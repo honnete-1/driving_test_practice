@@ -17,7 +17,7 @@ The home screen should become this road, with the learner's position marked and 
 A learner who fails goes back to the weak part, not to the beginning.
 
 ## Part 1: provisoire (started)
-Built: practice on four topics, road signs, who goes first, speed, and stopping and parking, with 20 questions each, not yet reviewed, in rounds of 10. Missed questions return. Missing: study lessons, audio, the other topics, mock exam, offline.
+Built: practice on five topics, road signs, who goes first, speed, stopping and parking, and lights, with 20 questions each, not yet reviewed, in rounds of 10. Missed questions return. Missing: study lessons, audio, the other topics, mock exam, offline.
 - **Study:** short lessons on signs, priority, speed, parking and lights. Each sign has a picture and audio.
 - **Practise:** by topic, with the reason and the article behind each answer. Missed questions return.
 - **Mock exam:** timed and random, with no hints. A "ready" badge needs several passes in a row.

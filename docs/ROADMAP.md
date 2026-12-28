@@ -38,7 +38,7 @@ Can be done before step 2 if measurements are late.
 - [ ] Ask the police for the general speed limits of private cars, then add questions about them. Our two copies of the decree disagree.
 - [x] 20 questions on stopping and parking, also marked "not yet reviewed by an instructor".
 - [ ] Ask the police for the parking distances listed in `docs/TEST-RULES.md`, then add questions about them.
-- [ ] Questions for lights
+- [x] 20 questions on the lights of the car, also marked "not yet reviewed by an instructor".
 - [ ] Lessons for signs, priority, speed, parking, lights
 - [ ] At least 200 original, reviewed questions, then mock exams that follow the real format
 - [ ] Offline use

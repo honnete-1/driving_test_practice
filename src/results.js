@@ -1,5 +1,5 @@
 // Cards: lesson results, exam day papers, stages and the verdict.
-import { COST, KINDS, ORDER, TRAINING, scoreOf } from './sim/index.js';
+import { COST, EXAM, KINDS, ORDER, TRAINING, scoreOf } from './sim/index.js';
 import { keep, save, w } from './save.js';
 import { $, S } from './state.js';
 import { beep, quiet, say, wake } from './sound.js';
@@ -35,14 +35,14 @@ export function papers(bad, sensors = auto) {
 function brief() { document.body.className = 'cardon'; const id = S.exam.list[S.exam.i], first = S.exam.i === 0, off1 = S.exam.auto ? w.autoOff : w.off1; card(`<h2>${esc(w.stage)} ${S.exam.i + 1} / ${S.exam.list.length}: ${esc(w.st[id])}</h2>${first ? `<p>${esc(off1)}</p>` : ''}<p>${esc(order(w, id, save.area))}</p>${first ? `<p>${esc(w.off2)}</p>` : ''}<div class="row"><button class="main" data-a="stage">${esc(w.begin)}</button><button data-a="home">${esc(w.quit)}</button></div>`); say((first ? off1 + ' ' : '') + order(w, id, save.area) + (first ? ' ' + w.off2 : '')); }
 function verdict() {
   const all = S.exam.stages.flatMap(s => s.faults), failed = S.exam.stages.some(s => s.failed), each = S.exam.stages.map(s => s.failed ? 0 : scoreOf(s.faults)), sc = failed ? 0 : S.exam.auto ? Math.min(...each) : scoreOf(all), ok = sc >= 80; // in the automated test, the course and the road each need 80
-  beep(ok ? 660 : 220, 0.4); document.body.className = 'cardon';
+  if (ok) { save.passed = true; keep(); } beep(ok ? 660 : 220, 0.4); document.body.className = 'cardon';
   card(`<h2>${esc(ok ? w.pass1 : w.fail1)}</h2><p class="score"><b>${sc}</b> ${esc(w.score)}</p><p>${esc(w.passN)}</p>${S.exam.list.map((id, i) => { const s = S.exam.stages[i]; return `<section><h3>${s && !s.failed && !s.faults.length ? '✓ ' : ''}${esc(w.st[id])}${s && S.exam.auto ? `: ${each[i]}` : ''}${s ? '' : ` <small>${esc(w.notReached)}</small>`}</h3>${id === 'auto' && s ? listK(s.faults, true) : s && s.faults.length ? listF(s.faults) + `<button data-a="learn" data-n="${id}">${esc(w.learn)}</button>` : ''}</section>`; }).join('')}<div class="row"><button class="main" data-a="home">${esc(w.home)}</button></div>`); say(ok ? w.pass1 : w.fail1); S.exam.over = true;
 }
 $('#card').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; wake();
   if (a === 'home') home(); else if (a === 'guide' || a === 'show' || a === 'watch') start(S.run.id, a); else if (a === 'again') start(S.run.id, S.run.help); else if (a === 'next') start(b.dataset.n, S.run.help);
   else if (a === 'learn') { S.exam = null; save.help = 'guide'; start(b.dataset.n, 'guide'); }
-  else if (a === 'papers') { const c = k => $('#p-' + k).checked; if (!(c('id') && c('prov') && c('code'))) return papers(true); S.exam = { i: 0, auto, list: auto ? ['auto', 'road'] : ORDER.filter(i => !(i === 'hill' && save.auto)), stages: [] }; brief(); }
+  else if (a === 'papers') { const c = k => $('#p-' + k).checked; if (!(c('id') && c('prov') && c('code'))) return papers(true); S.exam = { i: 0, auto, list: auto ? ['auto', 'road'] : EXAM.filter(i => !(i === 'hill' && save.auto)), stages: [] }; brief(); }
   else if (a === 'stage') start(S.exam.list[S.exam.i], 'watch');
   else if (a === 'replay') { S.replay = { i: 0 }; S.mode = 'replay'; S.view = 'top'; $('#card').hidden = true; document.body.className = 'replay'; $('#skip').hidden = false; $('#skip').textContent = w.stopReplay; W3.guide(S.run.rec.map(q => [q[0], q[1]])); rings(S.run.faults); }
 });

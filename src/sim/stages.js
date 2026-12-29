@@ -1,4 +1,4 @@
-// The five lessons, the points table and the lesson order.
+// The six lessons, the points table and the lesson order.
 import { R, BAY, LANE_Y, TBAY, T_Y, REV, held, parkedIn } from './layout.js';
 import { MARK } from './area.js';
 import { SITE_COST, SITE_STAGES } from './auto.js';
@@ -7,6 +7,13 @@ import { SITE_COST, SITE_STAGES } from './auto.js';
 // dir: 1 forward, -1 reverse, 0 stop. steer: -1 full right, 1 full left.
 const PHI = 0.9;
 export const STAGES = {
+  move: { // the first lesson: only starting, stopping and 2nd gear, on a straight and empty lane
+    start: { x: -36, y: T_Y, th: 0 }, limit: 120, phases: [
+      { id: 'mv1', dir: 1, steer: 0, until: s => s.x > -22 },
+      { id: 'mvStop', dir: 0, steer: 0, until: (s, r) => held(s, r.auto) },
+      { id: 'mvGo', dir: 1, steer: 0, speed: 5.8, until: s => s.x > 12 },
+      { id: 'mvEnd', dir: 0, steer: 0, until: (s, r) => held(s, r.auto) }]
+  },
   reverse: {
     start: { x: -3, y: REV.y, th: 0 }, limit: 120, phases: [
       { id: 'rev1', dir: -1, steer: 0, until: s => s.x < -27 },
@@ -56,4 +63,5 @@ export const STAGES = {
 };
 // Practice values. The police do not publish points per mistake.
 export const COST = { touch: 20, stall: 5, belt: 10, roll: 20, speed: 10, lane: 10, stop: 20, give: 20, ped: 100, crash: 100, wall: 100, signal: 5, time: 10, hold: 5, edge: 20, ...SITE_COST };
-export const ORDER = ['reverse', 'parking', 'tcross', 'hill', 'road'];
+export const EXAM = ['reverse', 'parking', 'tcross', 'hill', 'road']; // the stages of exam day
+export const ORDER = ['move', ...EXAM];

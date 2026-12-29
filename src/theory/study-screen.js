@@ -1,7 +1,7 @@
 // The study lesson on screen: one short part at a time. The learner can hide the words and guess each sign first.
 import { keep, save, setLang, w } from '../save.js';
 import { $, S } from '../state.js';
-import { wake } from '../sound.js';
+import { canRead, read, wake } from '../sound.js';
 import { esc, hud } from '../hud.js';
 import { card } from '../results.js';
 import { LAWS } from './format.js';
@@ -22,10 +22,10 @@ function draw() {
   card(`<div class="qlang">${[['rw', 'Kinyarwanda'], ['en', 'English']].map(([v, t]) => `<button data-sl="${v}" aria-pressed="${v === save.lang}">${t}</button>`).join('')}</div>
     <p class="qtop"><b>${esc(z.titles[topic][0])}</b> <span>${at + 1} / ${parts.length}</span>${part.cards.every(c => c.reviewedBy) ? '' : `<em>${esc(z.unchecked)}</em>`}</p>
     <label class="spart">${esc(z.part)} <select data-sp="1">${parts.map((p, i) => `<option value="${i}"${i === at ? ' selected' : ''}>${i + 1}. ${esc(p[save.lang][0])}</option>`).join('')}</select></label>
-    <div class="study"><h2 tabindex="-1">${esc(title)}</h2><p>${esc(intro)}</p><button data-sh="1" aria-pressed="${hidden}">${esc(hidden ? z.show : z.hide)}</button></div>
-    <ul class="scards">${part.cards.map((c, i) => `<li>${picture(c.picture, save.lang)}<div>${hidden ? `<button data-sg="${i}">${esc(z.guess)}</button>` : words(c)}</div></li>`).join('')}</ul>
+    <div class="study"><h2 tabindex="-1">${esc(title)}</h2><p>${esc(intro)}</p><button data-sh="1" aria-pressed="${hidden}">${esc(hidden ? z.show : z.hide)}</button>${canRead() ? ` <button data-sr="1">${esc(z.hear)}</button>` : ''}</div>
+    <ul class="scards">${part.cards.map((c, i) => `<li>${picture(c.picture, save.lang)}<div>${hidden ? `<button data-sg="${i}">${esc(topic === 'signs' ? z.guess : z.think)}</button>` : words(c)}</div></li>`).join('')}</ul>
     <div class="stip"><h3>${esc(z.remember)}</h3>${part.tips.map(t => `<p>${esc(t[save.lang])} <small>${esc(source(t))}</small></p>`).join('')}</div>
-    <p class="ssource"><small>${esc([...used.map(l => LAWS[l][save.lang]), ...(part.cards.some(c => c.sign) ? [TREATY[save.lang]] : [])].join('. '))}. ${esc(z.note)}</small></p>
+    <p class="ssource"><small>${esc([...used.map(l => LAWS[l][save.lang]), ...(part.cards.some(c => c.sign) ? [TREATY[save.lang]] : [])].join('. '))}. ${esc(topic === 'signs' ? z.note : z.note2)}</small></p>
     <div class="row">${at ? `<button data-sn="-1">${esc(w.prev)}</button>` : ''}<button class="main" data-sn="1">${esc(last ? z.ask : z.next)}</button><button data-a="home">${esc(w.home)}</button></div>`);
   $('#card h2').focus({ preventScroll: true });
 }
@@ -35,6 +35,7 @@ $('#card').addEventListener('click', e => {
   else if (d.sl) { setLang(d.sl); keep(); document.documentElement.lang = save.lang; hud(); draw(); $(`#card [data-sl="${d.sl}"]`).focus({ preventScroll: true }); }
   else if (d.sh) { hidden = !hidden; draw(); $('#card [data-sh]').focus({ preventScroll: true }); }
   else if (d.sg) { const c = LESSONS[topic].parts[at].cards[Number(d.sg)], box = b.parentElement; box.innerHTML = words(c); const h = box.querySelector('h3'); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  else if (d.sr) { const part = LESSONS[topic].parts[at], l = save.lang; read([...part[l], ...part.cards.flatMap(c => [c[l].name, c[l].text]), ...part.tips.map(t => t[l])].join('. ')); }
   else if (d.sn) {
     wake(); const { parts } = LESSONS[topic];
     if (d.sn === '-1') { at--; return draw(); }

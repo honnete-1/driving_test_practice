@@ -7,6 +7,10 @@ export function beep(f, d = 0.12, v = 0.07) { if (!ac || !save.sound) return; co
 // The emergency sound of the automated test
 export function alarm() { if (!ac || !save.sound) return; for (let i = 0; i < 4; i++) setTimeout(() => beep(i % 2 ? 760 : 1050, 0.24, 0.22), i * 220); }
 export function say(t) { const sy = window.speechSynthesis; if (!sy) return; try { sy.cancel(); if (!save.sound) return; const u = new SpeechSynthesisUtterance(t), v = sy.getVoices().find(q => q.lang.toLowerCase().startsWith(save.lang)); if (save.lang === 'rw' && !v) return; if (v) u.voice = v; u.lang = save.lang === 'rw' ? 'rw-RW' : 'en-GB'; u.rate = 0.98; sy.speak(u); } catch { /* captions still show */ } }
+// Reads a text aloud when the learner asks for it. Most devices have no Kinyarwanda voice: then there is no button
+const voice = () => window.speechSynthesis?.getVoices().find(q => q.lang.toLowerCase().startsWith(save.lang));
+export const canRead = () => !!window.speechSynthesis && (save.lang === 'en' || !!voice());
+export function read(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), v = voice(); if (v) u.voice = v; u.lang = save.lang === 'rw' ? 'rw-RW' : 'en-GB'; u.rate = 0.95; speechSynthesis.speak(u); } catch { /* the words are on screen */ } }
 export function engine(s) {
   if (!engG) return;
   engG.gain.setTargetAtTime(save.sound && s.on ? 0.03 + s.thr * 0.04 : 0, ac.currentTime, 0.05);

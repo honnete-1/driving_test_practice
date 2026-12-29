@@ -74,8 +74,8 @@ function roadRules(r) {
 // Teacher drives: same phases, simplified pedals
 function demoDrive(r, dt) {
   const s = r.car, p = r.st.phases[r.ph]; s.belt = true; s.on = true; s.we = 110 + Math.abs(s.v) * 25;
-  if (r.pause > 0) { r.pause -= dt; s.v = 0; s.brk = 0.6; s.thr = 0; s.clu = 1; if (p.steer !== undefined) s.steer += clamp(p.steer - s.steer, -1.6 * dt, 1.6 * dt); if (r.pause > 0) return; }
-  let want = p.dir * (r.id === 'hill' ? 2 : 1.15);
+  if (r.pause > 0 && (r.id !== 'move' || s.v === 0)) { r.pause -= dt; s.v = 0; s.brk = 0.6; s.thr = 0; s.clu = 1; if (p.steer !== undefined) s.steer += clamp(p.steer - s.steer, -1.6 * dt, 1.6 * dt); if (r.pause > 0) return; }
+  let want = p.dir * (p.speed || (r.id === 'hill' || r.id === 'move' ? 2 : 1.15));
   if (r.st.road) {
     const a = at(ROUTE, r.s + 3 + Math.abs(s.v) * 0.5), [f, l] = local(s, a.x, a.y);
     s.steer += clamp(clamp(Math.atan2(2 * CAR.L * l, f * f + l * l) / CAR.maxSteer, -1, 1) - s.steer, -3 * dt, 3 * dt);

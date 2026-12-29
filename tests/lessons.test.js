@@ -18,7 +18,7 @@ for (const [id, place] of JOBS) for (const auto of [false, true]) {
   while (!r.done && !r.failed && r.t < 400) {
     const [k] = S.coach(r), dt = 1 / 60, p = r.st.phases[r.ph];
     if (k !== last) { log.push(k || '-'); last = k; }
-    let thr = 0, brk = 0, clu = s.clu, lim = r.st.road ? 7 : 1.1;
+    let thr = 0, brk = 0, clu = s.clu, lim = r.st.road ? 7 : p.speed || (r.id === 'move' ? 2 : 1.1);
     if (r.st.road) { const a = S.ROUTE, q = r.s + 4 + s.v * .4; let i = a.s.findIndex(v => v >= q); if (i < 0) i = a.p.length - 1; const dx = a.p[i][0] - s.x, dy = a.p[i][1] - s.y, l = -dx * Math.sin(s.th) + dy * Math.cos(s.th), d2 = dx * dx + dy * dy; s.steer = Math.max(-1, Math.min(1, Math.atan2(5 * l, d2) / .61)); }
     if (k === 'belt') s.belt = true; if (k === 'footBrake') brk = .6;
     if (k === 'start') { s.on = true; s.we = 85; brk = auto ? .6 : 0; }

@@ -50,6 +50,6 @@ export function coach(r) {
   if (a) return still ? (slope > 0.05 ? ['gas', 'gas'] : ['offBrake', 'brake']) : ['', ''];
   if (s.clu > 0.08 && Math.abs(s.v) < 1.6) return ['ease', 'clutch'];
   if (still) return ['gas', 'gas'];
-  if (s.gear === '1' && s.v > 5) return ['gear2', 'g2'];
+  if (s.gear === '1' && s.v > (p.speed ? 4 : 5)) return ['gear2', 'g2'];
   return ['', ''];
 }

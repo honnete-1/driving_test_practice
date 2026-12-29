@@ -5,13 +5,11 @@
 //   sign     its number in the UN convention on road signs of 1968. The law we read does not say what this sign means in Rwanda,
 //            because its drawings are missing. The app says "not confirmed for Rwanda" on it until an instructor or the police confirm it
 import { LAWS } from './format.js';
+import { abroad, law, tip } from './cards.js';
 import { PICTURES } from './pictures.js';
+import { RULE_LESSONS } from './study-rules.js';
 
 export const TREATY = { en: 'UN Convention on Road Signs and Signals, Vienna, 1968', rw: 'Amasezerano y’Umuryango w’Abibumbye ku byapa n’ibimenyetso byo mu muhanda, Viyene, 1968' };
-const DAY = '2026-12-29', side = ([name, text]) => ({ name, text });
-const law = (id, picture, n, en, rw, l = 'd2002') => ({ id: 'study-' + id, picture, en: side(en), rw: side(rw), article: { law: l, n }, checkedOn: DAY, reviewedBy: null });
-const abroad = (id, picture, sign, en, rw) => ({ id: 'study-' + id, picture, en: side(en), rw: side(rw), sign, checkedOn: DAY, reviewedBy: null });
-const tip = (n, en, rw, l = 'd2002') => ({ en, rw, article: { law: l, n } });
 
 export const SIGN_LESSON = [
   { id: 'shapes', en: ['Read the shape first', 'You can understand a sign from far away. Its shape and colour tell you what kind it is.'], rw: ['Banza urebe imiterere', 'Ushobora gusobanukirwa icyapa ukiri kure. Imiterere n’ibara byacyo bikubwira ubwoko bwacyo.'],
@@ -108,7 +106,7 @@ export const SIGN_LESSON = [
     tips: [tip('91(2)', 'Traffic lights come before signs. At a green light you do not follow the STOP sign.', 'Amatara aruta ibyapa. Iyo haka icyatsi kibisi ntukurikiza icyapa cya STOP.'), tip('6(3)', 'A police officer who directs traffic comes before the lights and the signs.', 'Umupolisi uyobora ibinyabiziga aruta amatara n’ibyapa.', 'l2026')] }
 ];
 // The topics that have a study lesson. cover is the picture on its button
-export const LESSONS = { signs: { parts: SIGN_LESSON, cover: 'crosshere' } };
+export const LESSONS = { signs: { parts: SIGN_LESSON, cover: 'crosshere' }, ...RULE_LESSONS };
 export const cardsOf = t => LESSONS[t].parts.flatMap(p => p.cards);
 
 // Returns what is wrong with a card, in plain words. An empty list means it is good

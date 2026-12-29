@@ -1,4 +1,5 @@
 // All words in both languages. To correct the Kinyarwanda, edit the "rw" side only.
+import { addTheory } from './strings-theory.js';
 import { addAuto } from './strings-auto.js';
 
 export const WORDS = {
@@ -13,9 +14,10 @@ export const WORDS = {
     sites: 'Where you can take the test', sitesN: 'Irembo, updated 7 October 2026. Automatic tests are held only at these four sites. Check the slot and price on Irembo before you pay.', site: 'Test site', price: 'Category B price', carq: 'Car types', bothT: 'Manual, automatic',
     busN: 'At Busanza the price includes the car. You can practise a test in that style above.', sample: 'Practice yard, not a copy of a real one. Not an official police service. Scores are practice estimates.',
     keys: 'Keyboard', keyList: [['↑ ↓', 'gas, brake'], ['← →', 'steering'], ['C', 'clutch (hold)'], ['F', 'clutch at biting point'], ['1 to 5, N R', 'gears'], ['P D N R', 'automatic'], ['Space', 'handbrake'], ['B', 'belt'], ['E', 'engine'], ['Q W', 'left, right signal'], ['L O K H', 'lights, wipers, hazard lights, horn'], ['X', 'straighten wheel'], ['V', 'change view'], ['Z', 'look back']],
-    st: { reverse: 'Reverse between cones', parking: 'Parking', tcross: 'T-cross', hill: 'Démarrage (hill start)', road: 'Circulation' },
-    sd: { reverse: 'Go back in a straight line', parking: 'Reverse into a roadside space', tcross: 'Reverse into the T and leave', hill: 'Stop uphill, then go without rolling', road: 'Drive on the road with traffic' },
+    st: { move: 'Move and stop', reverse: 'Reverse between cones', parking: 'Parking', tcross: 'T-cross', hill: 'Démarrage (hill start)', road: 'Circulation' },
+    sd: { move: 'Your first lesson: drive off, stop, 2nd gear', reverse: 'Go back in a straight line', parking: 'Reverse into a roadside space', tcross: 'Reverse into the T and leave', hill: 'Stop uphill, then go without rolling', road: 'Drive on the road with traffic' },
     ph: {
+      mv1: 'Your first metres. Do each step the box shows you. Then let the car roll slowly, straight ahead.', mvStop: 'Now stop. Brake gently, then secure the car with the handbrake.', mvGo: 'Good. Drive off again, a little faster. With a manual gearbox, change to 2nd gear.', mvEnd: 'Stop again, smoothly, and secure the car. That is the whole lesson.',
       rev1: 'Reverse slowly and stay straight. Look back, and use both mirrors.', revStop: 'You are at the end. Stop and secure the car.',
       park1: 'Drive forward, past the space, until your car is just ahead of it.', park2: 'Now reverse with the wheel fully right. The back of the car goes into the space.', park3: 'Turn the wheel fully left and keep reversing. The front swings in.', parkStop: 'You are beside the edge. Stop, straighten up and secure the car.', parkOut: 'Good. Now leave: wheel fully left, drive forward slowly.', parkOut2: 'Turn right to come back straight into the lane.', parkOut3: 'Wheel straight. Drive on.',
       t1: 'Drive past the T until your seat is past the opening on the left.', t2: 'Reverse with the wheel fully left. The back goes into the T.', t3: 'You are straight. Wheel to the centre, reverse to the end.', tStop: 'Stop before the back line and secure the car.', tOut: 'Now drive out, straight first.', tOut2: 'Wheel fully left to leave the T.', tOut3: 'Straighten the wheel and drive on.',
@@ -74,9 +76,10 @@ export const WORDS = {
     sites: 'Aho wakorera ikizamini', sitesN: 'Irembo, byavuguruwe ku wa 7 Ukwakira 2026. Ikizamini cya otomatike gikorerwa aha hantu hane gusa. Banza urebe umwanya n’igiciro ku Irembo mbere yo kwishyura.', site: 'Aho bikorerwa', price: 'Igiciro, icyiciro B', carq: 'Ubwoko bw’imodoka', bothT: 'Manuwali, otomatike',
     busN: 'I Busanza igiciro kirimo n’imodoka. Ushobora kwitoza ikizamini nk’icyo hejuru aha.', sample: 'Iki ni ikibuga cyo kwitorezaho, si kopi y’ikibuga nyacyo. Si serivisi ya Polisi. Amanota ni ayo kwitoza gusa.',
     keys: 'Clavier', keyList: [['↑ ↓', 'umuriro, feri'], ['← →', 'volant'], ['C', 'ambureyaje (komeza ukande)'], ['F', 'ambureyaje hagati'], ['1–5, N R', 'vitesi'], ['P D N R', 'otomatike'], ['Space', 'feri y’intoki'], ['B', 'umukandara'], ['E', 'moteri'], ['Q W', 'kilinyota ibumoso, iburyo'], ['L O K H', 'amatara, ibihanagura ikirahure, gutabaza, ihoni'], ['X', 'kugorora volant'], ['V', 'guhindura uko ureba'], ['Z', 'kureba inyuma']],
-    st: { reverse: 'Gusubira inyuma hagati ya cones', parking: 'Parikingi', tcross: 'T-cross', hill: 'Demaraje (ahazamuka)', road: 'Sirikirasiyo' },
-    sd: { reverse: 'Subira inyuma ugororotse', parking: 'Injira muri parikingi usubira inyuma', tcross: 'Injira muri T usubira inyuma, usohoke', hill: 'Hagarara ahazamuka, uhaguruke udasubiye inyuma', road: 'Twara mu muhanda urimo ibindi binyabiziga' },
+    st: { move: 'Guhaguruka no guhagarara', /* REVIEW */ reverse: 'Gusubira inyuma hagati ya cones', parking: 'Parikingi', tcross: 'T-cross', hill: 'Demaraje (ahazamuka)', road: 'Sirikirasiyo' },
+    sd: { move: 'Isomo rya mbere: haguruka, uhagarare, ushyiremo iya 2', /* REVIEW */ reverse: 'Subira inyuma ugororotse', parking: 'Injira muri parikingi usubira inyuma', tcross: 'Injira muri T usubira inyuma, usohoke', hill: 'Hagarara ahazamuka, uhaguruke udasubiye inyuma', road: 'Twara mu muhanda urimo ibindi binyabiziga' },
     ph: {
+      mv1: 'Metero zawe za mbere. Kora buri ntambwe agasanduku kakwereka. Hanyuma ureke imodoka igende buhoro, igororotse.', mvStop: 'Noneho hagarara. Fata feri witonze, hanyuma ushyireho feri y’intoki.', mvGo: 'Ni byiza. Ongera uhaguruke, wihute gato. Niba ukoresha manual, shyiramo vitensi ya 2.', mvEnd: 'Ongera uhagarare witonze, ushyireho feri y’intoki. Isomo rirarangiye.', // REVIEW
       rev1: 'Subira inyuma buhoro ugororotse. Reba inyuma no mu ndorerwamo zombi.', revStop: 'Wageze ku iherezo. Hagarara, ufunge imodoka neza.',
       park1: 'Jya imbere urenge umwanya wa parikingi gato.', park2: 'Subira inyuma, volant yose iburyo. Inyuma h’imodoka hinjira mu mwanya.', park3: 'Kata volant yose ibumoso, ukomeze usubira inyuma. Imbere harinjira.', parkStop: 'Uri ku ruhande. Hagarara, gorora volant, ufunge imodoka.', parkOut: 'Ni byiza. Sohoka: volant yose ibumoso, ujye imbere buhoro.', parkOut2: 'Kata iburyo ugaruke mu nzira ugororotse.', parkOut3: 'Gorora volant. Komeza.',
       t1: 'Jya imbere kugeza intebe yawe irenze umwinjiro wa T uri ibumoso.', t2: 'Subira inyuma, volant yose ibumoso. Inyuma h’imodoka hinjira muri T.', t3: 'Uragororotse. Gorora volant, usubire inyuma kugeza ku iherezo.', tStop: 'Hagarara mbere y’umurongo w’inyuma, ufunge imodoka.', tOut: 'Sohoka, ubanze ugende ugororotse.', tOut2: 'Volant yose ibumoso kugira ngo usohoke muri T.', tOut3: 'Gorora volant, ukomeze.',
@@ -129,3 +132,4 @@ export const WORDS = {
   }
 };
 addAuto(WORDS);
+addTheory(WORDS);

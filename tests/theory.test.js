@@ -6,6 +6,8 @@ import { ALL, TOPICS } from '../src/theory/topics.js';
 import { LESSONS, TREATY, cardProblems, cardsOf } from '../src/theory/study.js';
 const { signs: { list: SIGNS } } = TOPICS;
 import { WORDS } from '../src/strings.js';
+import { MOCK, clock, draw, inRow, passed, points, ready, weak } from '../src/theory/mock.js';
+import { journey, nextStep } from '../src/journey.js';
 
 const bad = [], check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) bad.push(what); };
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -39,6 +41,17 @@ const seen = Object.fromEntries(SIGNS.map((q, i) => [q.id, i >= 3])), next = pic
 const fresh = pick(SIGNS, Object.fromEntries(SIGNS.slice(0, 10).map(q => [q.id, true])), ROUND, rnd).map(x => x.q.id); check(SIGNS.slice(10).every(q => fresh.includes(q.id)), 'new questions come before those already known');
 const places = [0, 0, 0, 0]; for (let i = 0; i < 4000; i++) places[mix([0, 1, 2, 3], rnd).indexOf(0)]++; check(places.every(n => n > 850 && n < 1150), 'the right answer is in each place equally often');
 check(right({ q: good, chosen: good.correct }) && !right({ q: good, chosen: 3 }) && known(SIGNS, seen) === SIGNS.length - 3, 'answers are marked and counted correctly');
+// The mock theory exam
+const ex = draw(ALL, rnd); check(MOCK.questions === 20 && MOCK.minutes === 20 && MOCK.pass === 12 && ex.length === 20 && new Set(ex.map(x => x.q.id)).size === 20 && ex.every(x => x.chosen === null && [...x.order].sort().join() === '0,1,2,3'), 'the mock exam has 20 different questions, 20 minutes, and 12 to pass');
+const drawn = new Set(); for (let i = 0; i < 200; i++) for (const x of draw(ALL, rnd)) drawn.add(x.q.id); check(drawn.size === ALL.length, 'every question can come in the mock exam');
+ex.forEach((x, i) => { x.chosen = i < 12 ? x.q.correct : i < 16 ? (x.q.correct + 1) % 4 : null; }); check(points(ex) === 12 && passed(12) && !passed(11) && weak(ex).reduce((n, [, c]) => n + c, 0) === 8, 'wrong and open answers count as mistakes');
+check(inRow([15, 11, 12, 20]) === 2 && !ready([15, 11, 12, 20]) && ready([11, 12, 13, 14]) && !ready([]) && inRow([20, 3]) === 0, 'three passes in a row make the learner ready');
+check(clock(1200) === '20:00' && clock(61.9) === '1:01' && clock(-3) === '0:00', 'the clock is written well');
+check(['en', 'rw'].every(l => Object.keys(WORDS.en.mock).every(k => WORDS[l].mock[k]) && WORDS[l].mock.about.includes('12') && WORDS[l].mock.rules.length === WORDS.en.mock.rules.length), 'every word of the mock exam exists in both languages');
+// The learner's road
+const learner = x => ({ auto: false, best: {}, signs: {}, mock: [], ticks: {}, passed: false, ...x }), know = Object.fromEntries(ALL.map(q => [q.id, true]));
+check(nextStep(learner({})).id === 'learn' && nextStep(learner({ signs: know })).id === 'mock' && nextStep(learner({ signs: know, mock: [12, 13, 14] })).id === 'prov' && nextStep(learner({ ticks: { prov: true } })).id === 'drive' && nextStep(learner({ ticks: { licence: true } })) === null, 'the road names the right next step');
+check(['en', 'rw'].every(l => journey(learner({})).every(s => WORDS[l].road.steps[s.id]?.every(Boolean))), 'every step of the road has words in both languages');
 if (bad.length) { console.error('\nFAILED:\n- ' + bad.join('\n- ')); process.exit(1); }
 console.log(`\nThe theory questions pass. ${ALL.filter(q => !q.reviewedBy).length} of ${ALL.length} are not yet reviewed by an instructor.`);
 console.log(`The lesson has ${CARDS.length} cards. ${CARDS.filter(c => !c.reviewedBy).length} are not yet reviewed, and ${CARDS.filter(c => c.sign).length} of them are not confirmed for Rwanda.`);

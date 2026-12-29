@@ -1,4 +1,5 @@
 // Pictures and paints for the ground: soft speckle, asphalt with small stones, paving bricks, and a map of where grass may grow.
+import { WET } from './rain.js';
 import * as T from 'three';
 import { MIRROR, useSky } from './light.js';
 
@@ -25,9 +26,9 @@ function stones(pic) {
 // Worn asphalt: broad paler and darker patches, stones, and a soft shine of the sky when you look along the road
 export function tarMaterial(pic, colour, extra = {}) {
   const m = new T.MeshLambertMaterial({ color: colour, map: once('stones', () => stones(pic)), ...extra }), wide = { value: grain(pic, 256, 214, 250, 40) };
-  m.onBeforeCompile = s => { s.uniforms.wide = wide; useSky(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D wide;\n' + MIRROR)
+  m.onBeforeCompile = s => { s.uniforms.wide = wide; s.uniforms.wet = WET; useSky(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D wide; uniform float wet;\n' + MIRROR)
     .replace('#include <map_fragment>', '{ float small = texture2D(map, vMapUv).g, big = texture2D(wide, vMapUv * 0.071).g * texture2D(wide, vMapUv * 0.23 + 0.37).g; diffuseColor.rgb *= (0.3 + 1.4 * small) * (0.5 + 0.62 * big); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.13, 1.03, 0.9), smoothstep(0.8, 0.93, texture2D(wide, vMapUv * 0.031 + 0.2).g)); }')
-    .replace('#include <opaque_fragment>', '{ float graze; vec3 seen = mirrored(normalize(normal), normalize(vViewPosition), graze); outgoingLight = mix(outgoingLight, seen * 0.62, 0.26 * graze); }\n#include <opaque_fragment>'); };
+    .replace('#include <opaque_fragment>', '{ float graze; vec3 seen = mirrored(normalize(normal), normalize(vViewPosition), graze); outgoingLight = mix(outgoingLight * (1.0 - 0.32 * wet), seen * mix(0.62, 0.85, wet), mix(0.26 * graze, 0.08 + 0.62 * graze, wet)); }\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 'tar'; return m;
 }
 export const paving = pic => once('paving', () => bricks(pic));

@@ -9,6 +9,7 @@ import { order } from './areas.js';
 import { home } from './home.js';
 import { start } from './lesson.js';
 import { kindOf } from './panel.js';
+import { openWaiting } from './waiting.js';
 
 export function card(html) { $('#card').hidden = false; $('#card').innerHTML = `<div class="in">${html}</div>`; $('#card').querySelector('button,input')?.focus(); quiet(); }
 const listF = f => { const c = new Map(); f.forEach(q => c.set(q.k, (c.get(q.k) || 0) + 1)); return `<ul class="faults">${[...c].map(([k, n]) => `<li><span>${esc(w.f[k])}${n > 1 ? ` × ${n}` : ''}</span><b>−${COST[k] * n}</b></li>`).join('')}</ul>`; };
@@ -42,7 +43,7 @@ $('#card').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; wake();
   if (a === 'home') home(); else if (a === 'guide' || a === 'show' || a === 'watch') start(S.run.id, a); else if (a === 'again') start(S.run.id, S.run.help); else if (a === 'next') start(b.dataset.n, S.run.help);
   else if (a === 'learn') { S.exam = null; save.help = 'guide'; start(b.dataset.n, 'guide'); }
-  else if (a === 'papers') { const c = k => $('#p-' + k).checked; if (!(c('id') && c('prov') && c('code'))) return papers(true); S.exam = { i: 0, auto, list: auto ? ['auto', 'road'] : EXAM.filter(i => !(i === 'hill' && save.auto)), stages: [] }; brief(); }
+  else if (a === 'papers') { const c = k => $('#p-' + k).checked; if (!(c('id') && c('prov') && c('code'))) return papers(true); S.exam = { i: 0, auto, list: auto ? ['auto', 'road'] : EXAM.filter(i => !(i === 'hill' && save.auto)), stages: [] }; openWaiting(() => { S.mode = 'done'; brief(); }); }
   else if (a === 'stage') start(S.exam.list[S.exam.i], 'watch');
   else if (a === 'replay') { S.replay = { i: 0 }; S.mode = 'replay'; S.view = 'top'; $('#card').hidden = true; document.body.className = 'replay'; $('#skip').hidden = false; $('#skip').textContent = w.stopReplay; W3.guide(S.run.rec.map(q => [q[0], q[1]])); rings(S.run.faults); }
 });

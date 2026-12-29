@@ -26,7 +26,7 @@ let put = ''; export function followWheel() { const [x, y, r] = wheelSpot(), key
 export function toast(t, bad) { const q = $('#toast'); q.textContent = t; q.className = 'on' + (bad ? ' bad' : ''); S.toastT = 3.2; if (bad) beep(190, 0.25, 0.1); }
 
 const CTL = { belt: '#belt', engine: '#engine', hand: '#hand', left: '#left', right: '#right', brake: '#brake', gas: '#gas', clutch: '#clutch', wheel: '#wheel' };
-const HINT = { belt: 'B', engine: 'E', hand: 'Space', left: 'Q', right: 'W', brake: '↓', gas: '↑', clutch: 'C', gP: 'P', gD: 'D', gR: 'R', g1: '1', g2: '2', hazard: 'K' };
+const HINT = { belt: 'B', engine: 'E', hand: 'Space', left: 'Q', right: 'W', brake: '↓', gas: '↑', clutch: 'C', gP: 'P', gD: 'D', gR: 'R', g1: '1', g2: '2', hazard: 'K', lights: 'L', wipe: 'O' };
 let tick = false;
 export function show() {
   const s = S.run.car, r = S.run; $('#kph').textContent = Math.round(Math.abs(s.v) * 3.6); $('#rpm i').style.width = clamp(s.we / 450 * 100, 0, 100) + '%'; $('#rpm').classList.toggle('low', s.on && s.we < 62);

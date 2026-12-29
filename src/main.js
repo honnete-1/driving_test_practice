@@ -3,7 +3,7 @@ import './styles.css';
 import { newRun, tick } from './sim/index.js';
 import { w } from './save.js';
 import { $, S, input } from './state.js';
-import { engine } from './sound.js';
+import { engine, rainSound } from './sound.js';
 import { W3, camera, lighter, paint } from './view.js';
 import { followWheel, hud, show, toast, viewName } from './hud.js';
 import { home } from './home.js';
@@ -22,10 +22,10 @@ function step(dt, draw = true) {
     const had = S.run.faults.length; while (acc >= 1 / 60) { acc -= 1 / 60; tick(S.run, 1 / 60); }
     if (S.run.faults.length > had) { const f = S.run.faults.at(-1); if (!S.exam || f.k === 'crash' || f.k === 'ped') toast(w.f[f.k], true); if (S.exam && f.k === 'time') S.run.done = true; }
     show(); if (S.toastT > 0 && (S.toastT -= dt) <= 0) $('#toast').className = '';
-    engine(S.run.car);
+    engine(S.run.car); rainSound(S.run.wet);
     W3.sync(S.run, S.view, S.clock, !!S.exam); if (S.run.done || S.run.failed) { const r = S.run; S.mode = 'ending'; setTimeout(() => { if (S.mode === 'ending' && S.run === r) finish(); }, r.failed ? 1100 : 900); }
   } else if (S.mode === 'replay') { S.replay.i = S.replay.i + dt * 22; const q = S.run.rec[Math.floor(S.replay.i)]; if (!q) S.replay.i = 0; else W3.placeCar(q[0], q[1], q[2], q[3]); }
-  else if (S.mode === 'home' || (S.mode === 'done' && !S.run)) { W3.sync(idle, 'chase', S.clock, false); S.view = 'drive'; }
+  else if (S.mode === 'wait' || S.mode === 'home' || (S.mode === 'done' && !S.run)) { W3.sync(idle, 'chase', S.clock, false); S.view = 'drive'; }
   camera(dt); if (S.tour) movePin(); else if (S.run) followWheel(); if (draw) paint();
 }
 function loop(now) {

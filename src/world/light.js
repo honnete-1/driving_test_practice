@@ -5,9 +5,13 @@ import { groundAt } from '../sim/index.js';
 // sky: straight up, at the horizon, and at the horizon where the sun is. sun: colour, strength, and where it stands seen from the car (x east, up, z south)
 export const TIMES = {
   day: { sky: [0x2c74c0, 0xcfe0ea, 0xd8e6ee], hemi: [0xd2e6ff, 0x7d6a4a, 1.45], sun: [0xffedcb, 3.15, [30, 46, 32]], fog: [0xb7c9da, 160, 2900], cloud: [0xffffff, 1], shine: 0.75, exposure: 0.92 },
-  dusk: { sky: [0x0d1f52, 0x4a62a0, 0xa07f8c], hemi: [0xb0bbdc, 0x5c5650, 1.35], sun: [0xc3cff5, 0.95, [-46, 34, 24]], fog: [0x33457a, 170, 2700], cloud: [0x5d6da0, 0.6], shine: 0.4, exposure: 1.15 }
+  rain: { rain: true, sky: [0x7d8b97, 0xaab4ba, 0xb0b8bc], hemi: [0xcfd8de, 0x77705f, 1.7], sun: [0xe6ebee, 0.7, [30, 46, 32]], fog: [0xa3aeb5, 45, 760], cloud: [0x98a2aa, 0.75], shine: 0.6, exposure: 0.86 },
+  dusk: { dark: true, sky: [0x0d1f52, 0x4a62a0, 0xa07f8c], hemi: [0xb0bbdc, 0x5c5650, 1.35], sun: [0xc3cff5, 0.95, [-46, 34, 24]], fog: [0x33457a, 170, 2700], cloud: [0x5d6da0, 0.6], shine: 0.4, exposure: 1.15 },
+  night: { dark: true, sky: [0x040814, 0x101a34, 0x18223f], hemi: [0x7f8db8, 0x35322f, 0.62], sun: [0xaebfee, 0.42, [-46, 34, 24]], fog: [0x0e1629, 90, 1900], cloud: [0x222b47, 0.35], shine: 0.22, exposure: 1.12 }
 };
-export const NIGHT = { value: 0 }; // 1 at dusk. The window pictures read it directly
+// The light for a time of day and a kind of weather. Rain hides what is far away
+export const lightOf = (time, wet) => !wet ? TIMES[time] : time === 'day' ? TIMES.rain : { ...TIMES[time], rain: true, fog: [TIMES[time].fog[0], 35, 620], cloud: [TIMES[time].cloud[0], 0.9] };
+export const NIGHT = { value: 0 }; // 1 at dusk and at night. The window pictures read it directly
 // The sky as glass and wet-looking asphalt mirror it: straight up and at the horizon
 export const SKY = [{ value: new T.Color() }, { value: new T.Color() }];
 // Shader lines that work out the colour of the sky in a mirror. e: how far up the mirrored view goes

@@ -18,8 +18,8 @@ export function pathOf(id, step) {
 }
 export function start(id, help) {
   wake(); if (id === 'road' && !roadsReady()) return waitForRoads(() => start(id, help), home);
-  S.mode = 'drive'; S.replay = null; rings([]); S.run = newRun(id, { auto: save.auto, demo: help === 'show', belt: !!(S.exam && S.exam.i > 0) }); S.run.help = help;
-  S.shownPh = -1; S.coachKey = null; S.trailS = -99; S.look = { yaw: 0, pitch: 0, t: 0 }; S.view = 'drive'; S.run.car.lamp = save.time === 'dusk'; chase.init = false;
+  S.mode = 'drive'; S.replay = null; rings([]); S.run = newRun(id, { auto: save.auto, demo: help === 'show', belt: !!(S.exam && S.exam.i > 0), dark: save.time !== 'day', wet: save.rain, busy: save.busy }); S.run.help = help;
+  S.shownPh = -1; S.coachKey = null; S.trailS = -99; S.look = { yaw: 0, pitch: 0, t: 0 }; S.view = 'drive'; chase.init = false;
   Object.assign(input, { up: 0, down: 0, l: 0, r: 0, c: 0, f: 0, back: 0, gasP: null, brkP: null, cluP: null });
   document.body.className = 'drive' + (S.exam ? ' examining' : '') + (help === 'show' ? ' demo' : '') + (save.auto ? ' auto' : ''); $('#card').hidden = true; $('#toast').className = ''; hud();
   $('#name').textContent = w.st[id]; $('#who').textContent = S.exam ? (id === 'auto' ? w.system : w.officer) : w.teacher; $('#skip').hidden = help !== 'show'; $('#skip').textContent = w.skip; $('#view').hidden = $('#names').hidden = !!S.exam;

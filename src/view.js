@@ -6,7 +6,7 @@ import { save, w } from './save.js';
 import { $, S, el, input } from './state.js';
 import { makeWorld } from './world/index.js';
 import { MODELS } from './world/models.js';
-import { TIMES } from './world/light.js';
+import { lightOf } from './world/light.js';
 
 let ren = null;
 try { ren = new T.WebGLRenderer({ canvas: el, antialias: true, powerPreference: 'high-performance' }); } catch { /* shown below */ }
@@ -15,8 +15,8 @@ ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.toneMappi
 export const W3 = makeWorld();
 // A simple sky and ground for the car's paint and glass to reflect, one for daylight and one for dusk
 const mirrored = {};
-function reflections(name) {
-  if (mirrored[name]) return mirrored[name]; const [top, edge, glow] = TIMES[name].sky.map(c => new T.Color(c)), dusk = name === 'dusk';
+function reflections(time, wet) {
+  const name = time + !!wet, light = lightOf(time, wet); if (mirrored[name]) return mirrored[name]; const [top, edge, glow] = light.sky.map(c => new T.Color(c)), dusk = !!light.dark;
   const s = new T.Scene(), g = new T.SphereGeometry(10, 24, 16), p = g.attributes.position, c = [], k = new T.Color(); for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10, x = Math.atan2(p.getZ(i), p.getX(i)); if (y > 0.12 + 0.05 * Math.sin(x * 5)) k.copy(edge).lerp(glow, Math.max(0, -Math.cos(x))).lerp(top, Math.min(1, y * 1.3)); else if (y > -0.02) k.set(dusk ? 0x2b2f2c : 0x55683f); else k.set(dusk ? 0x26262b : 0x4c4a45); c.push(k.r, k.g, k.b); }
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); s.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }))); const pm = new T.PMREMGenerator(ren); mirrored[name] = pm.fromScene(s, 0.02).texture; pm.dispose(); g.dispose(); return mirrored[name];
 }
@@ -48,7 +48,9 @@ const a = new T.Vector3(), b = new T.Vector3();
 export function camera(dt) {
   if (small !== (document.body.classList.contains('home') && VW <= 900)) fit();
   const c = W3.car; cam.up.set(0, 1, 0); cam.near = 0.06;
-  if (S.mode === 'home' || S.mode === 'done' && !S.run) {
+  if (S.mode === 'wait') { // sitting under the roof of the waiting area, with the officer and the cars in front
+    cam.fov = VW > VH ? 46 : 66; cam.position.set(-35, 1.55, 21.9); cam.lookAt(-24.5 + (calm ? 0 : Math.sin(S.clock * 0.25) * 1.2), VW > VH ? 0.6 : -0.6, 11); if (VW > VH) cam.setViewOffset(VW, VH, 0, VH * 0.1, VW, VH); else cam.clearViewOffset(); el.style.visibility = 'visible';
+  } else if (S.mode === 'home' || S.mode === 'done' && !S.run) {
     const t = calm ? 0.62 : 0.62 + Math.sin(S.clock * 0.16) * 0.5, wide = VW > 900; cam.fov = 40; c.updateMatrixWorld(); a.set(1.27 + Math.cos(t) * 6.6, 1.75, -Math.sin(t) * 6.6); cam.position.copy(c.localToWorld(a)); b.set(1.27, 0.95, 0); cam.lookAt(c.localToWorld(b)); // a slow look at the chosen car
      el.style.visibility = 'visible'; if (wide) cam.setViewOffset(VW, VH, -VW * 0.23, 0, VW, VH); else cam.clearViewOffset();
   } else {
@@ -74,7 +76,7 @@ export function wheelSpot() {
 }
 
 export function paint() {
-  const seen = Q.far / 1700; W3.sky.scale.setScalar(seen); W3.sky.position.copy(cam.position); glassOn(S.mode === 'drive' && S.view === 'drive');
+  const seen = Q.far / 1700; W3.sky.scale.setScalar(seen); W3.sky.position.copy(cam.position); if (W3.weather.rain.visible) W3.weather.follow(cam.position, S.clock, S.run ? S.run.car : { th: 0, v: 0 }, S.mode === 'drive' && S.view === 'drive'); glassOn(S.mode === 'drive' && S.view === 'drive');
   ren.setScissorTest(false); ren.setViewport(0, 0, VW, VH); ren.clear(); ren.render(W3.scene, cam);
   if (S.mode === 'drive' && S.view === 'drive') {
     const c = W3.car, sh = ren.shadowMap.autoUpdate, turn = mi++ % (3 * (1 + Q.rest)); ren.shadowMap.autoUpdate = false; const cv = W3.cabin.visible; glassOn(false); W3.cabin.visible = false; W3.sky.scale.setScalar(Q.mirror[2] / 1700);
@@ -91,8 +93,8 @@ export function setGraphics(name) {
   level = name; Q = LEVELS[name]; ratio = Math.min(devicePixelRatio || 1, Q.pixels); cam.far = Q.far; const [mw, mh, far] = Q.mirror;
   for (const m of mirrors) { m.rt.setSize(mw, mh); m.cam.far = far; m.cam.updateProjectionMatrix(); } mi = 0; W3.setLevel(Q); fit();
 }
-export function setLight(name) { W3.scene.environment = reflections(name); ren.toneMappingExposure = TIMES[name].exposure; W3.setLight(name); }
-setGraphics(level); setLight(save.time in TIMES ? save.time : 'day');
+export function setLight(name, wet) { W3.scene.environment = reflections(name, wet); ren.toneMappingExposure = lightOf(name, wet).exposure; W3.setLight(name, wet); }
+setGraphics(level); setLight(save.time, save.rain);
 
 // Slow device: go one level down. On Low already: draw fewer pixels, once. Returns the new level, or null when nothing the learner should know changed
 let least = false;

@@ -1,5 +1,5 @@
 // The teacher's next instruction.
-import { CAR, slopeOf } from './car.js';
+import { CAR, local, slopeOf } from './car.js';
 import { MARK } from './area.js';
 import { siteCoach } from './auto.js';
 import { LIMIT, parkedIn } from './layout.js';
@@ -14,16 +14,21 @@ export function coach(r) {
     if (still && slope > 0.03 && !s.hb) return ['handOn', 'hand'];
     return s.gear !== 'N' && s.clu < 0.7 ? ['clutchIn', 'clutch'] : ['start', 'engine'];
   }
+  if ((r.dark || r.wet) && !s.lamp) return ['lampOn', 'lights'];
+  if (r.wet && !s.wipe) return ['wipeOn', 'wipe'];
   let dir = p.dir; const slowGear = s.gear === '1' || s.gear === 'R' ? 2 : 4;
   if (r.st.road) {
-    const nose = r.s + CAR.front;
+    const nose = r.s + CAR.front, far = 14 + (r.wet ? 10 : 0); // in the rain the learner has to brake earlier
     if (r.s < 12 && s.ind !== 1) return ['sigLeft', 'left'];
     if (r.s > MARK.stop - 28 && r.s < MARK.stop + 4 && s.ind !== -1) return ['sigRight', 'right'];
     if (s.ind && !still && ((r.s > 18 && r.s < MARK.stop - 32) || (r.s > MARK.stop + 16 && r.s < MARK.sig - 4) || p.id === 'rdBack' && r.s > MARK.out + 10)) return ['sigOff', s.ind === 1 ? 'left' : 'right'];
-    if (nose < MARK.zebra && nose > MARK.zebra - 14 && r.ped.on && r.ped.k > -1.5) dir = 0;
-    if (nose < MARK.give && nose > MARK.give - 14 && inRing(r)) dir = 0;
-    if (!r.stopped && nose < MARK.stop && nose > MARK.stop - 14) dir = nose > MARK.stop - 4 - s.v * s.v / 6 ? 0 : 1;
+    if (nose < MARK.zebra && nose > MARK.zebra - far && r.ped.on && r.ped.k > -1.5) dir = 0;
+    if (nose < MARK.give && nose > MARK.give - far && inRing(r)) dir = 0;
+    if (!r.stopped && nose < MARK.stop && nose > MARK.stop - far) dir = nose > MARK.stop - 4 - s.v * s.v / (r.wet ? 3.6 : 6) ? 0 : 1;
     if ((p.id === 'rdOut' || (!MARK.ring && r.s > MARK.sig + 2 && r.s < MARK.out)) && s.ind !== -1) return ['sigRight', 'right'];
+    // Something slower ahead in the same lane: keep a distance
+    const ahead = r.npcs.find(n => { if (n.x === undefined || n.s <= 0 || Math.cos(n.th - s.th) < 0.5) return false; const [f, l] = local(s, n.x, n.y), room = f - CAR.front - 1.5; return room > -1 && Math.abs(l) < 1.8 && room < 3 + s.v * 0.5 + Math.max(0, s.v * s.v - n.now * n.now) / (r.wet ? 3.6 : 6); });
+    if (ahead) { if (still) return ['wait', a ? 'brake' : 'clutch']; return !a && s.v < slowGear && s.clu < 0.7 ? ['clutchBrake', 'clutch'] : ['distance', 'brake']; }
     if (s.v * 3.6 > LIMIT - 1) return ['slow', 'brake'];
     if (dir === 0 && still && p.id !== 'rdEnd') return ['wait', a ? 'brake' : 'clutch'];
   }

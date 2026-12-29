@@ -1,7 +1,8 @@
 // Light, sky and clouds. The sun follows the car, the sky follows the camera.
 import * as T from 'three';
 import { clamp } from '../sim/index.js';
-import { NIGHT, SKY, TIMES, setEvening } from './light.js';
+import { WET } from './rain.js';
+import { NIGHT, SKY, TIMES, lightOf, setEvening } from './light.js';
 
 // Four white heaps with a flat grey foot, painted in one picture
 function clouds(pic) {
@@ -41,13 +42,13 @@ export function addSky({ scene, rnd, pic }) {
     for (const o of [stars, moon]) { o.userData.evening = true; o.visible = false; sky.add(o); }
   }
 
-  function setTime(name) {
-    const t = TIMES[name]; NIGHT.value = name === 'dusk' ? 1 : 0;
+  function setTime(name, wet) {
+    const t = lightOf(name, wet); NIGHT.value = t.dark ? 1 : 0; WET.value = wet ? 1 : 0;
     hemi.color.set(t.hemi[0]); hemi.groundColor.set(t.hemi[1]); hemi.intensity = t.hemi[2]; sun.color.set(t.sun[0]); sun.intensity = t.sun[1]; sunAt.fromArray(t.sun[2]);
     scene.fog.color.set(t.fog[0]); cm.color.set(t.cloud[0]); cm.opacity = t.cloud[1]; scene.environmentIntensity = t.shine;
-    [top, edge, glow].forEach((c, i) => c.set(t.sky[i])); SKY[0].value.copy(top); SKY[1].value.copy(edge); w.set(sunAt.x, 0, sunAt.z).normalize().multiplyScalar(name === 'dusk' ? -1 : 1); /* the last daylight, opposite the moon */ const c = g.attributes.color;
+    [top, edge, glow].forEach((c, i) => c.set(t.sky[i])); SKY[0].value.copy(top); SKY[1].value.copy(edge); w.set(sunAt.x, 0, sunAt.z).normalize().multiplyScalar(t.dark ? -1 : 1); /* the last daylight, opposite the moon */ const c = g.attributes.color;
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const up = clamp(v.y / 700, 0, 1), near = clamp((v.x * w.x + v.z * w.z) / 1500, 0, 1) ** 2; k.copy(edge).lerp(glow, near).lerp(top, up ** (0.6 - 0.05 * near)); c.setXYZ(i, k.r, k.g, k.b); }
-    c.needsUpdate = true; setEvening(scene, name === 'dusk');
+    c.needsUpdate = true; setEvening(scene, !!t.dark); if (wet) for (const o of sky.children) if (o.userData.evening) o.visible = false; // no stars and no moon in the rain
   }
   return { sun, sky, sunAt, setTime };
 }

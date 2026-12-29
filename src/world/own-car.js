@@ -1,5 +1,6 @@
 // The learner's car from the inside. Three cabins share the seats, doors and controls below; the dashboard, wheel and colours come from models.js.
 // Same frame as the body: x forward from the rear axle, y up, z to the right. The driver sits at z = -0.36.
+import { dropsPicture } from './rain.js';
 import * as T from 'three';
 import { makeBody, shapeOf } from './car-body.js';
 import { DIAL, makeDials } from './dials.js';
@@ -125,6 +126,9 @@ export function makeOwnCar({ mat, box, pic }, person, kind = 'hatch') {
   // Wipers: they lie at the foot of the windscreen, and turn in the plane of the glass
   const slant = new T.Vector3(-0.79, 0.493, 0).normalize(), out = new T.Vector3(0.493, 0.79, 0).normalize(), wipers = [-0.6, 0.02].map((z, i) => { const g = new T.Group(), s = shell(); s.add(plain(0.5 - i * 0.04, 0.008, 0.014), 0x0c0d0e, place(0.29, 0, 0)); s.add(plain(0.3, 0.012, 0.01), 0x1d2022, place(0.14, 0.006, 0.008)); g.position.set(2.275 + i * 0.07, 0.985 + lift, z); g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(slant, new T.Vector3().crossVectors(out, slant), out)); const m = new T.Mesh(s.geometry(), shared.dark); g.add(m); car.add(g); return m; });
 
+  // Drops on the windscreen in the rain. The wipers clear them
+  const drops = new T.Mesh(new T.PlaneGeometry(1.5, 0.92), new T.MeshBasicMaterial({ map: dropsPicture(pic), transparent: true, opacity: 0, depthWrite: false })); drops.material.userData.dusk = 0.45; drops.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, 0, 1), slant, new T.Vector3().crossVectors(new T.Vector3(0, 0, 1), slant))); drops.position.set(1.93, 1.215 + lift, 0); drops.renderOrder = 5; drops.visible = false; car.add(drops); let water = 0;
+
   // The people. Each one is joined into a single piece
   const sit = (o, z) => { const p = person({ seated: true, shins: true, ...o }); join(p); p.scale.setScalar(0.8); p.position.set(0.62, 0.05, z); cabin.add(p); return p; };
   const teacher = sit({ shirt: 0xf0b429, skin: 0x5f3d29 }, 0.36), officer = sit({ shirt: 0x24495c, vest: true, cap: 0x24495c, skin: 0x4a2d1d }, 0.36), driver = sit({ shirt: 0xe9e4d8, skin: 0x6d452e }, -0.36), me = makeDriver(cabin);
@@ -147,6 +151,7 @@ export function makeOwnCar({ mat, box, pic }, person, kind = 'hatch') {
     needles[0].rotation.z = (225 - 270 * Math.min(1, s.we * 9.55 / 8000)) * Math.PI / 180; needles[1].rotation.z = (225 - 270 * Math.min(1, Math.abs(s.v) * 3.6 / 160)) * Math.PI / 180;
     if (seen) dials.update({ gear: s.gear, kmh: Math.round(Math.abs(s.v) * 3.6), belt: s.belt, hb: s.hb, on: s.on, lamp: !!s.lamp, wipe: !!s.wipe, haz: !!(s.haz && flash), left: side(1), right: side(-1) });
     swing = s.wipe ? swing + 1 / 60 : swing % 1.3 && swing % 1.3 < 1.27 ? swing + 1 / 60 : 0; const w = 0.5 - 0.5 * Math.cos(swing % 1.3 / 1.3 * 6.2832); wipers.forEach(m => { m.visible = fine || !!swing; m.rotation.z = -1.5 + 1.6 * w; });
+    water = s.wet ? Math.max(0, Math.min(1, water + (s.wipe ? -0.02 : 0.0014))) : 0; drops.visible = !!seen && !!s.wet; drops.material.opacity = 0.3 + 0.65 * water;
     clip.material.color.set(s.belt ? 0x2f8f5b : 0xc8201f); car.wheels.forEach(q2 => { q2.h.visible = !seen; }); car.outside.forEach(m => { m.visible = !seen; }); car.glass.material.opacity = seen ? 0.05 : 0.3;
     driver.visible = !seen; me.group.visible = !!seen; teacher.visible = !exam; officer.visible = !!exam; if (seen) { car.updateWorldMatrix(true, false); me.update(s, { tilt, lever, brake, radius: RADIUS, manual, busy }); }
   }

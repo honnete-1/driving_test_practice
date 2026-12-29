@@ -6,14 +6,17 @@ import { beginSite, siteDemo, siteRules, siteTraffic, stageFor } from './auto.js
 import { COURSE } from './site.js';
 import { COST, STAGES } from './stages.js';
 
+// What comes towards the learner when there is much traffic: kind, speed, and where on its track
+const BUSY = ['moto', 'car', 'moto', 'bus', 'car', 'moto', 'car', 'moto', 'bus'].map((k, i, all) => [k, 7 + (i % 3) * 0.2, (i + 0.5) / all.length]);
 // One attempt at one stage
 export function newRun(id, opt) {
   const st = STAGES[id].site ? stageFor(STAGES[id], opt.auto) : STAGES[id], car = newCar(st.road ? at(ROUTE, 0) : st.site ? at(COURSE, st.from) : st.start);
   if (opt.auto) car.gear = 'P';
   if (opt.belt) car.belt = true;
-  const r = { id, st, car, auto: opt.auto, demo: !!opt.demo, ph: 0, t: 0, faults: [], last: {}, down: new Set(), hold: 0, holdX: null, minX: 0, s: 0, stopped: false, signals: {}, done: false, failed: false, rec: [], recT: 0, pause: 1.2, npcs: [], ped: null, moved: false };
+  car.wet = !!opt.wet; // on a wet road the brakes hold less
+  const r = { id, st, car, auto: opt.auto, demo: !!opt.demo, ph: 0, t: 0, faults: [], last: {}, down: new Set(), hold: 0, holdX: null, minX: 0, s: 0, stopped: false, signals: {}, done: false, failed: false, rec: [], recT: 0, pause: 1.2, npcs: [], ped: null, moved: false, dark: !!opt.dark, wet: !!opt.wet };
   if (st.road) {
-    r.npcs = [['moto', 7, 0.12], ['car', 7.5, 0.45], ['bus', 7, 0.75]].map(([k, v, f]) => ({ t: ONCOMING, s: ONCOMING.len * f, v, k }));
+    r.npcs = (opt.busy ? BUSY : [['moto', 7, 0.12], ['car', 7.5, 0.45], ['bus', 7, 0.75]]).map(([k, v, f]) => ({ t: ONCOMING, s: ONCOMING.len * f, v, k }));
     r.ped = walkTo({ on: false, gone: false }, 7.6);
   }
   if (st.site) beginSite(r, opt);
@@ -73,7 +76,7 @@ function roadRules(r) {
 
 // Teacher drives: same phases, simplified pedals
 function demoDrive(r, dt) {
-  const s = r.car, p = r.st.phases[r.ph]; s.belt = true; s.on = true; s.we = 110 + Math.abs(s.v) * 25;
+  const s = r.car, p = r.st.phases[r.ph]; s.belt = true; s.on = true; s.lamp = r.dark || r.wet; s.wipe = r.wet; s.we = 110 + Math.abs(s.v) * 25;
   if (r.pause > 0 && (r.id !== 'move' || s.v === 0)) { r.pause -= dt; s.v = 0; s.brk = 0.6; s.thr = 0; s.clu = 1; if (p.steer !== undefined) s.steer += clamp(p.steer - s.steer, -1.6 * dt, 1.6 * dt); if (r.pause > 0) return; }
   let want = p.dir * (p.speed || (r.id === 'hill' || r.id === 'move' ? 2 : 1.15));
   if (r.st.road) {
@@ -103,7 +106,7 @@ export function tick(r, dt) {
   if (r.st.road) traffic(r, dt); else if (r.st.site) { const k = siteTraffic(r, dt); if (k) fault(r, k, 60); }
   if (r.demo) demoDrive(r, dt); else physics(s, dt, r.auto);
   if (s.ev.includes('stall')) fault(r, 'stall', 1);
-  if (Math.abs(s.v) > 0.3) { if (!s.belt) fault(r, 'belt', 999); r.moved = true; }
+  if (Math.abs(s.v) > 0.3) { if (!s.belt) fault(r, 'belt', 999); if (r.dark && !s.lamp) fault(r, 'lamp', 999); r.moved = true; }
   POLES[r.id]?.forEach(([x, y], i) => { if (!r.down.has(i) && hits(s, x, y, 0.04)) { r.down.add(i); r.hit = [x, y]; fault(r, 'touch', 0.5); } });
   if (r.st.road) roadRules(r); else if (r.st.site) siteRules(r, dt, (k, gap) => fault(r, k, gap));
   if (r.id === 'hill') {

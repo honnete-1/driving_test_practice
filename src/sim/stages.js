@@ -62,6 +62,6 @@ export const STAGES = {
   ...SITE_STAGES // the automated test
 };
 // Practice values. The police do not publish points per mistake.
-export const COST = { touch: 20, stall: 5, belt: 10, roll: 20, speed: 10, lane: 10, stop: 20, give: 20, ped: 100, crash: 100, wall: 100, signal: 5, time: 10, hold: 5, edge: 20, ...SITE_COST };
+export const COST = { touch: 20, stall: 5, belt: 10, lamp: 10, roll: 20, speed: 10, lane: 10, stop: 20, give: 20, ped: 100, crash: 100, wall: 100, signal: 5, time: 10, hold: 5, edge: 20, ...SITE_COST };
 export const EXAM = ['reverse', 'parking', 'tcross', 'hill', 'road']; // the stages of exam day
 export const ORDER = ['move', ...EXAM];

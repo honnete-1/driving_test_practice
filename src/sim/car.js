@@ -20,7 +20,7 @@ export const setAreaHeight = f => { areaHeight = f; }, setSiteHeight = f => { si
 export const groundAt = (x, y) => (areaHeight && x > 1500 ? areaHeight(x, y) : x < -1500 ? siteHeight(x, y) : y > HILL.y0 - 0.3 && y < HILL.y1 + 0.3 ? hillAt(x) : 0);
 
 export function newCar(p) {
-  return { x: p.x, y: p.y, th: p.th || 0, v: 0, steer: 0, thr: 0, brk: 0, clu: 0, hb: true, gear: 'N', belt: false, on: false, we: 0, ind: 0, haz: false, lamp: false, wipe: false, ev: [] };
+  return { x: p.x, y: p.y, th: p.th || 0, v: 0, steer: 0, thr: 0, brk: 0, clu: 0, hb: true, gear: 'N', belt: false, on: false, we: 0, ind: 0, haz: false, lamp: false, wipe: false, wet: false, ev: [] };
 }
 export const slopeOf = s => (groundAt(s.x + Math.cos(s.th) * CAR.L, s.y + Math.sin(s.th) * CAR.L) - groundAt(s.x, s.y)) / CAR.L;
 
@@ -50,7 +50,7 @@ export function physics(s, dt, auto) {
       } else s.we = 0;
     }
     const F = drive + grav;
-    let stop = 130 + s.brk * 8500 + (s.hb ? 5200 : 0) + (auto && s.gear === 'P' ? 9000 : 0);
+    let stop = 130 + s.brk * (s.wet ? 6000 : 8500) + (s.hb ? 5200 : 0) + (auto && s.gear === 'P' ? 9000 : 0);
     if (Math.abs(s.v) < 0.015 && stop >= Math.abs(F)) { s.v = 0; continue; }
     const dirV = Math.abs(s.v) < 0.015 ? Math.sign(F) : Math.sign(s.v);
     const nv = s.v + (F - dirV * stop - 0.7 * s.v * Math.abs(s.v)) / CAR.mass * h;

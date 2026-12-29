@@ -1,5 +1,5 @@
 // The dashboard, the teacher's box and short messages.
-import { ROUTE, at, clamp, coach } from './sim/index.js';
+import { COURSE, ROUTE, at, clamp, coach } from './sim/index.js';
 import { save, w } from './save.js';
 import { $, S } from './state.js';
 import { beep, say } from './sound.js';
@@ -7,6 +7,7 @@ import { order, sentence } from './areas.js';
 import { icon } from './icons.js';
 import { W3, wheelSpot } from './view.js';
 import { pathOf } from './lesson.js';
+import { panel } from './panel.js';
 
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const GEARS = () => (save.auto ? ['P', 'R', 'N', 'D'] : ['1', '3', '5', 'N', '2', '4', 'R']);
@@ -25,7 +26,7 @@ let put = ''; export function followWheel() { const [x, y, r] = wheelSpot(), key
 export function toast(t, bad) { const q = $('#toast'); q.textContent = t; q.className = 'on' + (bad ? ' bad' : ''); S.toastT = 3.2; if (bad) beep(190, 0.25, 0.1); }
 
 const CTL = { belt: '#belt', engine: '#engine', hand: '#hand', left: '#left', right: '#right', brake: '#brake', gas: '#gas', clutch: '#clutch', wheel: '#wheel' };
-const HINT = { belt: 'B', engine: 'E', hand: 'Space', left: 'Q', right: 'W', brake: '↓', gas: '↑', clutch: 'C', gP: 'P', gD: 'D', gR: 'R', g1: '1', g2: '2' };
+const HINT = { belt: 'B', engine: 'E', hand: 'Space', left: 'Q', right: 'W', brake: '↓', gas: '↑', clutch: 'C', gP: 'P', gD: 'D', gR: 'R', g1: '1', g2: '2', hazard: 'K' };
 let tick = false;
 export function show() {
   const s = S.run.car, r = S.run; $('#kph').textContent = Math.round(Math.abs(s.v) * 3.6); $('#rpm i').style.width = clamp(s.we / 450 * 100, 0, 100) + '%'; $('#rpm').classList.toggle('low', s.on && s.we < 62);
@@ -35,9 +36,9 @@ export function show() {
   document.querySelectorAll('#gears button').forEach(q => q.setAttribute('aria-pressed', q.dataset.gear === s.gear));
   // On a big screen the car's own mirrors are large enough. When reversing, and on small screens, larger pictures help
   $('#mir').hidden = innerWidth > 1000 && innerHeight > 560 && s.gear !== 'R'; { const on = (s.ind !== 0 || s.haz) && S.clock % 0.8 < 0.45; if (on !== tick) { tick = on; beep(on ? 1500 : 1150, 0.018, 0.035); } }
-  const p = r.st.phases[r.ph], told = r.help !== 'watch';
-  if (r.ph !== S.shownPh) { S.shownPh = r.ph; if (told) { const now = sentence(w, p.id, save.area), old = $('#say').textContent; if (now !== old || !r.ph) { $('#say').textContent = now; say(now); } if (r.help === 'guide' && !r.st.road) W3.guide(pathOf(r.id)[r.ph]); } else $('#say').textContent = r.ph === 0 ? (S.exam ? order(w, r.id, save.area) : w.sd[r.id]) : ''; }
-  if (told && r.st.road && Math.abs(r.s - S.trailS) > 2) { S.trailS = r.s; W3.guide(Array.from({ length: 22 }, (_, i) => { const q = at(ROUTE, Math.min(ROUTE.len, r.s + 5 + i * 1.3)); return [q.x, q.y]; })); }
+  panel(r); const p = r.st.phases[r.ph], told = r.help !== 'watch';
+  if (r.ph !== S.shownPh) { S.shownPh = r.ph; if (told) { const now = sentence(w, p.id, save.area), old = $('#say').textContent; if (now !== old || !r.ph) { $('#say').textContent = now; say(now); } if (r.st.site && p.steer === undefined) S.trailS = -99; else if (r.help === 'guide' && !r.st.road) W3.guide(r.st.site ? pathOf('a-' + p.kind, p.id) : pathOf(r.id)[r.ph]); } else $('#say').textContent = r.ph === 0 ? (S.exam ? order(w, r.id, save.area) : w.sd[r.id]) : ''; }
+  const trail = r.st.road ? ROUTE : r.st.site && p.steer === undefined ? COURSE : null; if (told && trail && Math.abs(r.s - S.trailS) > (r.st.site ? 1 : 2)) { S.trailS = r.s; W3.guide(Array.from({ length: 22 }, (_, i) => { const q = at(trail, Math.min(trail.len, r.s + 5 + i * 1.3)); return [q.x, q.y]; })); }
   let key = '', ctl = ''; if (r.help === 'guide') [key, ctl] = coach(r); else if (r.help === 'show') { ctl = r.pause > 0 && p.steer ? 'wheel' : s.brk > 0.1 ? 'brake' : s.thr > 0.1 ? 'gas' : ''; key = ctl === 'wheel' ? (p.steer > 0 ? 'fullLeft' : 'fullRight') : ''; }
   const id = key + ctl; if (id !== S.coachKey) { S.coachKey = id; document.querySelectorAll('.lit').forEach(q => q.classList.remove('lit')); const sel = CTL[ctl] || (ctl ? '#' + ctl : ''); if (sel) $(sel)?.classList.add('lit'); const ks = ctl === 'wheel' ? (key === 'fullLeft' ? '←' : key === 'fullRight' ? '→' : 'X') : HINT[ctl]; $('#do').innerHTML = key ? `<b>${esc(w.co[key])}</b>${ks && !r.demo ? `<kbd>${ks}</kbd>` : ''}` : ''; $('#do').hidden = !key; }
   $('#tell').hidden = !$('#say').textContent && !key;

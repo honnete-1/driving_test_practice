@@ -1,12 +1,10 @@
 // The five lessons, the points table and the lesson order.
-import { corners } from './car.js';
-import { R, BAY, LANE_Y, TBAY, T_Y, REV } from './layout.js';
+import { R, BAY, LANE_Y, TBAY, T_Y, REV, held, parkedIn } from './layout.js';
 import { MARK } from './area.js';
+import { SITE_COST, SITE_STAGES } from './auto.js';
 
 // Each stage: where it starts, and the phases a teacher talks through.
 // dir: 1 forward, -1 reverse, 0 stop. steer: -1 full right, 1 full left.
-export const parkedIn = (s, b) => corners(s).every(([x, y]) => x > b.x0 - 0.03 && x < b.x1 + 0.03 && y > b.y0 - 0.03 && y < b.y1 + 0.03);
-export const held = (s, auto) => s.v === 0 && (s.hb || (auto && s.gear === 'P'));
 const PHI = 0.9;
 export const STAGES = {
   reverse: {
@@ -19,22 +17,22 @@ export const STAGES = {
       { id: 'park1', dir: 1, steer: 0, until: s => s.x > 7.15 },
       { id: 'park2', dir: -1, steer: -1, until: (s, r) => s.th > PHI - (r.demo ? 0 : 0.05 * Math.abs(s.v)) },
       { id: 'park3', dir: -1, steer: 1, until: s => s.th < 0.03 },
-      { id: 'parkStop', dir: 0, steer: 0, until: (s, r) => parkedIn(s, BAY) && held(s, r.auto) },
+      { id: 'parkStop', dir: 0, steer: 0, bay: BAY, until: (s, r) => parkedIn(s, BAY) && held(s, r.auto) },
       { id: 'parkOut', dir: 1, steer: 1, until: s => s.th > 0.8 || s.x > 9 },
       { id: 'parkOut2', dir: 1, steer: -1, until: s => s.x > 9 || s.th < 0.05 },
       { id: 'parkOut3', dir: 1, steer: 0, until: s => s.x > 12 }],
-    again: { from: [1, 2, 3], to: 1, when: s => s.x > 7 && Math.abs(s.th) < 0.12 && s.y > BAY.y1 + 1 }
+    again: { from: ['park2', 'park3', 'parkStop'], to: 'park2', when: s => s.x > 7 && Math.abs(s.th) < 0.12 && s.y > BAY.y1 + 1 }
   },
   tcross: {
     start: { x: -10, y: T_Y, th: 0 }, limit: 120, phases: [
       { id: 't1', dir: 1, steer: 0, until: s => s.x > 9.5 + R - 0.12 },
       { id: 't2', dir: -1, steer: 1, until: s => s.th < -Math.PI / 2 + 0.03 },
       { id: 't3', dir: -1, steer: 0, until: s => s.y > 11.6 },
-      { id: 'tStop', dir: 0, steer: 0, until: (s, r) => parkedIn(s, TBAY) && held(s, r.auto) },
+      { id: 'tStop', dir: 0, steer: 0, bay: TBAY, until: (s, r) => parkedIn(s, TBAY) && held(s, r.auto) },
       { id: 'tOut', dir: 1, steer: 0, until: s => s.y < 7.2 },
       { id: 'tOut2', dir: 1, steer: 1, until: s => s.th > -0.06 },
       { id: 'tOut3', dir: 1, steer: 0, until: s => s.x > 18 }],
-    again: { from: [1, 2, 3], to: 1, when: s => s.x > 12.9 && Math.abs(s.th) < 0.12 && s.y < 5 }
+    again: { from: ['t2', 't3', 'tStop'], to: 't2', when: s => s.x > 12.9 && Math.abs(s.th) < 0.12 && s.y < 5 }
   },
   hill: {
     start: { x: -25, y: 18.5, th: 0 }, limit: 120, phases: [
@@ -53,8 +51,9 @@ export const STAGES = {
       { id: 'rdOut', dir: 1, until: (s, r) => r.s > MARK.out + 6 },
       { id: 'rdBack', dir: 1, until: (s, r) => r.s > MARK.end - 26 },
       { id: 'rdEnd', dir: 0, soft: true, until: (s, r) => r.s > MARK.end - 26 && held(s, r.auto) }]
-  }
+  },
+  ...SITE_STAGES // the automated test
 };
 // Practice values. The police do not publish points per mistake.
-export const COST = { touch: 20, stall: 5, belt: 10, roll: 20, speed: 10, lane: 10, stop: 20, give: 20, ped: 100, crash: 100, wall: 100, signal: 5, time: 10, hold: 5, edge: 20 };
+export const COST = { touch: 20, stall: 5, belt: 10, roll: 20, speed: 10, lane: 10, stop: 20, give: 20, ped: 100, crash: 100, wall: 100, signal: 5, time: 10, hold: 5, edge: 20, ...SITE_COST };
 export const ORDER = ['reverse', 'parking', 'tcross', 'hill', 'road'];

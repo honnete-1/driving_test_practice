@@ -4,6 +4,8 @@ import { save } from './save.js';
 let ac, eng, engG, lp;
 export function wake() { if (ac || !save.sound) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); eng = ac.createOscillator(); const e2 = ac.createOscillator(); eng.type = 'sawtooth'; e2.type = 'triangle'; lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260; engG = ac.createGain(); engG.gain.value = 0; eng.connect(lp); e2.connect(lp); lp.connect(engG); engG.connect(ac.destination); eng.start(); e2.start(); eng.pair = e2; } catch { ac = null; } }
 export function beep(f, d = 0.12, v = 0.07) { if (!ac || !save.sound) return; const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); }
+// The emergency sound of the automated test
+export function alarm() { if (!ac || !save.sound) return; for (let i = 0; i < 4; i++) setTimeout(() => beep(i % 2 ? 760 : 1050, 0.24, 0.22), i * 220); }
 export function say(t) { const sy = window.speechSynthesis; if (!sy) return; try { sy.cancel(); if (!save.sound) return; const u = new SpeechSynthesisUtterance(t), v = sy.getVoices().find(q => q.lang.toLowerCase().startsWith(save.lang)); if (save.lang === 'rw' && !v) return; if (v) u.voice = v; u.lang = save.lang === 'rw' ? 'rw-RW' : 'en-GB'; u.rate = 0.98; sy.speak(u); } catch { /* captions still show */ } }
 export function engine(s) {
   if (!engG) return;

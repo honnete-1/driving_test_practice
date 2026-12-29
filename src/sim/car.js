@@ -15,9 +15,9 @@ export function hillAt(x) {
   return HILL.h * (p < 0.08 ? p * p / 0.16 : p > 0.92 ? 1 - 0.04 - (1 - p) * (1 - p) / 0.16 + 0 : p - 0.04) / 0.96;
 }
 // The real area sits far east of the yard, so one height question serves both. area.js fills this in.
-let areaHeight = null;
-export const setAreaHeight = f => { areaHeight = f; };
-export const groundAt = (x, y) => (areaHeight && x > 1500 ? areaHeight(x, y) : y > HILL.y0 - 0.3 && y < HILL.y1 + 0.3 ? hillAt(x) : 0);
+let areaHeight = null, siteHeight = () => 0; // the automated yard sits far west, site.js gives its height
+export const setAreaHeight = f => { areaHeight = f; }, setSiteHeight = f => { siteHeight = f; };
+export const groundAt = (x, y) => (areaHeight && x > 1500 ? areaHeight(x, y) : x < -1500 ? siteHeight(x, y) : y > HILL.y0 - 0.3 && y < HILL.y1 + 0.3 ? hillAt(x) : 0);
 
 export function newCar(p) {
   return { x: p.x, y: p.y, th: p.th || 0, v: 0, steer: 0, thr: 0, brk: 0, clu: 0, hb: true, gear: 'N', belt: false, on: false, we: 0, ind: 0, haz: false, lamp: false, wipe: false, ev: [] };

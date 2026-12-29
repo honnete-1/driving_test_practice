@@ -1,12 +1,14 @@
 // One attempt at a lesson: traffic, road rules, the teacher's own driving, and the clock.
 import { CAR, HILL, clamp, corners, hits, local, move, newCar, physics } from './car.js';
 import { CLASH, CROSS, CROSSER, MARK, ONCOMING, ROUTE, inBuilding, treesNear } from './area.js';
-import { BAY, LIMIT, POLES, TBAY, at, near } from './layout.js';
-import { COST, STAGES, parkedIn } from './stages.js';
+import { LIMIT, POLES, at, near, parkedIn } from './layout.js';
+import { beginSite, siteDemo, siteRules, siteTraffic, stageFor } from './auto.js';
+import { COURSE } from './site.js';
+import { COST, STAGES } from './stages.js';
 
 // One attempt at one stage
 export function newRun(id, opt) {
-  const st = STAGES[id], car = newCar(st.road ? at(ROUTE, 0) : st.start);
+  const st = STAGES[id].site ? stageFor(STAGES[id], opt.auto) : STAGES[id], car = newCar(st.road ? at(ROUTE, 0) : st.site ? at(COURSE, st.from) : st.start);
   if (opt.auto) car.gear = 'P';
   if (opt.belt) car.belt = true;
   const r = { id, st, car, auto: opt.auto, demo: !!opt.demo, ph: 0, t: 0, faults: [], last: {}, down: new Set(), hold: 0, holdX: null, minX: 0, s: 0, stopped: false, signals: {}, done: false, failed: false, rec: [], recT: 0, pause: 1.2, npcs: [], ped: null, moved: false };
@@ -14,9 +16,10 @@ export function newRun(id, opt) {
     r.npcs = [['moto', 7, 0.12], ['car', 7.5, 0.45], ['bus', 7, 0.75]].map(([k, v, f]) => ({ t: ONCOMING, s: ONCOMING.len * f, v, k }));
     r.ped = walkTo({ on: false, gone: false }, 7.6);
   }
+  if (st.site) beginSite(r, opt);
   return r;
 }
-function fault(r, k, gap = 6) { if (r.demo || (r.last[k] !== undefined && r.t - r.last[k] < gap)) return; r.last[k] = r.t; r.faults.push({ k, t: r.t, x: r.car.x, y: r.car.y }); if (k === 'crash' || k === 'ped' || k === 'wall') r.failed = true; }
+function fault(r, k, gap = 6) { if (r.demo || (r.last[k] !== undefined && r.t - r.last[k] < gap)) return; r.last[k] = r.t; r.faults.push({ k, t: r.t, x: r.car.x, y: r.car.y, kind: r.st.phases[r.ph].kind }); if (k === 'crash' || k === 'ped' || k === 'wall' || k === 'skip') r.failed = true; }
 
 // The pedestrian. k is metres to the right of the middle of the road, seen by the learner.
 function walkTo(p, k) { p.k = k; p.x = CROSS.x + CROSS.r[0] * k; p.y = CROSS.y + CROSS.r[1] * k; p.th = Math.atan2(-CROSS.r[1], -CROSS.r[0]); return p; }
@@ -85,8 +88,9 @@ function demoDrive(r, dt) {
     for (const n of r.npcs) { if (n.x === undefined || n.s <= 0 || Math.cos(n.th - s.th) < 0.5) continue; const [f, l] = local(s, n.x, n.y); if (f > 3 && f < 34 && Math.abs(l) < 1.7) want = Math.min(want, Math.max(0, n.now + (f - 11) * 0.4)); } // keep a safe distance
     if (p.id === 'rdEnd' && want < 0.5) want = 0;
     s.ind = r.s < 14 ? 1 : (r.s > MARK.stop - 30 && r.s < MARK.stop + 12) || (!MARK.ring && r.s > MARK.sig && r.s < MARK.out + 6) || p.id === 'rdOut' || p.id === 'rdEnd' ? -1 : 0;
-  } else s.steer += clamp(p.steer - s.steer, -1.6 * dt, 1.6 * dt);
-  const dv = clamp(want - s.v, -3.2 * dt, 1.5 * dt * (p.dir < 0 ? 1 : 1)); s.v += dv; if (Math.abs(s.v) < 0.03 && want === 0) s.v = 0;
+  } else if (r.st.site) { const w = siteDemo(r, dt); if (w === null) s.steer += clamp(p.steer - s.steer, -1.6 * dt, 1.6 * dt); else want = w; }
+  else s.steer += clamp(p.steer - s.steer, -1.6 * dt, 1.6 * dt);
+  const dv = clamp(want - s.v, (p.id === 'aBrake2' ? -6 : -3.2) * dt, 1.5 * dt * (p.dir < 0 ? 1 : 1)); s.v += dv; if (Math.abs(s.v) < 0.03 && want === 0) s.v = 0;
   s.thr = dv > 0.001 && p.dir > 0 || dv < -0.001 && p.dir < 0 && want < 0 ? 0.35 : 0; s.brk = Math.abs(want) < Math.abs(s.v) - 0.02 || want === 0 ? 0.5 : 0;
   s.clu = Math.abs(s.v) < 0.8 ? 0.5 : 0; s.hb = want === 0 && s.v === 0;
   s.gear = r.auto ? (want === 0 && s.v === 0 ? 'P' : p.dir < 0 ? 'R' : 'D') : p.dir < 0 ? 'R' : want === 0 && s.v === 0 ? 'N' : s.v > 5.5 ? '2' : '1';
@@ -96,12 +100,12 @@ function demoDrive(r, dt) {
 export function tick(r, dt) {
   if (r.done || r.failed) return;
   const s = r.car; r.t += dt; s.ev.length = 0;
-  if (r.st.road) traffic(r, dt);
+  if (r.st.road) traffic(r, dt); else if (r.st.site) { const k = siteTraffic(r, dt); if (k) fault(r, k, 60); }
   if (r.demo) demoDrive(r, dt); else physics(s, dt, r.auto);
   if (s.ev.includes('stall')) fault(r, 'stall', 1);
   if (Math.abs(s.v) > 0.3) { if (!s.belt) fault(r, 'belt', 999); r.moved = true; }
-  POLES[r.id].forEach(([x, y], i) => { if (!r.down.has(i) && hits(s, x, y, 0.04)) { r.down.add(i); r.hit = [x, y]; fault(r, 'touch', 0.5); } });
-  if (r.st.road) roadRules(r);
+  POLES[r.id]?.forEach(([x, y], i) => { if (!r.down.has(i) && hits(s, x, y, 0.04)) { r.down.add(i); r.hit = [x, y]; fault(r, 'touch', 0.5); } });
+  if (r.st.road) roadRules(r); else if (r.st.site) siteRules(r, dt, (k, gap) => fault(r, k, gap));
   if (r.id === 'hill') {
     if (r.ph === 1) {
       if (s.v === 0 && s.x > -9.5 && s.x < -4.5) { r.hold += dt; r.holdX = s.x; r.minX = s.x; } else if (r.hold < 3) r.hold = 0;
@@ -110,11 +114,12 @@ export function tick(r, dt) {
     if ((s.y < HILL.y0 + CAR.half - 0.1 || s.y > HILL.y1 - CAR.half + 0.1) && s.x > HILL.a) { fault(r, 'edge', 4); s.y = clamp(s.y, HILL.y0 + CAR.half, HILL.y1 - CAR.half); }
   }
   if (r.t > r.st.limit) fault(r, 'time', 9999);
-  const ag = r.st.again; if (ag && ag.from.includes(r.ph) && r.ph !== ag.to && ag.when(s)) r.ph = ag.to;
+  const all = r.st.phases, index = id => all.findIndex(p => p.id === id);
+  for (const ag of [r.st.again || []].flat()) if (ag.from.includes(all[r.ph].id) && all[r.ph].id !== ag.to && ag.when(s)) r.ph = index(ag.to);
   // If the car is already parked properly, the order of the moves does not matter
-  const pk = r.st.phases.findIndex(p => p.id === 'parkStop' || p.id === 'tStop');
-  if (pk > 0 && r.ph < pk && parkedIn(s, r.id === 'parking' ? BAY : TBAY) && s.v === 0) r.ph = pk;
-  if (r.st.phases[r.ph].until(s, r)) { r.ph++; if (!r.st.road) r.pause = 1.5; r.said = false; if (r.ph >= r.st.phases.length) { r.ph--; r.done = true; } }
+  const pk = all.findIndex((p, i) => p.bay && i > r.ph && i <= r.ph + 3);
+  if (pk > 0 && parkedIn(s, all[pk].bay) && s.v === 0) r.ph = pk;
+  if (all[r.ph].until(s, r)) { r.ph++; if (!r.st.road) r.pause = r.st.site && all[r.ph]?.steer === undefined ? 0 : 1.5; r.said = false; if (r.ph >= r.st.phases.length) { r.ph--; r.done = true; } }
   r.recT -= dt; if (r.recT <= 0) { r.recT = 0.1; r.rec.push([s.x, s.y, s.th, s.steer]); }
 }
 export const scoreOf = f => Math.max(0, 100 - f.reduce((a, q) => a + COST[q.k], 0));

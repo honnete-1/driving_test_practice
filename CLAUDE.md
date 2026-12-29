@@ -11,7 +11,7 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 ## Run
 - `npm install` once on each computer (Node 20.19+ or 22.12+)
 - `npm start` then open http://localhost:5173. Changes show at once.
-- `npm test` drives every lesson without graphics, and the circulation lesson in all six areas. It must pass before any task is called done. The tests run side by side (about 20 seconds). One area alone: `node tests/area.test.js remera`.
+- `npm test` drives every lesson without graphics, and the circulation lesson in all six areas. It must pass before any task is called done. The tests run side by side (about 30 seconds). One area alone: `node tests/area.test.js remera`.
 - `npm run build-area -- kcc` makes the real roads and hills again from open map data, into `public/areas/kcc.bin`. The areas are `kcc`, `downtown`, `nyamirambo`, `kimironko`, `remera` and `nyabugogo`. Add `--fresh` to download the maps again (about 2 minutes). Only needed when `tools/` changes.
 - `npm run print-questions` writes `print/questions.pdf`, the theory questions and the signs of the study lesson on paper for an instructor to mark. It needs Edge or Chrome. The folder `print/` is not in git: make it again after changing a question.
 - `npm run build` makes the small version to put online, in `dist/`. `npm run preview` shows it on http://localhost:4173.
@@ -21,8 +21,9 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 |---|---|
 | `index.html`, `src/styles.css` | Page and styles |
 | `src/main.js` | Main loop, and `window.app` for tests |
-| `src/sim/` | No drawing, also runs in Node. `car` physics, `layout` yard, `area` the real roads and their heights, `stages` lessons and points, `run` one attempt, `coach` next instruction |
-| `src/strings.js` | Every word on screen, `en` and `rw` |
+| `src/sim/` | No drawing, also runs in Node. `car` physics, `layout` yard, `area` the real roads and their heights, `stages` lessons and points, `run` one attempt, `coach` next instruction, `site` the automated yard, `auto` its stages, sensors, teacher and instructions |
+| `src/strings.js`, `src/strings-auto.js` | Every word on screen, `en` and `rw`. The second file has the words of the automated test |
+| `src/panel.js` | The screen in the car of the automated test: points, time and nine pictures |
 | `src/state.js`, `src/save.js` | What is happening now (`S`), and what the device remembers |
 | `src/home.js`, `src/lesson.js`, `src/results.js` | Home screen, starting a lesson, result cards and exam day |
 | `src/hud.js`, `src/controls.js`, `src/sound.js` | Dashboard, inputs, sound |
@@ -33,7 +34,7 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/quality.js` | What Low, Medium and High mean, in one table |
 | `src/areas.js` | The six parts of Kigali, and the words that change with each: turn left, go ahead, turn right |
 | `src/roads.js` | Fetches the roads of the chosen area while the learner is on the home screen |
-| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers for the road and the yard, `landmarks` the Convention Centre, hotel, fountain and parked cars, `horizon` the real mountains far away, `fences` garden walls and hedges, `places` the stadiums, arena, markets, mosque, tower and bus parks of the other areas, `crowd` people on the pavements, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there |
+| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers for the road and the yard, `landmarks` the Convention Centre, hotel, fountain and parked cars, `horizon` the real mountains far away, `fences` garden walls and hedges, `places` the stadiums, arena, markets, mosque, tower and bus parks of the other areas, `crowd` people on the pavements, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there, `site` the automated yard, `grass` blades of grass around the car, `surface` asphalt, paving and the map of where grass may grow |
 | `tools/print-questions.mjs` | Makes the review sheets. The list of open points on page 2 is written there: keep it the same as `docs/TEST-RULES.md` |
 | `tools/build-area.mjs`, `tools/buildings.mjs`, `tools/street.mjs`, `tools/horizon.mjs`, `tools/areas/*.json` | Makes an area file. The route, the practice stop, the crossing, the green signs, the landmarks and the Convention Centre grounds are set in the json file |
 
@@ -62,6 +63,12 @@ Things that are easy to get wrong:
 - The mountains hang on the sky and are drawn first, so they never hide anything. Everything still in the yard is joined into one shape in `src/world/index.js`: a yard part that must move later has to be kept out of it.
 - Garden walls, hedges and landmarks are solid, like buildings. `inBuilding` answers for all of them.
 - Things on layer 1 are not drawn in the mirrors. Use it for what is too small or too far to see there.
+- The automated yard sits 3,000 m west of the practice yard (`SITE_X`) and is drawn the first time it is needed. The hills and houses stand around both yards: `round` in `src/world/index.js` moves with the learner. `r.st.site` is true there.
+- A phase of the automated test with `steer` is a manoeuvre with full lock. Without `steer`, the car follows `COURSE`. Phases with `only` are left out for the other kind of gearbox. The points in `SITE_COST` are practice values.
+- `r.rang` (emergency sound) and `r.told` (go on) are set by the simulation once and cleared by `src/panel.js`.
+- Grass never grows where `coverMap` says 0. When something new is put on the ground of an area, add it there.
+- A two-sided picture that can be seen through needs `forceSinglePass`, or its back looks like its front.
+- Pages opened by tests may load a second copy of a module when Vite adds `?t=` to its name. Take the name from `performance.getEntriesByType('resource')`.
 - `window.app` is there for browser tests: `app.start('parking','guide')`, `app.step(1/60, false)`, `app.openTour()`.
 
 ## Rules

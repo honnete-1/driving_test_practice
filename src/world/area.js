@@ -12,17 +12,17 @@ import { addFences } from './fences.js';
 import { addCrowd } from './crowd.js';
 import { signMaker } from './signs.js';
 import { canopy } from './terrain.js';
-import { MIRROR, useSky } from './light.js';
+import { coverMap, grain as speckle, paving, tarMaterial } from './surface.js';
+import { makeGrass } from './grass.js';
 
-const TILE = 256, WALK = 0.12, DROP = 0.07; // pavement height, and how far the grass sits below the road edge
+const TURF = new T.Color(0x6aa23f), TILE = 256, WALK = 0.12, DROP = 0.07; // pavement height, and how far the grass sits below the road edge
 
 export function addArea(kit) {
   const { scene, pic } = kit, { head, d, x0, y0, size } = AREA, group = new T.Group(), N = head.n, C = head.cell, tiles = size / TILE;
   const land = new T.Group(); land.position.set(x0, 0, -y0); group.add(land); // inside this group, positions count from the south-west corner
   const h = (x, y) => groundAt(x + x0, y + y0);
 
-  // Soft speckle, so near ground does not look like plastic
-  const grain = (n, lo, hi, blot) => { const t = pic(n, n, (c, W) => { const im = c.createImageData(W, W); let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < W * W; i++) { const v = lo + (hi - lo) * rnd(); im.data.set([v, v, v, 255], i * 4); } c.putImageData(im, 0, 0); for (let i = 0; i < blot; i++) { const x = rnd() * W, y = rnd() * W, r = W / 12 + rnd() * W / 5, tone = rnd() < 0.5 ? '0,0,0' : '255,255,255', o = 0.03 + rnd() * 0.05; for (const a of [-W, 0, W]) for (const b of [-W, 0, W]) { const g = c.createRadialGradient(x + a, y + b, 0, x + a, y + b, r); g.addColorStop(0, `rgba(${tone},${o})`); g.addColorStop(1, `rgba(${tone},0)`); c.fillStyle = g; c.fillRect(0, 0, W, W); } } }); t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+  const grain = (...o) => speckle(pic, ...o);
   const paint = (o, near, more) => new T.MeshLambertMaterial({ ...o, polygonOffset: near > 0, polygonOffsetFactor: -near / 2, polygonOffsetUnits: -near * 8, ...more });
 
   // Draws a mesh tile by tile. All tiles share the same points.
@@ -71,19 +71,15 @@ export function addArea(kit) {
   }
 
   // Roads and pavements, lying on the same triangles as the hills
-  const asphalt = grain(512, 214, 250, 34); asphalt.anisotropy = 8; const tar = paint({ color: 0x54575b, map: asphalt }, 1);
-  // Worn asphalt: broad paler and darker patches, and a soft shine of the sky when you look along the road
-  tar.onBeforeCompile = s => { useSky(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + MIRROR).replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 0.62 + 0.5 * texture2D(map, vMapUv * 0.083).g * texture2D(map, vMapUv * 0.27 + 0.37).g;').replace('#include <opaque_fragment>', '{ float graze; vec3 seen = mirrored(normalize(normal), normalize(vViewPosition), graze); outgoingLight = mix(outgoingLight, seen * 0.7, 0.34 * graze); }\n#include <opaque_fragment>'); };
+  const tar = tarMaterial(pic, 0x65635f, { polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -8 });
   const flat = (name, material, order, up, scale, small) => {
     const v = d[name + 'V'], n = v.length / 2, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const x = v[i * 2] / head.step, y = v[i * 2 + 1] / head.step; pos.set([x, h(x, y) + up, -y], i * 3); nor.set(normalAt(x, y), i * 3); }
     lay(pos, d[name + 'I'], nor, material, order, { uv: uvOf(pos, scale) }, small);
   };
   flat('dirt', paint({ color: 0xb06a42, map: grain(256, 190, 255, 50) }, 1), -29, 0, 7);
-  flat('asphalt', tar, -28, 0, 5);
-  // Small paving bricks, laid in rows
-  const brick = pic(256, 256, (c, W) => { let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; c.fillStyle = '#94705c'; c.fillRect(0, 0, W, W); for (let r = 0; r < 16; r++) for (let q = -1; q < 8; q++) { const t = 0.9 + rnd() * 0.2; c.fillStyle = `rgb(${166 * t},${103 * t},${81 * t})`; c.fillRect(q * 32 + (r % 2) * 16 + 1, r * 16 + 1, 30, 14); } }); brick.wrapS = brick.wrapT = T.RepeatWrapping; brick.anisotropy = 8;
-  flat('walk', paint({ color: 0xffffff, map: brick }, 1), -27, WALK, 1.7);
+  flat('asphalt', tar, -28, 0, 4);
+  flat('walk', paint({ color: 0xffffff, map: paving(pic) }, 1), -27, WALK, 3.4); // small bricks, laid in rows
   flat('grass', paint({ color: 0x6aa23f, map: grain(256, 200, 255, 30) }, 1), -27, WALK, 4, true);
   flat('bed', paint({ color: 0x55703a, map: grain(256, 150, 255, 90) }, 1), -27, WALK - 0.02, 2, true);
   { // Where the pavement ends at grass: a plain low edge
@@ -121,9 +117,13 @@ export function addArea(kit) {
   const put = (s, name, side = 3.1) => { const q = at(ROUTE, s), x = q.x + Math.sin(q.th) * side, y = q.y - Math.cos(q.th) * side, face = q.th - Math.PI / 2; boards.post(x, y, 2.4); boards.board(x, y, face, boards.cell(name, 256, 256, S[name]), 0.8, 0.8, 2.15, 0.05, false); boards.board(x, y, face, boards.cell('practice', 256, 128, plate), 0.8, 0.4, 1.57); };
   put(22, 'limit'); put(MARK.stop + 0.6, 'stop', 3.4); put(MARK.stop + 40, 'limit'); put(MARK.zebra + 1, 'zebra'); if (MARK.ring) put(MARK.give - 26, 'ring'); put(MARK.give, 'give', 3.4); put(MARK.out + 45, 'limit');
   addPlates(boards, txt); addGuides(boards, txt, s => at(ROUTE, s)); boards.finish(group);
-  const plants = addPlants(kit, group), lamps = addLamps(kit, group), crowd = addCrowd(group);
-  let detail = Infinity, far = 1700; group.reach = level => { detail = level.detail; far = level.far + 60; plants.reach(level); lamps.reach(level); crowd.reach(level); };
-  group.follow = (x, y) => { plants.follow(x, y); lamps.follow(x, y); crowd.follow(x, y); houses.follow(x, y, far); const see = Math.min(detail, 700); marks.follow(x, y, see); places.follow(x, y, see); fences.follow(x, y, see); const u = x - x0, v = y0 - y; for (const { m, b } of fine) m.visible = Math.hypot(Math.max(b.min.x - u, 0, u - b.max.x), Math.max(b.min.z - v, 0, v - b.max.z)) < detail; };
+  // Where grass may grow, and its real blades around the car
+  const cover = coverMap(size, 2); { const step = head.step; cover.triangles(d.grassV, d.grassI, step, 1); for (const n of ['asphalt', 'walk', 'bed', 'dirt']) cover.triangles(d[n + 'V'], d[n + 'I'], step, 0); for (const { p, near } of AREA.buildings) if (near) cover.fill(p.map(([x, y]) => [x - x0, y - y0]), 0); for (const l of head.landmarks) if (l.p) cover.fill(l.p.map(([x, y]) => [x - head.x0, y - head.y0]), 0); }
+  const isLawn = (x, y) => lawn && x > lawn[0] && x < lawn[2] && y > lawn[1] && y < lawn[3], kindAt = (x, y) => { const c = cover.at(x - x0, y - y0); return c === 2 && isLawn(x - x0 + head.x0, y - y0 + head.y0) ? 1 : c; };
+  const grass = makeGrass(group, { kindAt, colour: (x, y) => cover.at(x - x0, y - y0) === 1 ? TURF : colour(x - x0 + head.x0, y - y0 + head.y0), height: (x, y) => groundAt(x, y) + (cover.at(x - x0, y - y0) === 1 ? WALK : -DROP) });
+  const plants = addPlants(kit, group, kindAt), lamps = addLamps(kit, group), crowd = addCrowd(group);
+  let detail = Infinity, far = 1700; group.reach = level => { detail = level.detail; far = level.far + 60; plants.reach(level); grass.reach(level); lamps.reach(level); crowd.reach(level); };
+  group.follow = (x, y) => { plants.follow(x, y); grass.follow(x, y); lamps.follow(x, y); crowd.follow(x, y); houses.follow(x, y, far); const see = Math.min(detail, 700); marks.follow(x, y, see); places.follow(x, y, see); fences.follow(x, y, see); const u = x - x0, v = y0 - y; for (const { m, b } of fine) m.visible = Math.hypot(Math.max(b.min.x - u, 0, u - b.max.x), Math.max(b.min.z - v, 0, v - b.max.z)) < detail; };
   scene.add(group);
   return group;
 }

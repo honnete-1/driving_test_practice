@@ -13,6 +13,7 @@ export const ICON = {
   back: { d: 'M4.5 13a7.5 7.5 0 1 0 2.5-6.5M7 2.5v4.5h4.5' },
   names: { d: 'M8.5 9a3.600 3.600 0 1 1 5.5 3c-1.5 1-2 1.600-2 3M12 18v.6M12 1.5a10.5 10.5 0 1 0 .1 0z' },
   battery: { d: 'M2.5 8h19v11h-19zM5.5 8V5h3.5v3M15 8V5h3.5v3M5.5 13.5h4M14.5 13.5h4M16.5 11.5v4' },
+  'k-start': { d: 'M5 21.5V3M5 4h13l-3.5 4 3.5 4H5' }, 'k-slope': { d: 'M2 19h20L15 7h-3zM12 7 2 19' }, 'k-zigzag': { d: 'M4 21 18 16 6 11l12-5-4-3.5' }, 'k-ring': { d: 'M12 4.500a7.5 7.5 0 1 0 7.3 9.200M19.3 13.700l-3.3-1M19.3 13.700l1.5-3.200M12 10.500a1.5 1.5 0 1 0 .1 0z' }, 'k-park': { d: 'M8 21V3.500h5.500a5 5 0 0 1 0 10H8' }, 'k-brake': { d: 'M12 3.500a8.5 8.5 0 1 0 .1 0zM12 7.500v5.500M12 16v.5' }, 'k-tee': { d: 'M3 5.500h18M12 5.500V21' }, 'k-gear': { d: 'M5 4v16M12 4v16M19 4v8M5 12h14' }, 'k-finish': { d: 'M5 21.500V3M5 4h14v9H5M9.7 4v9M14.3 4v9M5 8.500h14' },
   oil: { d: 'M2 9h5l3 3h5l6-3-4 9H7V9M10.5 12V8.5h4M21.5 13v2' }
 };
 export const icon = k => { const { d, fill } = ICON[k]; return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}/></svg>`; };

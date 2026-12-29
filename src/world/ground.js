@@ -2,10 +2,20 @@
 import * as T from 'three';
 import { BAY, HILL, REV, TBAY, hillAt } from '../sim/index.js';
 import { land } from './terrain.js';
+import { makeGrass } from './grass.js';
+import { grain, paving, tarMaterial } from './surface.js';
 
-export function addGround({ scene, mat, box }) {
+// Real blades of grass on both sides of the road around the yard
+export function addLawns({ scene }) {
+  const group = new T.Group(), GREEN = new T.Color(0x67a03f), WILD = new T.Color(0x648a45); scene.add(group);
+  const kindAt = (x, y) => { const a = Math.abs(x), b = Math.abs(y); if (a < 44.8 && b < 26.8 || a < 69 && b < 51 && !(a < 55.2 && b < 37.2) || Math.hypot(x - 62, y - 44) < 17.4 || (a > 55 && y > 37 && y < 51) || (x > 55 && x < 69 && y > 37)) return 0; return a < 55.2 && b < 37.2 ? 1 : 2; };
+  return { group, ...makeGrass(group, { kindAt, colour: (x, y) => kindAt(x, y) === 1 ? GREEN : WILD, height: land }) };
+}
+
+export function addGround({ scene, mat, box, pic }) {
   // Flat layers are painted in order without depth, so lines never flicker
-  let layer = -29; const flat = (shape, color, o = {}) => { const g = new T.ShapeGeometry(shape, 16); g.rotateX(-Math.PI / 2); const m = new T.Mesh(g, mat(color, { depthWrite: false, transparent: false, ...o })); m.renderOrder = layer += 0.02; m.receiveShadow = true; scene.add(m); return m; };
+  const real = {}, look = (c, make) => real[c] ||= Object.assign(make(), { depthWrite: false }), speck = c => () => new T.MeshLambertMaterial({ color: c, map: grain(pic, 256, 196, 255, 60) }), special = c => c === 0x55585c ? look(c, () => tarMaterial(pic, 0x65635f)) : c === 0x6a6c6e ? look(c, () => tarMaterial(pic, 0x7a7770)) : c === 0xb9a48c ? look(c, () => new T.MeshLambertMaterial({ map: paving(pic) })) : [0x648a45, 0xa9643e, 0x5d9440].includes(c) ? look(c, speck(c)) : null;
+  let layer = -29; const flat = (shape, color) => { const g = new T.ShapeGeometry(shape, 16), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, uv.getY(i) / 4); g.rotateX(-Math.PI / 2); const m = new T.Mesh(g, special(color) || mat(color, { depthWrite: false, transparent: false })); m.renderOrder = layer += 0.02; m.receiveShadow = true; scene.add(m); return m; };
   const rect = (x0, y0, x1, y1) => { const s = new T.Shape(); s.moveTo(x0, y0); s.lineTo(x1, y0); s.lineTo(x1, y1); s.lineTo(x0, y1); s.closePath(); return s; };
   const rrect = (a, b, r, S = T.Shape) => { const s = new S(); s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, 1.5 * Math.PI); return s; };
   const disc = (x, y, r) => { const s = new T.Shape(); s.absarc(x, y, r, 0, 6.2832); return s; };

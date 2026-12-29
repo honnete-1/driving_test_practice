@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { AREAS } from '../src/areas.js';
 
-const jobs = [['lessons'], ...Object.keys(AREAS).map(a => ['area', a]), ['car'], ['looks'], ['theory']], started = Date.now(); let failed = 0;
+const jobs = [['lessons'], ...Object.keys(AREAS).map(a => ['area', a]), ['site', 'manual'], ['site', 'automatic'], ['site', 'mistakes'], ['car'], ['looks'], ['theory']], started = Date.now(); let failed = 0;
 async function worker() {
   for (let job; (job = jobs.shift());) await new Promise(done => {
     const [name, ...more] = job; let out = ''; const p = spawn(process.execPath, [`tests/${name}.test.js`, ...more]); p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; });

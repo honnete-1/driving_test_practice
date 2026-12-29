@@ -34,6 +34,8 @@ Pass mark 80%. Total time 12 min 34 s. Passing leads to a road test.
 | Emergency braking | Stop within 2 s of the sound, hazard lights, drive on, 5 s in all |
 | Finish | Right indicator on |
 
+The police video [16] shows this order: Start, Slope, Zigzag, Roundabout 1, Parallel parking, Emergency braking, Roundabout 2, T-course, Roundabout 3, Gear, Finish. The learner starts with 100 points, every mistake takes points away, and below 80 is a fail. The screen in the car shows the points, the total time, the stage with its own time, and nine pictures: green is done, red is now, blue is to come. It has a button for Kinyarwanda. Motorcycles have their own course, which we have not built.
+
 Also: belt on, 20 km/h limit in the yard, do not stall. Skipping a course fails the test.
 On the road, these fail the test: belt worn badly, speeding, ignoring signs, police or the examiner, an accident, or going the wrong way for more than 150 m.
 
@@ -80,6 +82,9 @@ Checked on 27 and 28 December 2026.
 - [ ] What automatic candidates do at Busanza's slope and gear stages.
 
 ## Our practice values, NOT official
+
+The automated yard (`src/sim/site.js`, `src/sim/auto.js`) is not a copy of Busanza. These are ours: every size and distance, the shape of the zigzag, the slope (1.7 m high), the places of the signs, the seconds we allow for the third roundabout (30 more, because the way to it is long), the 2 seconds of standing still before the signal comes, and the other car on the roundabout. The points for each mistake are ours too: 20 for no stop on the slope, rolling back or not giving way, 5 for forgotten signals, hazard lights and a stalled engine, 10 for most others. Leaving the course costs all 100. In automatic cars we leave out the stop on the slope and the gear change, because of source [7]. The police have not confirmed that for Busanza. The road test after the yard is our circulation lesson, with 80 as a practice mark.
+
 The `COST` table, the 80 pass mark in exam day, the yard sizes (`BAY`, `TBAY`, `REV`, `HILL`), the 2-minute limit on every yard lesson, the 40 km/h road and the stage order.
 
 There are six circulation routes on real streets: Convention Centre (KG 644 Street), Downtown, Nyamirambo, Kimironko, Remera and Nyabugogo. We chose the routes ourselves: they are not routes of the police exam. We do not know which signs really stand on them. Who has to give way at the last junction in Nyamirambo, Kimironko and Nyabugogo is our practice choice too. On KG 644 Street, the map shows no STOP sign, no give-way sign and no speed limit. The STOP sign and line, the crossing with its sign, the give-way and roundabout signs and the 40 km/h signs are ours. Each one carries an "IMYITOZO / PRACTICE" plate. The demand to signal right before the STOP line is also our practice value. The lanes and widths are estimates where the map gives none. Hitting a building or a tree ends the lesson and takes 100 points: that is our practice value too.
@@ -102,6 +107,7 @@ Green direction signs: white letters on dark green follow the Rwanda Standards B
 13. https://www.minijust.gov.rw/fileadmin/user_upload/Minijust/Official_gazettes_2/____2026_Igazeti_ya_Leta/______WERURWE-March-Mars/OG_n___Special_of_10.03.2026__Ikoreshwa_ry_umuhanda.pdf
 14. https://imbere.rw/wp-content/uploads/2022/12/Igazeti-yo-muri-2015-pdf.pdf
 15. https://www.riigiteataja.ee/aktilisa/2310/5202/2003/1968AA1.pdf (English text of the UN convention, on the Estonian law website)
+16. https://www.youtube.com/watch?v=lG41g4VFWmg (video of the Rwanda National Police about the automated test, 7 May 2024, watched on 29 December 2026)
 
 On 27 December 2026 the address of source 9 no longer worked. Source 13 is the same gazette.
 

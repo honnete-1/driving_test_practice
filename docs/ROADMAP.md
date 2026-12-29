@@ -19,6 +19,7 @@ The goal is one small area at the level of `VISUAL-TARGET.md`, not the whole cit
 - [x] Make it look like the photos of Kigali: the Convention Centre and its grounds, the real mountains on the horizon, trees, walls, sky, and the hills around the exam yard.
 - [x] Five more areas, as Honnete asked: Downtown, Nyamirambo, Kimironko, Remera and Nyabugogo, with a choice on the home screen.
 - [x] More realistic: deep blue evening with stars and a moon, lit windows and shops, glass that mirrors the sky, smoother asphalt, worn kerbs, long-leaved plants, thicker palms, people on the pavements.
+- [x] Greener and more natural, as Honnete asked with Slow Roads as the example: real blades of grass that move in the wind, wild flowers, bushes, small woods, full trees with branches and shade, asphalt with small stones, bricks of the right size, stronger sunlight.
 - [ ] Someone who knows these streets drives all six areas and says what is wrong: turns, directions of traffic, landmarks.
 - [ ] Drive it on a real mid-range Android phone. Not done yet: all speeds so far are from one computer.
 
@@ -53,8 +54,10 @@ Can be done before step 2 if measurements are late.
 Done when: an instructor has approved every question in both languages.
 
 ## Step 4. Exam day by site
-- [ ] Choose a site: ordinary format or Busanza format
-- [ ] Add start signal, zigzag, gear course, emergency braking and finish, using `TEST-RULES.md`
+- [x] Two exams on the home screen: the ordinary one with an officer, and the automated one in the style of Busanza
+- [x] Add start signal, zigzag, gear course, emergency braking and finish, using `TEST-RULES.md`. Each of the nine stages can be trained alone, then the whole course
+- [ ] Ask the police for the points per mistake, and what automatic candidates do on the slope and the gear course
+- [ ] Someone who took the test at Busanza drives our course and says what is different
 - [ ] Waiting area where the learner's name is called
 
 Done when: recent candidates from each format say it feels like their exam.

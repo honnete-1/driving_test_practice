@@ -32,6 +32,8 @@ Add a line for everything that is not our own work. Read the licence at its sour
 - Read on 26 December 2026: openstreetmap.org/copyright, the OpenStreetMap Foundation attribution guidelines, the Overture attribution page, both Google Open Buildings pages, and the ESA licence for COP-DEM-GLO-30-F. We did not read the full legal text of the ODbL.
 
 ## Visual reference only
+The police video about the automated test (https://www.youtube.com/watch?v=lG41g4VFWmg) showed us the order of the stages and what the screen in the car tells. Slow Roads (https://slowroads.io, CC BY-NC-ND) showed how rich grass, trees and light can look. **Nothing from either is in this project**: no picture, sound, model or code. The police logo and name are not in the yard.
+
 Photos of Kigali that we looked at on Wikimedia Commons on 28 December 2026. **No photo is in the game or in this project.** We looked at the shapes, colours and plants, then drew everything ourselves. The main ones:
   - [An aerial of Kigali Convention Center on June 19, 2019. Photo by Emmanuel Kwizera](https://commons.wikimedia.org/wiki/File:An_aerial_of_Kigali_Convention_Center_on_June_19,_2019._Photo_by_Emmanuel_Kwizera.jpg), Emmanuelkwizera, CC BY-SA 4.0
   - [Kigali convention centre](https://commons.wikimedia.org/wiki/File:Kigali_convention_centre.jpg), Schlawgclart, CC0

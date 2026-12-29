@@ -1,9 +1,9 @@
 // The teacher's next instruction.
 import { CAR, slopeOf } from './car.js';
 import { MARK } from './area.js';
-import { BAY, LIMIT, TBAY } from './layout.js';
+import { siteCoach } from './auto.js';
+import { LIMIT, parkedIn } from './layout.js';
 import { inRing } from './run.js';
-import { parkedIn } from './stages.js';
 
 // What the hands and feet should do next, worked out from the state of the car
 export function coach(r) {
@@ -27,11 +27,12 @@ export function coach(r) {
     if (s.v * 3.6 > LIMIT - 1) return ['slow', 'brake'];
     if (dir === 0 && still && p.id !== 'rdEnd') return ['wait', a ? 'brake' : 'clutch'];
   }
+  if (r.st.site) { const q = siteCoach(r); if (q) return q; }
   if (dir === 0) {
     if (!still) return !a && Math.abs(s.v) < slowGear && s.clu < 0.7 ? ['clutchBrake', 'clutch'] : ['brake', 'brake'];
     if (!s.hb && !(a && s.gear === 'P')) return ['handOn', 'hand'];
-    if ((p.id === 'parkStop' && !parkedIn(s, BAY)) || (p.id === 'tStop' && !parkedIn(s, TBAY))) return ['notIn', ''];
-    return r.id === 'hill' ? ['holdOn', 'hand'] : ['ok', ''];
+    if (p.bay && !parkedIn(s, p.bay)) return ['notIn', ''];
+    return r.id === 'hill' || p.id === 'aHold' ? ['holdOn', 'hand'] : ['ok', ''];
   }
   const ok = dir > 0 ? (a ? ['D'] : s.v < 2.2 ? ['1'] : ['1', '2', '3', '4', '5']) : ['R'];
   if (!ok.includes(s.gear)) {

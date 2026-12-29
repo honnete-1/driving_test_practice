@@ -4,7 +4,7 @@ import { groundAt } from '../sim/index.js';
 
 // sky: straight up, at the horizon, and at the horizon where the sun is. sun: colour, strength, and where it stands seen from the car (x east, up, z south)
 export const TIMES = {
-  day: { sky: [0x2c74c0, 0xcfe0ea, 0xd8e6ee], hemi: [0xdcefff, 0x7d6a4a, 1.7], sun: [0xfff0d2, 2.6, [28, 52, 30]], fog: [0xb3c4d4, 260, 3400], cloud: [0xffffff, 1], shine: 0.75, exposure: 0.92 },
+  day: { sky: [0x2c74c0, 0xcfe0ea, 0xd8e6ee], hemi: [0xd2e6ff, 0x7d6a4a, 1.45], sun: [0xffedcb, 3.15, [30, 46, 32]], fog: [0xb7c9da, 160, 2900], cloud: [0xffffff, 1], shine: 0.75, exposure: 0.92 },
   dusk: { sky: [0x0d1f52, 0x4a62a0, 0xa07f8c], hemi: [0xb0bbdc, 0x5c5650, 1.35], sun: [0xc3cff5, 0.95, [-46, 34, 24]], fog: [0x33457a, 170, 2700], cloud: [0x5d6da0, 0.6], shine: 0.4, exposure: 1.15 }
 };
 export const NIGHT = { value: 0 }; // 1 at dusk. The window pictures read it directly

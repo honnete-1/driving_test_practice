@@ -1,5 +1,5 @@
 // The home screen.
-import { ORDER } from './sim/index.js';
+import { ORDER, TRAINING } from './sim/index.js';
 import { keep, save, setLang, w } from './save.js';
 import { $, S } from './state.js';
 import { wake } from './sound.js';
@@ -16,6 +16,7 @@ import { LESSONS } from './theory/study.js';
 import { TOPICS } from './theory/topics.js';
 import { picture } from './theory/pictures.js';
 import { CARS } from './world/models.js';
+import { icon } from './icons.js';
 
 const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${esc(w[name])}">${opts.map(([v, t]) => `<button data-${name}="${v}" aria-pressed="${v === cur}">${esc(t)}</button>`).join('')}</div>`;
 export function home() {
@@ -33,6 +34,8 @@ export function home() {
     <h2>${esc(w.areaH)}</h2><div class="areas" role="group" aria-label="${esc(w.areaH)}">${Object.keys(AREAS).map(k => `<button data-area="${k}" aria-pressed="${k === save.area}"><b>${esc(w.areas[k][0])}</b><span>${esc(w.areas[k][1])}</span></button>`).join('')}</div><p class="note">${esc(w.areaN)}</p>
     <h2>${esc(w.lessons)}</h2><ol class="less">${ORDER.map(id => { const b = save.best[k + id], off = id === 'hill' && save.auto; return `<li><button data-go="${id}"><b>${esc(w.st[id])}</b><span>${esc(off ? w.notAuto : id === 'road' ? `${w.sd[id]}: ${w.areas[save.area][0]}` : w.sd[id])}</span>${b !== undefined ? `<em class="${b >= 80 ? 'ok' : ''}">${b >= 80 ? '✓ ' : ''}${b}</em>` : ''}</button></li>`; }).join('')}</ol>
     <button class="exam" data-exam="1"><b>${esc(w.exam)}</b><span>${esc(w.examN)}</span></button>
+    <h2>${esc(w.autoH)}</h2><p class="note">${esc(w.autoN)}</p><ol class="auto">${TRAINING.map(id => { const b = save.best[k + id], off = save.auto && (id === 'a-slope' || id === 'a-gear'); return `<li><button data-go="${id}"${off ? ' disabled' : ''}>${icon('k-' + id.slice(2))}<b>${esc(w.st[id])}</b><span>${esc(off ? w.autoSkip : w.sd[id])}</span>${b !== undefined ? `<em class="${b >= 80 ? 'ok' : ''}">${b}</em>` : ''}</button></li>`; }).join('')}</ol>
+    <button class="exam plain" data-go="auto"><b>${esc(w.st.auto)}</b><span>${esc(w.sd.auto)}</span></button><button class="exam" data-exam="auto"><b>${esc(w.autoExam)}</b><span>${esc(w.autoExamN)}</span></button>
     <h2>${esc(w.sites)}</h2><table><thead><tr><th>${esc(w.site)}</th><th>${esc(w.carq)}</th><th>${esc(w.price)}</th></tr></thead><tbody>${[['Busanza', '55,000'], ['Gahanga', '10,000'], ['Nyarugenge', '10,000'], ['Musanze', '10,000']].map(([a, b]) => `<tr><td>${a}</td><td>${esc(w.bothT)}</td><td>Rwf ${b}</td></tr>`).join('')}</tbody></table>
     <p class="note">${esc(w.busN)}</p><p class="note">${esc(w.sitesN)} <a href="https://support.irembo.gov.rw/en/support/solutions/articles/47001234811-how-to-register-for-the-definitive-driving-test" target="_blank" rel="noopener">Irembo</a></p>
     <details><summary>${esc(w.keys)}</summary><dl>${w.keyList.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></details>
@@ -43,6 +46,6 @@ export function home() {
 $('#home').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset; wake();
   if (d.lang) { setLang(d.lang); hud(); } else if (d.gearbox) save.auto = d.gearbox === 'a'; else if (d.help) save.help = d.help; else if (d.car) { save.car = d.car; W3.setCar(d.car); } else if (d.area) { save.area = d.area; fetchRoads().catch(() => { /* asked again when the lesson starts */ }); } else if (d.know) return openTour(true); else if (d.time) { save.time = d.time; setLight(d.time); } else if (d.gfx) { save.gfx = d.gfx; setGraphics(d.gfx); }
-  else if (d.go) return start(d.go, save.help); else if (d.exam) return papers(); else if (d.quiz) return openQuiz(d.quiz); else if (d.study) return openStudy(d.study);
+  else if (d.go) return start(d.go, save.help); else if (d.exam) return papers(false, d.exam === 'auto'); else if (d.quiz) return openQuiz(d.quiz); else if (d.study) return openStudy(d.study);
   keep(); const y = $('#home').scrollTop, sel = d.lang ? `[data-lang="${d.lang}"]` : d.gearbox ? `[data-gearbox="${d.gearbox}"]` : d.help ? `[data-help="${d.help}"]` : d.car ? `[data-car="${d.car}"]` : d.area ? `[data-area="${d.area}"]` : d.time ? `[data-time="${d.time}"]` : `[data-gfx="${d.gfx}"]`; home(); $('#home').scrollTop = y; $('#home').querySelector(sel)?.focus();
 });

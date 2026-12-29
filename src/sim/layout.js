@@ -1,5 +1,5 @@
 // Where things are in the yard: bays and poles. Also the tools for following a line. Sizes are practice values, not official.
-import { CAR, clamp } from './car.js';
+import { CAR, clamp, corners } from './car.js';
 
 // Yard furniture
 export const R = CAR.L / Math.tan(CAR.maxSteer);
@@ -29,3 +29,8 @@ export function near(t, x, y, from = 0, to = 1e9) {
   return { s, d: best };
 }
 export const LIMIT = 40;
+// Is the whole car inside a bay? And is it held still by the handbrake, or by P?
+export const parkedIn = (s, b) => corners(s).every(([x, y]) => x > b.x0 - 0.03 && x < b.x1 + 0.03 && y > b.y0 - 0.03 && y < b.y1 + 0.03);
+export const held = (s, auto) => s.v === 0 && (s.hb || (auto && s.gear === 'P'));
+// Has the car left a bay again?
+export const isOut = (s, b) => corners(s).filter(([x, y]) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1).length < 2;

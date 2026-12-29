@@ -48,5 +48,7 @@ export function addCity(kit) {
   { // At dusk: the small lights of the houses on the hills
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(bulbs, 3)); const p = new T.Points(g, new T.PointsMaterial({ color: 0xffd894, size: 3.2, sizeAttenuation: false, fog: false })); p.userData.evening = true; p.visible = false; scene.add(p);
   }
-  const g = new T.Group(); scene.add(g); return forest(kit, g, trees, land);
+  // Trees close to the practice yard belong to it. The others also stand around the automated yard
+  const g = new T.Group(), inner = new T.Group(), close = t => Math.abs(t.x) < 71 && Math.abs(t.y) < 50; scene.add(g, inner); const far = forest(kit, g, trees.filter(t => !close(t)), land), here = forest(kit, inner, trees.filter(close), land);
+  return { inner, reach(q) { far.reach(q); here.reach(q); }, follow(x, y, yard) { far.follow(x, y); if (yard) here.follow(x, y); } };
 }

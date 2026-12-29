@@ -1,4 +1,6 @@
 // All words in both languages. To correct the Kinyarwanda, edit the "rw" side only.
+import { addAuto } from './strings-auto.js';
+
 export const WORDS = {
   en: {
     title: 'Practise the Kigali driving test', sub: 'A teacher sits beside you, shows you each move, then lets you drive alone.',
@@ -9,7 +11,7 @@ export const WORDS = {
     gfx: 'Graphics', low: 'Low', medium: 'Medium', high: 'High', gfxN: 'Low is best for phones. High needs a strong computer. If the game is slow, it goes one step down by itself.', slow: 'Your device was slow. Graphics are now:',
     lessons: 'Choose a lesson', exam: 'Exam day', examN: 'An officer, all stages, no help', begin: 'Start', notAuto: 'Not in the automatic exam', passed: 'Passed alone', best: 'Best',
     sites: 'Where you can take the test', sitesN: 'Irembo, updated 7 October 2026. Automatic tests are held only at these four sites. Check the slot and price on Irembo before you pay.', site: 'Test site', price: 'Category B price', carq: 'Car types', bothT: 'Manual, automatic',
-    busN: 'At Busanza the price includes the car. It also has stages this demo does not have yet: zigzag, gear change and emergency braking.', sample: 'Practice yard, not a copy of a real one. Not an official police service. Scores are practice estimates.',
+    busN: 'At Busanza the price includes the car. You can practise a test in that style above.', sample: 'Practice yard, not a copy of a real one. Not an official police service. Scores are practice estimates.',
     keys: 'Keyboard', keyList: [['↑ ↓', 'gas, brake'], ['← →', 'steering'], ['C', 'clutch (hold)'], ['F', 'clutch at biting point'], ['1 to 5, N R', 'gears'], ['P D N R', 'automatic'], ['Space', 'handbrake'], ['B', 'belt'], ['E', 'engine'], ['Q W', 'left, right signal'], ['L O K H', 'lights, wipers, hazard lights, horn'], ['X', 'straighten wheel'], ['V', 'change view'], ['Z', 'look back']],
     st: { reverse: 'Reverse between cones', parking: 'Parking', tcross: 'T-cross', hill: 'Démarrage (hill start)', road: 'Circulation' },
     sd: { reverse: 'Go back in a straight line', parking: 'Reverse into a roadside space', tcross: 'Reverse into the T and leave', hill: 'Stop uphill, then go without rolling', road: 'Drive on the road with traffic' },
@@ -70,7 +72,7 @@ export const WORDS = {
     gfx: 'Ubwiza bw’amashusho', low: 'Buke', medium: 'Buringaniye', high: 'Bwinshi', gfxN: 'Buke ni bwo bwiza kuri telefone. Bwinshi busaba mudasobwa ikomeye. Iyo umukino ugenda buhoro, wigabanyiriza urwego rumwe.', slow: 'Igikoresho cyawe cyagendaga buhoro. Ubwiza bw’amashusho ubu ni:',
     lessons: 'Hitamo isomo', exam: 'Umunsi w’ikizamini', examN: 'Umupolisi, ibyiciro byose, nta bufasha', begin: 'Tangira', notAuto: 'Ntirimo mu kizamini cya otomatike', passed: 'Waratsinze wenyine', best: 'Amanota meza',
     sites: 'Aho wakorera ikizamini', sitesN: 'Irembo, byavuguruwe ku wa 7 Ukwakira 2026. Ikizamini cya otomatike gikorerwa aha hantu hane gusa. Banza urebe umwanya n’igiciro ku Irembo mbere yo kwishyura.', site: 'Aho bikorerwa', price: 'Igiciro, icyiciro B', carq: 'Ubwoko bw’imodoka', bothT: 'Manuwali, otomatike',
-    busN: 'I Busanza igiciro kirimo n’imodoka. Hari n’ibyiciro bitaragera muri iyi porogaramu: zigzag, guhindura vitesi no gufata feri mu buryo butunguranye.', sample: 'Iki ni ikibuga cyo kwitorezaho, si kopi y’ikibuga nyacyo. Si serivisi ya Polisi. Amanota ni ayo kwitoza gusa.',
+    busN: 'I Busanza igiciro kirimo n’imodoka. Ushobora kwitoza ikizamini nk’icyo hejuru aha.', sample: 'Iki ni ikibuga cyo kwitorezaho, si kopi y’ikibuga nyacyo. Si serivisi ya Polisi. Amanota ni ayo kwitoza gusa.',
     keys: 'Clavier', keyList: [['↑ ↓', 'umuriro, feri'], ['← →', 'volant'], ['C', 'ambureyaje (komeza ukande)'], ['F', 'ambureyaje hagati'], ['1–5, N R', 'vitesi'], ['P D N R', 'otomatike'], ['Space', 'feri y’intoki'], ['B', 'umukandara'], ['E', 'moteri'], ['Q W', 'kilinyota ibumoso, iburyo'], ['L O K H', 'amatara, ibihanagura ikirahure, gutabaza, ihoni'], ['X', 'kugorora volant'], ['V', 'guhindura uko ureba'], ['Z', 'kureba inyuma']],
     st: { reverse: 'Gusubira inyuma hagati ya cones', parking: 'Parikingi', tcross: 'T-cross', hill: 'Demaraje (ahazamuka)', road: 'Sirikirasiyo' },
     sd: { reverse: 'Subira inyuma ugororotse', parking: 'Injira muri parikingi usubira inyuma', tcross: 'Injira muri T usubira inyuma, usohoke', hill: 'Hagarara ahazamuka, uhaguruke udasubiye inyuma', road: 'Twara mu muhanda urimo ibindi binyabiziga' },
@@ -126,3 +128,4 @@ export const WORDS = {
     roadN: 'Sirikirasiyo ikorerwa mu mihanda, ku misozi no hagati y’inzu nyazo mu bice bitandatu bya Kigali. Sitade, amasoko, umusigiti, umunara wo mu mujyi na bisi ni twe twabishushanyije aho biri koko. Amabara, amadirishya, ibisenge n’uburebure bwa zimwe mu nzu ni twe twabigereranyije. Amazina y’imihanda n’ibiti bike biva ku ikarita. Ibindi biti, amatara yo ku muhanda, indabo, amabara yo ku nkengero z’umuhanda, ibyapa by’amazina y’imihanda n’ibyapa by’icyatsi ni twe twabyongeyeho. Ibyapa byose, umurongo wa STOP n’aho abanyamaguru bambukira ni twe twabishyizeho kugira ngo witoze. Umuhanda nyawo ushobora kuba utandukanye.', mapN: 'Ikarita, inzu n’ubutumburuke'
   }
 };
+addAuto(WORDS);

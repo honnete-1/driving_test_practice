@@ -29,11 +29,13 @@ There is no single "latest exam" to copy: police say the computer draws 20 quest
 ## Part 2: driving practice (first version built)
 Manual or automatic, with a teacher in the passenger seat. Three levels: Show me, Guide me, Drive alone.
 Built: reverse between cones, parking, T-cross, démarrage, circulation. Circulation can be driven in six real parts of Kigali: Convention Centre, Downtown, Nyamirambo, Kimironko, Remera and Nyabugogo. Automatic learners skip démarrage.
-Missing: "know the car" and "move and stop" lessons, zigzag, gear course, emergency braking.
+Also built: training for the automated test in the style of Busanza, with nine stages that can be practised alone: start, slope, zigzag, roundabout, parallel parking, emergency braking, T-course, gear change and finish.
+Missing: a "move and stop" lesson, and the motorcycle course.
 
 ## Part 3: exam day (first version built)
 The learner shows papers, meets the officer, fastens the belt, does every stage without hints, then sees mistakes and practises the weak stage.
-Missing: a waiting area where their name is called, choosing the test site, and the Busanza format.
+Missing: a waiting area where their name is called, and choosing the test site.
+The automated exam day: the whole course with sensors and a screen that counts down from 100, then the road.
 
 ## Success
 The share of learners who pass the real exam at the first attempt.

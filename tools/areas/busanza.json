@@ -1,0 +1,90 @@
+{
+ "name": "busanza",
+ "title": "Busanza: KK 20 Avenue beside the automated test centre, and KK 23 Street",
+ "about": "x is metres east and y metres north of 'origin'. Points in 'via' only choose which real streets to follow. 'back' moves a mark back along the route (minus: forward).",
+ "origin": [-2.0005, 30.145],
+ "corner": [-500, -540],
+ "laneOffset": 1.9,
+ "calmRoads": 8,
+ "ring": false,
+ "buildingHeights": {
+  "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/19dcc_2023_06_30/tile_C85_VVcqEDs.tif",
+  "zone": 35,
+  "x": 843000,
+  "y": 9787816,
+  "size": 12500
+ },
+ "eye": [0, 0],
+ "downtown": [-1.9442, 30.06],
+ "sites": [
+  {
+   "osm": "w1222024547",
+   "kind": "testyard",
+   "height": 0,
+   "p": [
+    [-149.3, -190],
+    [-140, -189.1],
+    [-111.7, -161],
+    [-98.1, -154.1],
+    [-61.6, -181],
+    [-35.2, -132.1],
+    [7.8, 13.6],
+    [-31.8, 37.6],
+    [-125.3, 52.1],
+    [-159.3, 50.7],
+    [-170, -53.6],
+    [-168.7, -92]
+   ]
+  }
+ ],
+ "landmarks": [],
+ "guides": [
+  { "mark": "stop", "after": -48, "lines": [["right", "KK 20 Ave"]] },
+  { "mark": "give", "after": -62, "lines": [["ahead", "KK 20 Ave"], ["right", "KK 23 St"]] },
+  { "mark": "out", "after": 50, "lines": [["ahead", "KK 23 St"]] }
+ ],
+ "tracks": {
+  "route": {
+   "via": [
+    [180, -496],
+    [-120, -338],
+    [20, 20],
+    [140, -150]
+   ],
+   "from": 255,
+   "to": 0
+  },
+  "oncoming": {
+   "via": [
+    [120, 390],
+    [20, 20],
+    [-168, -452]
+   ]
+  },
+  "crosser": {
+   "via": [
+    [-265, 63],
+    [20, 20],
+    [140, -150]
+   ]
+  }
+ },
+ "marks": {
+  "stop": {
+   "at": [-120, -338],
+   "back": 7
+  },
+  "zebra": {
+   "at": [-120, -338],
+   "back": -150
+  },
+  "give": {
+   "at": [20, 20],
+   "back": 7
+  },
+  "out": {
+   "at": [20, 20],
+   "back": -12
+  }
+ }
+}

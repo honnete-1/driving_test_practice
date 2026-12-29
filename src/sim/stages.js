@@ -59,6 +59,7 @@ export const STAGES = {
       { id: 'rdBack', dir: 1, until: (s, r) => r.s > MARK.end - 26 },
       { id: 'rdEnd', dir: 0, soft: true, until: (s, r) => r.s > MARK.end - 26 && held(s, r.auto) }]
   },
+  free: { limit: Infinity, road: true, free: true, phases: [{ id: 'free', dir: 1, until: () => false }] }, // any road of the chosen area, no route and no points
   ...SITE_STAGES // the automated test
 };
 // Practice values. The police do not publish points per mistake.

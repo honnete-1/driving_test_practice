@@ -1,7 +1,7 @@
 // Big places in the other parts of Kigali: stadiums, the arena, markets, a mosque, the city tower and the bus parks.
 // Outlines are from the map (tools/areas). Shapes, heights and colours are ours: they show what kind of place it is, not every detail. No company name is shown.
 import * as T from 'three';
-import { AREA, groundAt } from '../sim/index.js';
+import { AREA, groundAt, inBuilding } from '../sim/index.js';
 import { canvas, flats, glowing, seeded } from './landmarks.js';
 import { WARM, WHITE, dimmed, glows } from './light.js';
 import { place, shell } from './mesh.js';
@@ -85,7 +85,17 @@ function buses(group, list, east) {
   const o = new T.InstancedMesh(g.geometry(), plain(0xffffff, { vertexColors: true }), n), M = new T.Matrix4(), c = new T.Color(), PAINT = [0xf4f4f0, 0xf4f4f0, 0xeef1f3, 0xf2d24a, 0x9fc6e4, 0xe9e5d8, 0xd6e6d2]; list.forEach(([x, y, th, k], i) => { o.setMatrixAt(i, M.makeRotationY(th).setPosition(x + east, groundAt(x + east, y) + 0.02, -y)); o.setColorAt(i, c.set(PAINT[k % PAINT.length])); }); o.computeBoundingSphere(); o.castShadow = true; group.add(o); return o;
 }
 
-const DRAW = { stadium, football, arena, hall2: hall, market, mosque, citytower: tower };
+// The ground of the automated test centre in Busanza: only its outline is from the map. The fence, the lines and the cones are ours. No police name or logo
+function testyard(group, { p }) {
+  const fence = shell(), paint = flats(), white = 0xe8e6df, up = (x, y, h) => groundAt(x, y) + h;
+  p.forEach((a, i) => { const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 3)), th = Math.atan2(b[1] - a[1], b[0] - a[0]); for (let k = 0; k < n; k++) { const x = a[0] + (b[0] - a[0]) * (k + 0.5) / n, y = a[1] + (b[1] - a[1]) * (k + 0.5) / n, w = l / n; fence.add(new T.BoxGeometry(w, 1.3, 0.2), white, place(x, up(x, y, 0.25), -y, 0, th)); for (const h of [1.25, 1.6, 1.95]) fence.add(new T.BoxGeometry(w, 0.05, 0.05), 0x2f5f8f, place(x, up(x, y, h), -y, 0, th)); fence.add(new T.BoxGeometry(0.09, 1.2, 0.09), 0x2f5f8f, place(a[0] + (b[0] - a[0]) * k / n, up(x, y, 1.45), -(a[1] + (b[1] - a[1]) * k / n), 0, th)); } });
+  // A lane that follows the fence inside, with a broken white line, and a row of cones
+  const lane = scale(p, middle(p), 0.84); lane.forEach((a, i) => { const b = lane[(i + 1) % lane.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l; for (let s = 1; s + 3 < l; s += 6) { const q = [[s, -0.07], [s + 3, -0.07], [s + 3, 0.07], [s, 0.07]].map(([u, v]) => { const x = a[0] + ux * u - uy * v, y = a[1] + uy * u + ux * v; return [x, y, up(x, y, 0.05)]; }); if (!q.some(([x, y]) => inBuilding(x, y))) paint.face(q, [[0, 0], [1, 0], [1, 1], [0, 1]]); } });
+  const m = middle(p); for (let i = -5; i <= 5; i++) for (const o of [-1.6, 1.6]) { const x = m[0] + o, y = m[1] + i * 3; if (!inBuilding(x, y)) { fence.add(new T.ConeGeometry(0.2, 0.7, 8), 0xe8651e, place(x, up(x, y, 0.36), -y)); fence.add(new T.BoxGeometry(0.42, 0.04, 0.42), 0x26292b, place(x, up(x, y, 0.03), -y)); } }
+  group.add(new T.Mesh(fence.geometry(), plain(0xffffff, { vertexColors: true })), paint.mesh(plain(0xf2f2ec, both)));
+}
+
+const DRAW = { testyard, stadium, football, arena, hall2: hall, market, mosque, citytower: tower };
 export function addPlaces({ pic }, group) {
   const { head } = AREA, east = AREA.x0 - head.x0, lit = glows(pic), move = [];
   for (const l of head.landmarks) { if (DRAW[l.kind]) DRAW[l.kind](group, { ...l, p: l.p.map(([x, y]) => [x + east, y]) }, lit); if (l.buses) { const o = buses(group, l.buses, east); if (o) move.push(o); } }

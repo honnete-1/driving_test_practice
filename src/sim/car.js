@@ -1,5 +1,7 @@
 // Car size, physics and the ground it drives on. No drawing here, so it also runs in Node.
 // Plan coordinates in metres: x east, y north. The car's position is its rear axle.
+import { YARD } from './yard-sizes.js';
+
 export const CAR = { L: 2.5, front: 3.3, rear: -0.75, half: 0.85, mass: 1050, wheel: 0.29, maxSteer: 0.61 };
 const RATIO = { R: -14, N: 0, 1: 14.5, 2: 8, 3: 5.3, 4: 4, 5: 3.2 };
 const G = 9.81;
@@ -7,7 +9,7 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
 // Hill used for the démarrage stage
-export const HILL = { y0: 16, y1: 21, a: -14, b: 4, c: 10, d: 26, h: 2.2 };
+export const HILL = YARD.hill;
 export function hillAt(x) {
   if (x < HILL.a || x > HILL.d) return 0;
   const up = clamp((x - HILL.a) / (HILL.b - HILL.a), 0, 1), dn = clamp((HILL.d - x) / (HILL.d - HILL.c), 0, 1);

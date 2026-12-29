@@ -6,6 +6,7 @@ import { beep, wake } from './sound.js';
 import { W3, chase, rings } from './view.js';
 import { GEARS, soundName, toast, viewName } from './hud.js';
 import { home } from './home.js';
+import { start } from './lesson.js';
 import { finish, finishAgain } from './results.js';
 import { openTour } from './tour.js';
 
@@ -31,7 +32,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (KEY[e.code]) input[KEY[e.code]] = 0; });
 addEventListener('blur', () => { for (const k of Object.values(KEY)) input[k] = 0; input.gasP = input.brkP = null; });
 $('#dock').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.gear) shift(b.dataset.gear); else act(b.id); if (e.detail) b.blur(); });
-$('#names').onclick = () => openTour(false); $('#quit').onclick = home; $('#view').onclick = nextView; $('#skip').onclick = () => { if (S.mode === 'replay') { S.mode = 'done'; S.replay = null; rings([]); W3.guide(null); finishAgain(); } else finish(); };
+$('#names').onclick = () => openTour(false); $('#quit').onclick = home; $('#view').onclick = nextView; $('#skip').onclick = () => { if (S.mode === 'replay') { S.mode = 'done'; S.replay = null; rings([]); W3.guide(null); finishAgain(); } else if (S.run?.st.free) start('free', S.run.help); else finish(); };
 $('#sound').onclick = () => { save.sound = !save.sound; keep(); wake(); soundName(); if (!save.sound && window.speechSynthesis) speechSynthesis.cancel(); };
 const pedal = (id, key, sticky) => { const p = $(id), set = e => { const b = p.getBoundingClientRect(); input[key] = clamp((e.clientY - b.top) / b.height * 1.25 - 0.08, 0, 1); }; p.addEventListener('pointerdown', e => { p.setPointerCapture(e.pointerId); set(e); e.preventDefault(); }); p.addEventListener('pointermove', e => { if (p.hasPointerCapture(e.pointerId)) set(e); }); const up = () => { if (!sticky) input[key] = null; }; p.addEventListener('pointerup', up); p.addEventListener('pointercancel', up); };
 pedal('#gas', 'gasP'); pedal('#brake', 'brkP'); pedal('#clutch', 'cluP', true);

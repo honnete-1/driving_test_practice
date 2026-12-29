@@ -11,9 +11,9 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 ## Run
 - `npm install` once on each computer (Node 20.19+ or 22.12+)
 - `npm start` then open http://localhost:5173. Changes show at once.
-- `npm test` drives every lesson without graphics, and the circulation lesson in all six areas. It must pass before any task is called done. The tests run side by side (about 30 seconds). One area alone: `node tests/area.test.js remera`.
+- `npm test` drives every lesson without graphics, and the circulation lesson in all seven areas. It must pass before any task is called done. The tests run side by side (about 30 seconds). One area alone: `node tests/area.test.js remera`.
 - On a computer with little free memory: `AT_ONCE=2 npm test` runs two tests at a time.
-- `npm run build-area -- kcc` makes the real roads and hills again from open map data, into `public/areas/kcc.bin`. The areas are `kcc`, `downtown`, `nyamirambo`, `kimironko`, `remera` and `nyabugogo`. Add `--fresh` to download the maps again (about 2 minutes). Only needed when `tools/` changes.
+- `npm run build-area -- kcc` makes the real roads and hills again from open map data, into `public/areas/kcc.bin`. The areas are `kcc`, `downtown`, `nyamirambo`, `kimironko`, `remera`, `nyabugogo` and `busanza`. Add `--fresh` to download the maps again (about 2 minutes). Only needed when `tools/` changes.
 - `npm run print-questions` writes `print/questions.pdf`, the theory questions and the signs of the study lesson on paper for an instructor to mark. It needs Edge or Chrome. The folder `print/` is not in git: make it again after changing a question.
 - `npm run build` makes the small version to put online, in `dist/`, with `sw.js` so that it also opens without internet. `npm run preview` shows it on http://localhost:4173.
 
@@ -37,7 +37,7 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/icons.js` | Pictures for the buttons and the warning lamps |
 | `src/view.js` | Renderer, cameras, mirrors, changing the graphics level and the time of day |
 | `src/quality.js` | What Low, Medium and High mean, in one table |
-| `src/areas.js` | The six parts of Kigali, and the words that change with each: turn left, go ahead, turn right |
+| `src/areas.js` | The seven parts of Kigali, and the words that change with each: turn left, go ahead, turn right |
 | `src/roads.js` | Fetches the roads of the chosen area while the learner is on the home screen |
 | `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers for the road and the yard, `landmarks` the Convention Centre, hotel, fountain and parked cars, `horizon` the real mountains far away, `fences` garden walls and hedges, `places` the stadiums, arena, markets, mosque, tower and bus parks of the other areas, `crowd` people on the pavements, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there, `site` the automated yard, `grass` blades of grass around the car, `rain` the rain and the drops on the glass, `surface` asphalt, paving and the map of where grass may grow |
 | `tools/print-questions.mjs` | Makes the review sheets. The list of open points on page 2 is written there: keep it the same as `docs/TEST-RULES.md` |
@@ -51,7 +51,7 @@ Things that are easy to get wrong:
 - Each stage is a list of `phases`. The teacher's demo, the guide line and the cues all use the same list, so change it in one place.
 - The real area sits 3,000 m east of the yard (`AREA_X`) in the same coordinates. `groundAt(x, y)` gives the height of both, and the car, the traffic and the drawing all use it.
 - `ROUTE`, `MARK` and `CROSS` are empty until `loadArea()` has run. Tests load the file themselves. They change when the learner chooses another area: read them each time.
-- Three areas have a roundabout (`MARK.ring` is true): kcc, downtown, remera. In Nyamirambo, Kimironko and Nyabugogo the map shows none near the route, so the learner gives way at a real junction and turns right. Never write "roundabout" in a text of the circulation lesson without checking `MARK.ring`; use `sentence()` and `order()` from `src/areas.js`.
+- Three areas have a roundabout (`MARK.ring` is true): kcc, downtown, remera. In Nyamirambo, Kimironko, Nyabugogo and Busanza the map shows none near the route, so the learner gives way at a real junction and turns right. Never write "roundabout" in a text of the circulation lesson without checking `MARK.ring`; use `sentence()` and `order()` from `src/areas.js`.
 - When an area changes, `addArea()` throws the old one away, also its materials. A material that every area shares needs `userData.keep = true`.
 - Numbers in the area files wrap round: kerbs and surfaces are 0 to 65,535. A point just outside the map must be moved to the edge first.
 - The world's parts share one seeded random list, so changing the build order in `src/world/index.js` changes the city.
@@ -78,7 +78,9 @@ Things that are easy to get wrong:
 
 - `ORDER` is every yard lesson, `EXAM` only those of exam day. "Move and stop" is in the first, not in the second.
 - `save.time` is day, dusk or night, `save.rain` and `save.busy` are on or off. A lesson gets them as `dark`, `wet` and `busy`. Rain makes the brakes weaker, so the teacher and the cues brake earlier: test a change of the car or the route with all three on.
-- In busy traffic `r.ped` is used a second time, for somebody who crosses without a crossing. Take the place to stop from `pedLine(r)`, not from `MARK.zebra`.
+- Sizes of the practice yard are only in `src/sim/yard-sizes.js`.
+- Where two tracks cross, the distances at which one vehicle waits for the other must not overlap (`CLASH` in `run.js`), or both wait for ever.
+- In busy traffic motos have `wild`: they come to the middle line (`n.off`) on straight road only. In busy traffic `r.ped` is used a second time, for somebody who crosses without a crossing. Take the place to stop from `pedLine(r)`, not from `MARK.zebra`.
 - The service worker runs only in the built version. The privacy page must stay true: change it when the app starts to keep or send something.
 
 ## Rules

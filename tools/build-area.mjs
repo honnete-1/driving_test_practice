@@ -20,6 +20,7 @@ const [X0, Y0] = conf.corner, FX0 = X0 - FAR * (FN - SIZE / FAR) / 2, FY0 = Y0 -
 const inPoly = (p, x, y) => { let k = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) k = !k; return k; };
 const toEdge = (p, x, y) => { let d = 1e9; p.forEach((a, i) => { const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (l * l))); d = Math.min(d, Math.hypot(a[0] + (b[0] - a[0]) * t - x, a[1] + (b[1] - a[1]) * t - y)); }); return d; };
 const SITES = conf.sites || []; // places we draw by hand: stadiums, markets, bus parks
+const FLAT = ['buspark', 'testyard']; // asphalt on the ground as it is, not a building
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
 // ---------- 1. Download (kept in data/raw, outside git)
@@ -61,7 +62,7 @@ function open(x, y, from = bare) {
 }
 
 // The ground of a stadium, a market or a bus park is level in real life, but the satellite saw its roof
-for (const s of SITES) { const z = s.p.map(q => open(...q)).sort((a, b) => a - b); s.z = s.kind === 'buspark' ? null : z[Math.floor(z.length * 0.35)]; }
+for (const s of SITES) { const z = s.p.map(q => open(...q)).sort((a, b) => a - b); s.z = FLAT.includes(s.kind) ? null : z[Math.floor(z.length * 0.35)]; }
 function base(x, y, from) { let h = open(x, y, from); for (const s of SITES) { if (s.z === null) continue; const d = inPoly(s.p, x, y) ? 0 : toEdge(s.p, x, y); if (d < 26) h += (s.z - h) * (1 - smooth(4, 26, d)); } return h; }
 
 // ---------- 3. Roads
@@ -131,7 +132,7 @@ const degree = new Map(); for (const w of walked) if (!w.one) w.ids.forEach((i, 
 const near1 = i => walked.some(w => w.one && w.ids.includes(i));
 for (const [i, d] of degree) if (d >= 3 && !near1(i)) { const disc = r => { const [x, y] = nodes.get(i).p; return [toC(Array.from({ length: 40 }, (_, k) => [x + r * Math.cos(k * Math.PI / 20), y + r * Math.sin(k * Math.PI / 20)]))]; }; const here = lay(walked.filter(w => w.ids.includes(i)), 0); asphalt = union(asphalt, op(CT.ctIntersection, fillet(op(CT.ctIntersection, here, disc(30)), 8), disc(20))); }
 const box = [toC([[X0, Y0], [X0 + SIZE, Y0], [X0 + SIZE, Y0 + SIZE], [X0, Y0 + SIZE]])];
-const yards = SITES.filter(s => s.kind === 'buspark').map(s => { const c = toC(s.p); return C.Clipper.Area(c) < 0 ? c.reverse() : c; });
+const yards = SITES.filter(s => FLAT.includes(s.kind)).map(s => { const c = toC(s.p); return C.Clipper.Area(c) < 0 ? c.reverse() : c; });
 if (yards.length) asphalt = fillet(union(asphalt, yards), 2);
 asphalt = op(CT.ctIntersection, fillet(union(asphalt, ...Object.values(tracks).map(k => grow([toC(k.p)], 1.25, ET.etOpenRound))), 0.6), box); // a car on a track never cuts a corner over grass
 const dirt = op(CT.ctDifference, op(CT.ctIntersection, fillet(lay(dirtR, 0), 2), box), asphalt);
@@ -205,7 +206,7 @@ for (const b of local) {
   for (const [x, y] of p) bPts.push(Math.round(x * 10), Math.round(y * 10)); bInfo.push(p.length, floors, style, slope ? 1 : 0, seed % 251); tally[near ? 'near' : 'around']++;
 }
 
-for (const s of SITES) { const p = areaOf(s.p) < 0 ? [...s.p].reverse() : s.p; if (s.kind !== 'buspark') solid.push(p); landmarks.push({ kind: s.kind, height: s.height, ...(s.kind === 'buspark' ? { yard: p } : { p }) }); }
+for (const s of SITES) { const p = areaOf(s.p) < 0 ? [...s.p].reverse() : s.p; if (!FLAT.includes(s.kind)) solid.push(p); landmarks.push({ kind: s.kind, height: s.height, ...(s.kind === 'buspark' ? { yard: p } : { p }) }); }
 // Buses waiting in rows in a bus park, side by side along its longest edge. The places are ours
 for (const l of landmarks) if (l.yard) {
   const p = l.yard, e = p.map((a, i) => { const b = p[(i + 1) % p.length]; return [hyp(a, b), Math.atan2(b[1] - a[1], b[0] - a[0])]; }).sort((a, b) => b[0] - a[0])[0][1], c = Math.cos(e), s = Math.sin(e), u = p.map(q => q[0] * c + q[1] * s), v = p.map(q => -q[0] * s + q[1] * c); let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; l.buses = [];

@@ -24,16 +24,35 @@ function readBuildings({ bPts, bInfo, fences: f }, x0, y0, size, landmarks) {
     if (!near) continue;
     solid(p);
   }
-  for (const l of landmarks) if (l.p) solid(l.p.map(([x, y]) => [x + AREA_X, y]));
+  const strip = (ax, ay, bx, by) => { const l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * 0.2, ny = (bx - ax) / l * 0.2; solid([[ax - nx, ay - ny], [bx - nx, by - ny], [bx + nx, by + ny], [ax + nx, ay + ny]]); };
+  // A test yard is open ground with a fence around it, everything else is a building
+  for (const l of landmarks) if (l.p) { const p = l.p.map(([x, y]) => [x + AREA_X, y]); if (l.kind === 'testyard') p.forEach((a, i) => strip(...a, ...p[(i + 1) % p.length])); else solid(p); }
   // Waiting buses: 8.2 m long, 2.3 m wide
   for (const l of landmarks) for (const [x, y, th] of l.buses || []) { const c = Math.cos(th), s = Math.sin(th); solid([[-4.1, -1.15], [4.1, -1.15], [4.1, 1.15], [-4.1, 1.15]].map(([u, v]) => [x + AREA_X + u * c - v * s, y + u * s + v * c])); }
   // Garden walls and hedges are solid too: thin strips, 0.4 m wide
-  for (let i = 0; i < f.length; i += 6) { const [ax, ay, bx, by] = [0, 1, 2, 3].map(k => f[i + k] / 10 + (k % 2 ? 0 : AREA_X)), l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * 0.2, ny = (bx - ax) / l * 0.2; solid([[ax - nx, ay - ny], [bx - nx, by - ny], [bx + nx, by + ny], [ax + nx, ay + ny]]); }
+  for (let i = 0; i < f.length; i += 6) { strip(...[0, 1, 2, 3].map(k => f[i + k] / 10 + (k % 2 ? 0 : AREA_X))); }
   return list;
 }
 // Is this point inside a building?
 let walls = new Map();
 export const inBuilding = (x, y) => (walls.get(Math.floor(x / 16) * 10000 + Math.floor(y / 16)) || []).some(p => { let k = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) k = !k; return k; });
+
+// Is there a road here? Asked in free drive only, so the squares of 1 m are filled in the first time
+let paved = null;
+export function onRoad(x, y) {
+  const { d, head, x0, y0, size } = AREA, n = Math.round(size);
+  if (!paved) {
+    paved = new Uint8Array(n * n);
+    for (const [V, I] of [[d.asphaltV, d.asphaltI], [d.dirtV, d.dirtI]]) for (let i = 0; i < I.length; i += 3) {
+      const [ax, ay, bx, by, cx, cy] = [0, 1, 2].flatMap(k => [V[I[i + k] * 2] / head.step, V[I[i + k] * 2 + 1] / head.step]);
+      for (let v = Math.max(0, Math.floor(Math.min(ay, by, cy))); v <= Math.min(n - 1, Math.max(ay, by, cy)); v++) for (let u = Math.max(0, Math.floor(Math.min(ax, bx, cx))); u <= Math.min(n - 1, Math.max(ax, bx, cx)); u++) {
+        const p = u + 0.5, q = v + 0.5, a = (bx - ax) * (q - ay) - (by - ay) * (p - ax), b = (cx - bx) * (q - by) - (cy - by) * (p - bx), c = (ax - cx) * (q - cy) - (ay - cy) * (p - cx);
+        if (a >= 0 && b >= 0 && c >= 0 || a <= 0 && b <= 0 && c <= 0) paved[v * n + u] = 1;
+      }
+    }
+  }
+  const u = Math.floor(x - x0), v = Math.floor(y - y0); return u >= 0 && v >= 0 && u < n && v < n && paved[v * n + u] === 1;
+}
 
 // The tree trunks and lamp posts around a point
 let trunks = new Map();
@@ -59,7 +78,7 @@ function placeLamps({ kerb: k, asphaltV: V, asphaltI: I }, { step, plates, x0, y
 export function loadArea(buffer) {
   const n = new DataView(buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, n))), d = {};
   for (const [k, [kind, from, len]] of Object.entries(head.arrays)) d[k] = new KINDS[kind](buffer, 4 + n + from, len);
-  const x0 = head.x0 + AREA_X, y0 = head.y0, size = head.cell * head.n, fx = head.farX0 + AREA_X, fy = head.farY0;
+  paved = null; const x0 = head.x0 + AREA_X, y0 = head.y0, size = head.cell * head.n, fx = head.farX0 + AREA_X, fy = head.farY0;
   const inner = heightOn(d.heights, head.n, head.cell, x0, y0), outer = heightOn(d.far, head.farN, head.farCell, fx, fy, head.farStep);
   setAreaHeight((x, y) => (x >= x0 && x <= x0 + size && y >= y0 && y <= y0 + size ? inner : outer)(x, y));
   const road = a => { const p = []; for (let i = 0; i < a.length; i += 2) p.push([a[i] / 1000 + AREA_X, a[i + 1] / 1000]); return track(p); };

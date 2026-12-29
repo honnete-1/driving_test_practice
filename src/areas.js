@@ -7,7 +7,8 @@ export const AREAS = {
   nyamirambo: { go: 'right' },
   kimironko: { go: 'right' },
   remera: { go: 'ahead' },
-  nyabugogo: { go: 'right' }
+  nyabugogo: { go: 'right' },
+  busanza: { go: 'right' }
 };
 // The teacher's sentence for a step, and the examiner's order, in the area the learner chose
 export function sentence(w, id, area) { const { go, hill } = AREAS[area] || AREAS.kcc; return (go === 'right' && w.phTurn[id]) || (hill && w.phHill[id]) || w.ph[id]; }

@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { AREAS } from '../src/areas.js';
 
-const jobs = [['lessons'], ...Object.keys(AREAS).map(a => ['area', a]), ['site', 'manual'], ['site', 'automatic'], ['site', 'mistakes'], ['car'], ['looks'], ['theory']], again = [], started = Date.now(); let failed = 0;
+const jobs = [['lessons'], ...Object.keys(AREAS).map(a => ['area', a]), ...Object.keys(AREAS).map(a => ['free', a]), ['site', 'manual'], ['site', 'automatic'], ['site', 'mistakes'], ['car'], ['looks'], ['theory']], again = [], started = Date.now(); let failed = 0;
 const run = job => new Promise(done => {
   const [name, ...more] = job; let out = ''; const p = spawn(process.execPath, [`tests/${name}.test.js`, ...more]); p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; });
   p.on('close', code => done({ code, out }));

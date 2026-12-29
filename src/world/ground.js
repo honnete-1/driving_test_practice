@@ -33,7 +33,7 @@ export function addGround({ scene, mat, box, pic }) {
   const many = (list, col) => { const g = new T.ShapeGeometry(list, 6); g.rotateX(-Math.PI / 2); const m = new T.Mesh(g, mat(col, { depthWrite: false })); m.renderOrder = layer += 0.02; m.receiveShadow = true; scene.add(m); };
   const frame = b => { L(b.x0, b.y0, b.x1, b.y0); L(b.x1, b.y0, b.x1, b.y1); L(b.x0, b.y0, b.x0, b.y1); };
   frame(BAY); L(-20, BAY.y1, BAY.x0, BAY.y1); L(BAY.x1, BAY.y1, 24, BAY.y1); L(-20, -11.8, 24, -11.8);
-  frame({ x0: TBAY.x0, x1: TBAY.x1, y0: TBAY.y1, y1: TBAY.y0 }); L(-16, 7.5, 8, 7.5); L(11, 7.5, 26, 7.5); L(-16, 0.6, 26, 0.6);
+  frame({ x0: TBAY.x0, x1: TBAY.x1, y0: TBAY.y1, y1: TBAY.y0 }); L(-16, TBAY.y0, TBAY.x0, TBAY.y0); L(TBAY.x1, TBAY.y0, 26, TBAY.y0); L(-16, 0.6, 26, 0.6);
   L(REV.x0, REV.y + REV.w, REV.x1, REV.y + REV.w); L(REV.x0, REV.y - REV.w, REV.x1, REV.y - REV.w); L(REV.x0, REV.y - REV.w, REV.x0, REV.y + REV.w); L(-25.5, REV.y - REV.w, -25.5, REV.y + REV.w, 0.1);
   // Road markings
   for (let s = 0; s < 400; s += 6) for (const [a, b, c, d] of [[-52, -44, 1, 0], [62, -34, 0, 1], [40, 44, -1, 0], [-62, 34, 0, -1]]) { const len = c ? (a < 0 ? 104 : 90) : (a > 0 ? 62 : 68); if (s + 3 < len) L(a + c * s, b + d * s, a + c * (s + 3), b + d * (s + 3)); }

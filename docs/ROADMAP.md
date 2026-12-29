@@ -20,14 +20,15 @@ The goal is one small area at the level of `VISUAL-TARGET.md`, not the whole cit
 - [x] Five more areas, as Honnete asked: Downtown, Nyamirambo, Kimironko, Remera and Nyabugogo, with a choice on the home screen.
 - [x] More realistic: deep blue evening with stars and a moon, lit windows and shops, glass that mirrors the sky, smoother asphalt, worn kerbs, long-leaved plants, thicker palms, people on the pavements.
 - [x] Greener and more natural, as Honnete asked with Slow Roads as the example: real blades of grass that move in the wind, wild flowers, bushes, small woods, full trees with branches and shade, asphalt with small stones, bricks of the right size, stronger sunlight.
-- [ ] Someone who knows these streets drives all six areas and says what is wrong: turns, directions of traffic, landmarks.
+- [ ] Someone who knows these streets drives all seven areas and says what is wrong: turns, directions of traffic, landmarks.
 - [ ] Drive it on a real mid-range Android phone. Not done yet: all speeds so far are from one computer.
 
 Done when: the circulation lesson can be driven on these streets, tests pass, the pictures come close to the reference, and it runs on a real mid-range Android phone.
 
 ## Step 2. The real test yard
 - [ ] Rebuild the yard from measurements or photos Honnete supplies. Mark any size that is still a guess.
-- [ ] Put yard sizes in one data file per site, so a new site needs no new code.
+- [x] All yard sizes are in one file, `src/sim/yard-sizes.js`, ready for real measurements.
+- [ ] One such file per site, when the first real yard has been measured.
 - [x] Add "know the car" and "move and stop" lessons: a tour of 18 parts, and a first lesson with a start, a stop and a slow drive.
 - [ ] An instructor checks the words of both lessons.
 - [ ] Record the teacher and officer with a real Kinyarwanda speaker, because most browsers have no Kinyarwanda voice.
@@ -66,9 +67,10 @@ Done when: recent candidates from each format say it feels like their exam.
 
 ## Step 5. Life on the road
 - [x] More traffic, as a choice on the home screen, and somebody who crosses where there is no crossing
-- [ ] Vehicles that break the rules too
+- [x] Motos that ride on the middle line, in busy traffic
 - [x] Dusk, night and rain, with lights, wipers and a longer way to brake
-- [ ] Routes around Gahanga, Nyarugenge and Busanza
+- [x] A route around Busanza, past the real test centre
+- [ ] Routes around Gahanga and Nyarugenge. The map does not show where these two test sites are: Honnete gives a map pin of each
 
 ## Step 6. Put it online
 - [x] Home screen as the learner's road, with saved progress

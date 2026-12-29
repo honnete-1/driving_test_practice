@@ -1,18 +1,16 @@
 // Where things are in the yard: bays and poles. Also the tools for following a line. Sizes are practice values, not official.
 import { CAR, clamp, corners } from './car.js';
+import { YARD } from './yard-sizes.js';
 
 // Yard furniture
 export const R = CAR.L / Math.tan(CAR.maxSteer);
-export const BAY = { x0: 0, x1: 7.2, y0: -19.2, y1: -16.5 };
-export const LANE_Y = -14.9;
-export const TBAY = { x0: 8, x1: 11, y0: 7.5, y1: 13.2 };
-export const T_Y = 3.6;
-export const REV = { x0: -31, x1: -6, y: -4.5, w: 1.45 };
+export const { bay: BAY, laneY: LANE_Y, tbay: TBAY, tLaneY: T_Y, reverse: REV } = YARD;
+const part = (a, b, k) => +(a + (b - a) * k).toFixed(3);
 export const POLES = {
-  reverse: [], tcross: [[8, 7.5], [11, 7.5], [8, 10.3], [11, 10.3], [8, 13.2], [9.5, 13.2], [11, 13.2]],
-  parking: [[0, -16.5], [7.2, -16.5], [0, -19.2], [7.2, -19.2], [1.8, -19.2], [3.6, -19.2], [5.4, -19.2]], hill: [], road: []
+  reverse: [], tcross: [0, 0.49, 1].flatMap(k => [TBAY.x0, TBAY.x1].map(x => [x, part(TBAY.y0, TBAY.y1, k)])).concat([[part(TBAY.x0, TBAY.x1, 0.5), TBAY.y1]]),
+  parking: [BAY.y1, BAY.y0].flatMap(y => [BAY.x0, BAY.x1].map(x => [x, y])).concat([0.25, 0.5, 0.75].map(k => [part(BAY.x0, BAY.x1, k), BAY.y0])), hill: [], road: []
 };
-for (let x = REV.x0 + 1; x <= REV.x1; x += 3) POLES.reverse.push([x, REV.y + REV.w], [x, REV.y - REV.w]);
+for (let x = REV.x0 + 1; x <= REV.x1; x += REV.every) POLES.reverse.push([x, REV.y + REV.w], [x, REV.y - REV.w]);
 
 // Tracks: lines that vehicles follow, measured in metres from their start
 function line(p) { const out = [p[0]]; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d / 1.5)); for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return out; }

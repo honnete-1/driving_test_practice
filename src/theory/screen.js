@@ -7,6 +7,7 @@ import { card } from '../results.js';
 import { LAWS } from './format.js';
 import { picture } from './pictures.js';
 import { known, pick, right } from './round.js';
+import { LESSONS } from './study.js';
 import { TOPICS } from './topics.js';
 
 let round = [], at = 0, topic = 'signs';
@@ -29,7 +30,7 @@ function score() {
   const z = w.quiz, missed = round.filter(r => !right(r)), [k, all] = progress(topic);
   card(`${langs()}<h2>${esc(z.topics[topic][0])}</h2><p class="score"><b>${round.length - missed.length}</b> / ${round.length}</p><p>${esc(z.known)}: ${k} / ${all}</p>
     ${missed.length ? `<h3>${esc(z.again)}</h3><ul class="qmiss">${missed.map(({ q }) => `<li>${q.picture ? picture(q.picture, save.lang) : '<i></i>'}<div>${esc(q[save.lang].q)}<b>${esc(q[save.lang].answers[q.correct])}</b></div></li>`).join('')}</ul>` : `<p>${esc(z.all)}</p>`}
-    <p><small>${esc(z.note)}</small></p><div class="row"><button class="main" data-qm="1">${esc(z.more)}</button><button data-a="home">${esc(w.home)}</button></div>`);
+    <p><small>${esc(z.note)}</small></p><div class="row"><button class="main" data-qm="1">${esc(z.more)}</button>${LESSONS[topic] ? `<button data-study="${topic}">${esc(w.study.open)}</button>` : ''}<button data-a="home">${esc(w.home)}</button></div>`);
 }
 $('#card').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;

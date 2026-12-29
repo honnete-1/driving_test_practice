@@ -1,24 +1,16 @@
-// Pictures for the theory questions, drawn by us in a box of 100 by 100.
+// Pictures for the theory questions and the study lesson, drawn by us in a box of 100 by 100.
 // The words of the 2002 decree give the shape and colour of each group. We have not seen its annexes with the drawings,
-// so the symbols follow the signs used in most countries. An instructor must compare them with the real Rwandan signs.
+// so the symbols follow the UN convention on road signs of 1968, which uses the same numbers for many signs. An instructor must compare them with the real Rwandan signs.
 import { BEAMS } from './beams.js';
 import { JUNCTIONS } from './junctions.js';
 import { PLACES } from './places.js';
 import { SCENES } from './scenes.js';
-
-const RED = '#c8201f', BLUE = '#1557a6', INK = '#14181c';
-const tri = (inside = '') => `<path d="M50 7 95 86H5z" fill="${RED}" stroke="${RED}" stroke-width="8" stroke-linejoin="round"/><path d="M50 21 82 78H18z" fill="#fff"/>${inside}`;
-const disc = (fill, edge, inside = '') => `<circle cx="50" cy="50" r="46" fill="${edge}"/><circle cx="50" cy="50" r="${edge === fill ? 46 : 36}" fill="${fill}"/>${inside}`;
-const arrow = turn => `<g transform="rotate(${turn} 50 50)"><path d="M50 18 72 44H58v36H42V44H28z" fill="#fff"/></g>`;
-const car = (x, col) => `<path d="M${x} 62v-9l4-2 3-9h12l3 9 4 2v9h-4v4h-5v-4h-8v4h-5v-4z" fill="${col}"/>`;
-const bar = turn => `<path d="M24 24 76 76" stroke="${RED}" stroke-width="9" transform="rotate(${turn} 50 50)"/>`;
-const word = (t, y, size, col) => `<text x="50" y="${y}" text-anchor="middle" font-family="Overpass,Arial,sans-serif" font-weight="800" font-size="${size}" fill="${col}">${t}</text>`;
-const lamps = (on, extra = '') => `<rect x="33" y="3" width="34" height="94" rx="9" fill="${INK}"/>${[['r', '#ff3b30', 19], ['y', '#ffc21a', 50], ['g', '#2fd366', 81]].map(([k, c, y]) => `<circle cx="50" cy="${y}" r="12" fill="${on === k ? c : '#3b434a'}"/>`).join('')}${extra}`;
-const oct = r => Array.from({ length: 8 }, (_, i) => { const a = (i + 0.5) * Math.PI / 4; return `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+import { arrow, bar, BLUE, car, disc, INK, lamps, oct, RED, tri, word } from './shapes.js';
+import { SYMBOLS } from './symbols.js';
 
 // alt says what the picture looks like for someone who cannot see it, without giving the answer away. REVIEW: all rw texts
 export const PICTURES = {
-  ...JUNCTIONS, ...SCENES, ...PLACES, ...BEAMS,
+  ...JUNCTIONS, ...SCENES, ...PLACES, ...BEAMS, ...SYMBOLS,
   danger: { svg: tri(), alt: { en: 'White triangle with a red border, point up', rw: 'Mpandeshatu yera izengurutswe n’umutuku, isonga ireba hejuru' } },
   works: { svg: tri(`<g fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M47 46 40 58l6 6-3 11M40 58l-8 16M46 48l8 9 8 1M50 53l13 17"/></g><circle cx="50" cy="39" r="4.500" fill="${INK}"/><path d="M58 76c2-9 14-9 16 0z" fill="${INK}"/>`), alt: { en: 'White triangle with a red border. Inside, a person with a shovel', rw: 'Mpandeshatu yera izengurutswe n’umutuku. Harimo umuntu ufite igitiyo' } },
   distance: { svg: `<g transform="translate(16 0) scale(.68)">${tri()}</g><rect x="22" y="68" width="56" height="26" rx="2" fill="#fff" stroke="${INK}" stroke-width="3"/>${word('100 m', 87, 17, INK)}`, alt: { en: 'White triangle with a red border. Below it, a small plate that says 100 m', rw: 'Mpandeshatu yera izengurutswe n’umutuku. Munsi yayo hari icyapa gito cyanditseho 100 m' } },

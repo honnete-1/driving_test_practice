@@ -51,12 +51,15 @@ Checked on 27 and 28 December 2026.
 | The same decree, articles 2(29), 5(4), 32(1)(b), 32(4) to (6), 33(2) and (3), 110(8) [11], [12] | Stopping and parking: where it is forbidden, the distances, doors, leaving the car, breakdowns |
 | The same decree, articles 41(1), 42(2), 42(4), 43, 44, 46, 47(3), 76(2)(i), 79(4) [11], [12] | Lights: high and low beam, side lights, fog, reversing and brake lights, indicators, motorcycles, school buses |
 | Presidential Order n° 25/01 of 25/02/2015, article 30 bis [14] | 60 km/h and a speed governor for public transport and goods vehicles |
+| UN Convention on Road Signs and Signals, Vienna 1968, version of 2006, annexes 1 and 3 [15] | Drawings and meanings of the signs whose Rwandan drawing we have not seen. Read on 29 December 2026. **It is not Rwandan law** |
 | Law n° 014/2026, articles 5, 6 and 43 [13] | An officer's instructions come before signs. The Minister sets the detailed traffic rules by order. The 1987 traffic law is repealed |
 
 **What is not certain:**
 - [ ] **The general speed limits of private cars, motorcycles and taxis.** Our two copies of the decree give different numbers in article 29. Copy [11]: 80 km/h for cars and motorcycles, 70 for taxis, 50 for private cars in built-up areas. Copy [12]: 100, 75 and 60. No question asks for these numbers, and a test makes sure of it. Ask the police which ones apply today.
 - [ ] **Is the 2002 decree still in force?** It was made under the 1987 law, which the 2026 law repeals. The 2026 law does not name the decree. We found no newer order with sign or priority rules. Ask the police or MININFRA.
-- [ ] **The sign drawings.** The decree shows them in annexes 1 to 4, but both copies we found leave the annexes out. Our drawings follow its words on shape and colour, and the symbols used in most countries. An instructor must compare them with the real signs.
+- [ ] **The sign drawings.** The decree shows them in annexes 1 to 4, but both copies we found leave the annexes out. Our drawings follow its words on shape and colour, and the symbols used in most countries. An instructor must compare them with the real signs. On 29 December 2026 we looked again: the police copy of the decree and a driving-school book that may have the annexes could not be opened.
+- [ ] **29 of the 56 signs in the study lesson.** The decree names 27 cards we use (such as give way, STOP, no entry, weight, no parking). For the other 29, such as bends, children, no left turn, parking and hospital, we have only the UN convention of 1968. The decree uses the same numbers as the convention for signs B,1 to B,6 and C,1, C,2, C,7, C,13a and C,18 to C,20, so the drawings are probably alike, but this is not proof. Its danger and information signs have partly other numbers. The app marks these 29 "Not confirmed for Rwanda". `src/theory/study.js` lists them: every card with `abroad(`.
+- [ ] That information signs are squares or rectangles comes from the draft DRS 312:2023, section 6, not from the decree.
 - [ ] **Parking distances that the Kinyarwanda and English texts disagree on.** No question asks for them, and a test makes sure of it. Ask the police:
   - from a road sign or a traffic light, article 33(2)(g): 2 metres in Kinyarwanda, 20 in English
   - from the sign of a place kept for paid transport of people, article 33(3)(h): 10 metres in Kinyarwanda, 50 in English
@@ -98,6 +101,7 @@ Green direction signs: white letters on dark green follow the Rwanda Standards B
 12. https://imbere.rw/wp-content/uploads/2022/12/Igazeti-yamategeko-yumuhanda-pdf.pdf (Kinyarwanda only)
 13. https://www.minijust.gov.rw/fileadmin/user_upload/Minijust/Official_gazettes_2/____2026_Igazeti_ya_Leta/______WERURWE-March-Mars/OG_n___Special_of_10.03.2026__Ikoreshwa_ry_umuhanda.pdf
 14. https://imbere.rw/wp-content/uploads/2022/12/Igazeti-yo-muri-2015-pdf.pdf
+15. https://www.riigiteataja.ee/aktilisa/2310/5202/2003/1968AA1.pdf (English text of the UN convention, on the Estonian law website)
 
 On 27 December 2026 the address of source 9 no longer worked. Source 13 is the same gazette.
 

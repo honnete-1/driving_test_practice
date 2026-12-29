@@ -11,6 +11,7 @@ import { WORDS } from '../src/strings.js';
 import { LAWS } from '../src/theory/format.js';
 import { picture } from '../src/theory/pictures.js';
 import { ALL, TOPICS } from '../src/theory/topics.js';
+import { LESSONS, TREATY, cardsOf } from '../src/theory/study.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const today = new Date(), day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -45,6 +46,12 @@ const topics = Object.entries(TOPICS).map(([k, t]) => {
   const from = n + 1, blocks = t.list.map(q => block(q, ++n)).join('\n');
   return `<article><h2>${esc(WORDS.rw.quiz.topics[k][0])} <small>${esc(WORDS.en.quiz.topics[k][0])}</small><span>${from}–${n}</span></h2>${blocks}</article>`;
 }).join('\n');
+// The study lesson, two cards beside each other
+let m = 0; const cards = Object.keys(LESSONS).reduce((s, t) => s + cardsOf(t).length, 0);
+const cardFrom = c => c.article ? `${WORDS.rw.quiz.article} <b>${c.article.n}</b>` : `<b>${c.sign}</b> · ${WORDS.rw.study.abroad} <small>${WORDS.en.study.abroad}</small>`;
+const signCard = c => `<section class="q"><header><b class="n">${++m}</b><span>${cardFrom(c)}</span></header><div class="body card"><div class="pic">${picture(c.picture, 'rw')}</div><div>${['rw', 'en'].map(l => `<div lang="${l}"><h3>${esc(c[l].name)}</h3><p>${esc(c[l].text)}</p></div>`).join('')}</div></div>
+  <footer>${c.reviewedBy ? `<span class="done">✓ ${esc(c.reviewedBy)}</span>` : ''}${box('Ni byo', 'Correct')}${box('Hindura', 'Change')}${box('Ishusho si yo', 'Picture is wrong')}</footer><div class="line"></div></section>`;
+const lessons = Object.entries(LESSONS).map(([k, { parts }]) => `<article><h2>${esc(WORDS.rw.study.titles[k][0])} <small>${esc(WORDS.en.study.titles[k][0])}</small><span>${cardsOf(k).length}</span></h2><p class="why">${WORDS.rw.study.abroad} <small>${WORDS.en.study.abroad}</small>: ${esc(TREATY.rw)} <small>${esc(TREATY.en)}</small></p>${parts.map(p => `<h4>${esc(p.rw[0])} <small>${esc(p.en[0])}</small></h4><div class="two">${p.cards.map(signCard).join('')}</div>${p.tips.map(t => `<p class="tip"><b>${esc(t.rw)}</b> <small>${esc(t.en)} (${esc(LAWS[t.article.law].en)}, ${t.article.n})</small></p>`).join('')}`).join('')}</article>`).join('\n');
 const field = (rw, en) => `<div class="field"><span>${rw} <small>${en}</small></span><i></i></div>`;
 
 const html = `<!doctype html><html lang="rw"><head><meta charset="utf-8"><title>Ibibazo ${ALL.length} byo gusuzuma</title>
@@ -72,8 +79,9 @@ article{break-before:page}article>h2{font-size:15pt;border-bottom:2pt solid #111
 h3{font-size:9.6pt;line-height:1.22;margin-bottom:.6mm}ol{padding-left:5mm}.q ol{list-style:upper-alpha}li.right{font-weight:800}.q li b{margin-right:1mm}.q li{padding-left:.5mm}
 .why{margin-top:.6mm;font-size:8.5pt;line-height:1.24}
 .q footer{display:flex;gap:4mm;align-items:center;padding:.6mm 2.5mm 0;font-weight:600}.box{white-space:nowrap}.box i{display:inline-block;width:3.6mm;height:3.6mm;border:1pt solid #111;margin-right:1.3mm;vertical-align:-.5mm}.line{border-bottom:.6pt solid #111;height:5.5mm;margin:0 2.5mm 1.8mm}.done{font-weight:800}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 3mm}.body.card{grid-template-columns:20mm 1fr;gap:3mm}.card .pic svg{width:20mm;height:20mm}.card [lang=en]{margin-top:.8mm}h4{font-size:11.5pt;margin:3mm 0 1.5mm;break-after:avoid}.tip{font-size:9pt;margin:0 0 1.2mm}.two .q footer{justify-content:space-between;gap:1mm;font-size:7.6pt}
 </style></head><body>
-<div class="page"><h1>Ibibazo ${ALL.length} bya provisoire byo gusuzuma</h1><p class="sub">${ALL.length} provisoire questions to review</p>
+<div class="page"><h1>Ibibazo ${ALL.length} bya provisoire byo gusuzuma, n’ibyapa ${cards} by’isomo</h1><p class="sub">${ALL.length} provisoire questions to review, and ${cards} signs of the study lesson at the end</p>
 <div class="how"><ol lang="rw"><li>Soma ikibazo, ibisubizo n’igisobanuro. Igisubizo cy’ukuri gifite <b>✓</b> kandi buri gihe ni A hano. Muri porogaramu ibisubizo birahindurirwa imyanya.</li><li>Shyira akamenyetso muri kamwe: <b>Ni byo</b>, <b>Hindura</b> cyangwa <b>Kuramo</b>.</li><li>Iyo uhisemo Hindura, andika ku murongo icyo guhindura.</li><li>Reba niba ishusho isa n’iyo mu muhanda nyakuri.</li><li>Reba n’Ikinyarwanda: niba ari ko mubivuga mu ishuri.</li></ol>
 <ol lang="en"><li>Read the question, the answers and the reason. The right answer has a <b>✓</b> and is always A here. The app mixes the order.</li><li>Tick one box: <b>Correct</b>, <b>Change</b> or <b>Remove</b>.</li><li>If you tick Change, write on the line what to change.</li><li>Check that the picture looks like the real road.</li><li>Check the Kinyarwanda too: is it how you say it in class?</li></ol></div>
 <div class="warn">${both('<b>Ibi ni ibibazo by’imyitozo twanditse ubwacu, si ibibazo by’ikizamini cya polisi.</b> Imodoka y’umunyeshuri ni iy’ubururu mu mashusho. Byiza ni ukubicapa mu mabara.', '<b>We wrote these practice questions ourselves. They are not the questions of the police test.</b> In the pictures the learner drives the blue car, so it is best to print in colour.')}</div>
@@ -88,6 +96,7 @@ ${open.map(([rw, en, a, x, y]) => `<tr><td>${rw}<br><small>${en}</small></td><td
 <h2>Ibindi tubaza <small>Other things we ask</small></h2>${asks.map(([rw, en]) => `<div class="ask"><div>${rw}<br><small>${en}</small></div><i></i></div>`).join('')}
 <h2>Ni iki kibura muri ibi bibazo? <small>Which subjects are missing?</small></h2><div class="lines"><i></i><i></i></div></div>
 ${topics}
+${lessons}
 </body></html>`;
 
 fs.mkdirSync('print', { recursive: true });
@@ -100,4 +109,4 @@ try { fs.rmSync(pdf, { force: true }); execFileSync(browser, ['--headless', '--d
 finally { try { fs.rmSync(own, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* the browser may still hold a file, the system clears it later */ } }
 if (!fs.existsSync(pdf)) throw new Error('The browser did not write the PDF. Open print/questions.html and print it.');
 const pages = (fs.readFileSync(pdf, 'latin1').match(/\/Type\s*\/Page\b/g) || []).length;
-console.log(`Wrote print/questions.pdf: ${ALL.length} questions on ${pages} pages, ${(fs.statSync(pdf).size / 1024).toFixed(0)} KB.`);
+console.log(`Wrote print/questions.pdf: ${ALL.length} questions and ${cards} signs on ${pages} pages, ${(fs.statSync(pdf).size / 1024).toFixed(0)} KB.`);

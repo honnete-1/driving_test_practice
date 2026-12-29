@@ -2,13 +2,14 @@
 import { ORDER, TRAINING } from './sim/index.js';
 import { keep, save, setLang, w } from './save.js';
 import { $, S } from './state.js';
-import { wake } from './sound.js';
+import { quiet, wake } from './sound.js';
 import { W3, graphics, rings, setGraphics, setLight } from './view.js';
 import { esc, hud } from './hud.js';
 import { start } from './lesson.js';
 import { AREAS } from './areas.js';
 import { fetchRoads } from './roads.js';
 import { papers } from './results.js';
+import { openAbout } from './about.js';
 import { openTour } from './tour.js';
 import { openQuiz, progress } from './theory/screen.js';
 import { openMock } from './theory/mock-screen.js';
@@ -60,12 +61,13 @@ export function home() {
     <p class="note">${esc(w.busN)}</p><p class="note">${esc(w.sitesN)} <a href="https://support.irembo.gov.rw/en/support/solutions/articles/47001234811-how-to-register-for-the-definitive-driving-test" target="_blank" rel="noopener">Irembo</a></p>
     <details><summary>${esc(w.keys)}</summary><dl>${w.keyList.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></details>
     <p class="note">${esc(w.sample)}</p><p class="note">${esc(w.roadN)}</p>
-    <details><summary>${esc(w.mapN)}: © OpenStreetMap contributors, Overture, Copernicus</summary><p class="note"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, ODbL. Buildings: <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>, with data from OpenStreetMap contributors, Microsoft and Google Open Buildings, ODbL. Building heights: <a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank" rel="noopener">Google Open Buildings 2.5D Temporal</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, changed by us into floors. Hills: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p></details>`;
-  if (window.speechSynthesis) speechSynthesis.cancel();
+    <details><summary>${esc(w.mapN)}: © OpenStreetMap contributors, Overture, Copernicus</summary><p class="note"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, ODbL. Buildings: <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>, with data from OpenStreetMap contributors, Microsoft and Google Open Buildings, ODbL. Building heights: <a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank" rel="noopener">Google Open Buildings 2.5D Temporal</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, changed by us into floors. Hills: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p></details>
+    <p class="foot"><button data-about="privacy">${esc(w.about.privacy)}</button><button data-about="credits">${esc(w.about.credits)}</button></p>`;
+  quiet(); if (window.speechSynthesis) speechSynthesis.cancel();
 }
 $('#home').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset; wake();
   if (d.lang) { setLang(d.lang); hud(); } else if (d.gearbox) save.auto = d.gearbox === 'a'; else if (d.help) save.help = d.help; else if (d.car) { save.car = d.car; W3.setCar(d.car); } else if (d.area) { save.area = d.area; fetchRoads().catch(() => { /* asked again when the lesson starts */ }); } else if (d.know) return openTour(true); else if (d.time) { save.time = d.time; setLight(d.time, save.rain); } else if (d.weather) { save.rain = d.weather === 'rain'; setLight(save.time, save.rain); } else if (d.traffic) save.busy = d.traffic === 'busy'; else if (d.gfx) { save.gfx = d.gfx; setGraphics(d.gfx); }
-  else if (d.go) return start(d.go, save.help); else if (d.exam) return papers(false, d.exam === 'auto'); else if (d.quiz) return openQuiz(d.quiz); else if (d.study) return openStudy(d.study); else if (d.mock) return openMock(); else if (d.step && !TICKS.includes(d.step)) return step(d.step); else if (d.step) save.ticks[d.step] = !save.ticks[d.step];
+  else if (d.go) return start(d.go, save.help); else if (d.exam) return papers(false, d.exam === 'auto'); else if (d.quiz) return openQuiz(d.quiz); else if (d.study) return openStudy(d.study); else if (d.mock) return openMock(); else if (d.about) return openAbout(d.about); else if (d.step && !TICKS.includes(d.step)) return step(d.step); else if (d.step) save.ticks[d.step] = !save.ticks[d.step];
   keep(); const y = $('#home').scrollTop, sel = d.step ? `.way [data-step="${d.step}"]` : d.lang ? `[data-lang="${d.lang}"]` : d.gearbox ? `[data-gearbox="${d.gearbox}"]` : d.help ? `[data-help="${d.help}"]` : d.car ? `[data-car="${d.car}"]` : d.area ? `[data-area="${d.area}"]` : d.weather ? `[data-weather="${d.weather}"]` : d.traffic ? `[data-traffic="${d.traffic}"]` : d.time ? `[data-time="${d.time}"]` : `[data-gfx="${d.gfx}"]`; home(); $('#home').scrollTop = y; $('#home').querySelector(sel)?.focus();
 });

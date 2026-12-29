@@ -71,6 +71,9 @@ const kinds = r => new Set(r.faults.map(f => f.k));
 { const r = careless({ fast: true, each: r => { r.ped.gone = true; r.ped.on = false; } }); check(kinds(r).has('speed'), 'going over 40 km/h is noticed'); }
 { const r = careless({ each: r => { r.ped.gone = true; r.ped.on = false; if (r.s > S.MARK.give - 6 && !r.put) { r.put = true; r.sent = true; r.npcs.push({ t: S.CROSSER, s: S.MARK.merge - 22, v: 4, k: 'moto', once: true }); } } }); check(kinds(r).has('give') || kinds(r).has('crash'), 'not giving way at the second junction is noticed'); }
 
+// In busy traffic somebody crosses where there is no crossing. A learner who does not stop fails
+{ const r = S.newRun('road', { auto: true, demo: true, busy: true }); let met = 99; while (!r.done && r.t < 400) { S.tick(r, 1 / 60); if (r.ped.from && r.ped.on) met = Math.min(met, Math.hypot(r.car.x + 1.3 * Math.cos(r.car.th) - r.ped.x, r.car.y + 1.3 * Math.sin(r.car.th) - r.ped.y)); } check(r.done && r.ped.from && r.ped.gone && met > 2.6 && met < 40, 'in busy traffic the teacher stops for somebody who crosses without a crossing'); }
+
 // Words: both languages have the same entries, and every step of every lesson has a sentence
 const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' && !Array.isArray(v) ? keys(v, p + k + '.') : [p + k]).sort().join();
 check(keys(WORDS.en) === keys(WORDS.rw), 'English and Kinyarwanda have the same entries');

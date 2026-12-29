@@ -3,7 +3,7 @@ import { CAR, local, slopeOf } from './car.js';
 import { MARK } from './area.js';
 import { siteCoach } from './auto.js';
 import { LIMIT, parkedIn } from './layout.js';
-import { inRing } from './run.js';
+import { inRing, pedLine } from './run.js';
 
 // What the hands and feet should do next, worked out from the state of the car
 export function coach(r) {
@@ -22,7 +22,7 @@ export function coach(r) {
     if (r.s < 12 && s.ind !== 1) return ['sigLeft', 'left'];
     if (r.s > MARK.stop - 28 && r.s < MARK.stop + 4 && s.ind !== -1) return ['sigRight', 'right'];
     if (s.ind && !still && ((r.s > 18 && r.s < MARK.stop - 32) || (r.s > MARK.stop + 16 && r.s < MARK.sig - 4) || p.id === 'rdBack' && r.s > MARK.out + 10)) return ['sigOff', s.ind === 1 ? 'left' : 'right'];
-    if (nose < MARK.zebra && nose > MARK.zebra - far && r.ped.on && r.ped.k > -1.5) dir = 0;
+    if (nose < pedLine(r) && nose > pedLine(r) - far && r.ped.on && r.ped.k > -1.5) dir = 0;
     if (nose < MARK.give && nose > MARK.give - far && inRing(r)) dir = 0;
     if (!r.stopped && nose < MARK.stop && nose > MARK.stop - far) dir = nose > MARK.stop - 4 - s.v * s.v / (r.wet ? 3.6 : 6) ? 0 : 1;
     if ((p.id === 'rdOut' || (!MARK.ring && r.s > MARK.sig + 2 && r.s < MARK.out)) && s.ind !== -1) return ['sigRight', 'right'];

@@ -32,7 +32,8 @@ const asks = [
   ['Iteka rya Perezida n° 85/01 ryo mu 2002 riracyakurikizwa nyuma y’itegeko ryo mu 2026?', 'Does Presidential Decree n° 85/01 of 2002 still apply after the 2026 law?'],
   ['Ukatira ibumoso agomba kureka imodoka ziturutse imbere ye zigatambuka (ingingo ya 25(3))?', 'Must a driver who turns left let cars coming towards them pass (article 25(3))?'],
   ['Baparika iburyo gusa, uretse mu muhanda w’icyerekezo kimwe (ingingo ya 32(1))?', 'Do you park only on the right, except on a one-way road (article 32(1))?'],
-  ['Amatara kamenabihu y’imbere yemewe no mu muhanda ufunganye urimo amakoni menshi, nta gihu gihari (ingingo ya 43(5))?', 'Are front fog lights also allowed on a narrow road with many bends when there is no fog (article 43(5))?']
+  ['Amatara kamenabihu y’imbere yemewe no mu muhanda ufunganye urimo amakoni menshi, nta gihu gihari (ingingo ya 43(5))?', 'Are front fog lights also allowed on a narrow road with many bends when there is no fog (article 43(5))?'],
+  ['Ninde ugomba kwambara umukandara: umushoferi n’uwicaye imbere iburyo gusa, cyangwa n’abandi bicaye ku ntebe zifite imikandara (ingingo ya 47 bis)?', 'Who must wear a belt: only the driver and the front right passenger, or also others on seats with belts (article 47 bis)?']
 ];
 
 const side = (q, l) => `<div lang="${l}"><h3>${esc(q[l].q)}</h3><ol>${q[l].answers.map((a, i) => `<li${i === q.correct ? ' class="right"' : ''}>${i === q.correct ? '<b>✓</b>' : ''}${esc(a)}</li>`).join('')}</ol><p class="why">${esc(q[l].reason)}</p></div>`;
@@ -70,7 +71,7 @@ h1{font-size:23pt;line-height:1.1;margin-bottom:1mm}.sub{font-size:13pt;color:#4
 .field{display:flex;align-items:flex-end;gap:3mm;margin-top:7mm;font-size:10.5pt}.field i{flex:1;border-bottom:.8pt solid #111}
 table{width:100%;border-collapse:collapse}th,td{border:.6pt solid #777;padding:1.1mm 2mm;text-align:start;vertical-align:top}th{background:#eee;font-size:8.6pt}td.w{width:36mm}td.c{text-align:center;white-space:nowrap}
 .ask{display:grid;grid-template-columns:1fr 50mm;gap:6mm;align-items:end;border-bottom:.6pt solid #777;padding:1.6mm 0}.ask i{border-bottom:.8pt solid #111;height:7mm}
-.tight .sub{margin-bottom:2.5mm}.tight h2{margin:4mm 0 0}.tight td,.tight th{padding:.8mm 2mm}.tight td.w{width:32mm}.tight .ask i{height:5mm}
+.tight .sub{margin-bottom:2.5mm}.tight h2{margin:4mm 0 0}.tight td,.tight th{padding:.5mm 2mm}.tight td.w{width:32mm}.tight .ask i{height:4mm}.tight .ask{padding:1mm 0}
 .lines i{display:block;border-bottom:.8pt solid #111;height:7mm}
 article{break-before:page}article>h2{font-size:15pt;border-bottom:2pt solid #111;padding-bottom:1mm;margin-bottom:2.5mm;display:flex;gap:3mm;align-items:baseline}article>h2 span{margin-left:auto;font-size:11pt}
 .q{break-inside:avoid;border:.8pt solid #555;border-radius:2mm;margin-bottom:2mm;overflow:hidden}
@@ -81,7 +82,7 @@ h3{font-size:9.6pt;line-height:1.22;margin-bottom:.6mm}ol{padding-left:5mm}.q ol
 .q footer{display:flex;gap:4mm;align-items:center;padding:.6mm 2.5mm 0;font-weight:600}.box{white-space:nowrap}.box i{display:inline-block;width:3.6mm;height:3.6mm;border:1pt solid #111;margin-right:1.3mm;vertical-align:-.5mm}.line{border-bottom:.6pt solid #111;height:5.5mm;margin:0 2.5mm 1.8mm}.done{font-weight:800}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 3mm}.body.card{grid-template-columns:20mm 1fr;gap:3mm}.card .pic svg{width:20mm;height:20mm}.card [lang=en]{margin-top:.8mm}h4{font-size:11.5pt;margin:3mm 0 1.5mm;break-after:avoid}.tip{font-size:9pt;margin:0 0 1.2mm}.two .q footer{justify-content:space-between;gap:1mm;font-size:7.6pt}
 </style></head><body>
-<div class="page"><h1>Ibibazo ${ALL.length} bya provisoire byo gusuzuma, n’ibyapa ${cards} by’isomo</h1><p class="sub">${ALL.length} provisoire questions to review, and ${cards} signs of the study lesson at the end</p>
+<div class="page"><h1>Ibibazo ${ALL.length} bya provisoire byo gusuzuma, n’amakarita ${cards} y’amasomo</h1><p class="sub">${ALL.length} provisoire questions to review, and ${cards} cards of the study lessons at the end</p>
 <div class="how"><ol lang="rw"><li>Soma ikibazo, ibisubizo n’igisobanuro. Igisubizo cy’ukuri gifite <b>✓</b> kandi buri gihe ni A hano. Muri porogaramu ibisubizo birahindurirwa imyanya.</li><li>Shyira akamenyetso muri kamwe: <b>Ni byo</b>, <b>Hindura</b> cyangwa <b>Kuramo</b>.</li><li>Iyo uhisemo Hindura, andika ku murongo icyo guhindura.</li><li>Reba niba ishusho isa n’iyo mu muhanda nyakuri.</li><li>Reba n’Ikinyarwanda: niba ari ko mubivuga mu ishuri.</li></ol>
 <ol lang="en"><li>Read the question, the answers and the reason. The right answer has a <b>✓</b> and is always A here. The app mixes the order.</li><li>Tick one box: <b>Correct</b>, <b>Change</b> or <b>Remove</b>.</li><li>If you tick Change, write on the line what to change.</li><li>Check that the picture looks like the real road.</li><li>Check the Kinyarwanda too: is it how you say it in class?</li></ol></div>
 <div class="warn">${both('<b>Ibi ni ibibazo by’imyitozo twanditse ubwacu, si ibibazo by’ikizamini cya polisi.</b> Imodoka y’umunyeshuri ni iy’ubururu mu mashusho. Byiza ni ukubicapa mu mabara.', '<b>We wrote these practice questions ourselves. They are not the questions of the police test.</b> In the pictures the learner drives the blue car, so it is best to print in colour.')}</div>
@@ -94,7 +95,7 @@ ${both('Inyandiko z’iteka n° 85/01 twabonye ntizihuza kuri iyi mibare. Nta ki
 <table style="margin-top:3mm"><tr><th>Icyo bireba <small>Subject</small></th><th>Ingingo ya <small>Article</small></th><th>Inyandiko imwe <small>One text</small></th><th>Indi <small>Another</small></th><th>Ubu ni <small>Today it is</small></th></tr>
 ${open.map(([rw, en, a, x, y]) => `<tr><td>${rw}<br><small>${en}</small></td><td class="c">${a}</td><td class="c">${x}</td><td class="c">${y}</td><td class="w"></td></tr>`).join('')}</table>
 <h2>Ibindi tubaza <small>Other things we ask</small></h2>${asks.map(([rw, en]) => `<div class="ask"><div>${rw}<br><small>${en}</small></div><i></i></div>`).join('')}
-<h2>Ni iki kibura muri ibi bibazo? <small>Which subjects are missing?</small></h2><div class="lines"><i></i><i></i></div></div>
+<h2>Ni iki kibura muri ibi bibazo? <small>Which subjects are missing?</small></h2><div class="lines"><i></i></div></div>
 ${topics}
 ${lessons}
 </body></html>`;
@@ -109,4 +110,4 @@ try { fs.rmSync(pdf, { force: true }); execFileSync(browser, ['--headless', '--d
 finally { try { fs.rmSync(own, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* the browser may still hold a file, the system clears it later */ } }
 if (!fs.existsSync(pdf)) throw new Error('The browser did not write the PDF. Open print/questions.html and print it.');
 const pages = (fs.readFileSync(pdf, 'latin1').match(/\/Type\s*\/Page\b/g) || []).length;
-console.log(`Wrote print/questions.pdf: ${ALL.length} questions and ${cards} signs on ${pages} pages, ${(fs.statSync(pdf).size / 1024).toFixed(0)} KB.`);
+console.log(`Wrote print/questions.pdf: ${ALL.length} questions and ${cards} lesson cards on ${pages} pages, ${(fs.statSync(pdf).size / 1024).toFixed(0)} KB.`);

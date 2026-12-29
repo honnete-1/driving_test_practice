@@ -28,7 +28,8 @@ Done when: the circulation lesson can be driven on these streets, tests pass, th
 ## Step 2. The real test yard
 - [ ] Rebuild the yard from measurements or photos Honnete supplies. Mark any size that is still a guess.
 - [ ] Put yard sizes in one data file per site, so a new site needs no new code.
-- [ ] Add "know the car" and "move and stop" lessons. (A first "Know the car" tour of 18 parts exists. An instructor should check its words.)
+- [x] Add "know the car" and "move and stop" lessons: a tour of 18 parts, and a first lesson with a start, a stop and a slow drive.
+- [ ] An instructor checks the words of both lessons.
 - [ ] Record the teacher and officer with a real Kinyarwanda speaker, because most browsers have no Kinyarwanda voice.
 
 Done when: an instructor and two recent candidates say it matches the real yard.
@@ -38,7 +39,7 @@ Can be done before step 2 if measurements are late.
 - [x] Question format: `id, topic, rw, en, picture, answers, correct, reason, article, checkedOn, reviewedBy`. It is explained in `src/theory/format.js`, and `npm test` checks every question.
 - [x] A first set of 20 questions on road signs and traffic lights, with a practice screen. All 20 are marked "not yet reviewed by an instructor".
 - [x] Review sheets on paper for an instructor: `npm run print-questions` writes `print/questions.pdf` with every question, answer, reason and law article, and a page with the points we are not sure of.
-- [ ] An instructor checks all 100 questions, the 56 signs of the lesson and the drawings on those sheets, then we correct the questions and fill in `reviewedBy`.
+- [ ] An instructor checks all 200 questions, the 168 cards of the ten lessons and the drawings on those sheets, then we correct the questions and fill in `reviewedBy`.
 - [x] 20 questions on who goes first, with pictures of junctions and roundabouts from above. Also marked "not yet reviewed by an instructor".
 - [x] 20 questions on speed and distance, also marked "not yet reviewed by an instructor".
 - [ ] Ask the police for the general speed limits of private cars, then add questions about them. Our two copies of the decree disagree.
@@ -47,9 +48,10 @@ Can be done before step 2 if measurements are late.
 - [x] 20 questions on the lights of the car, also marked "not yet reviewed by an instructor".
 - [x] Study lesson on road signs and traffic lights: 56 signs in 9 short parts, both languages. Marked "not yet reviewed by an instructor", and 29 signs also say "not confirmed for Rwanda".
 - [ ] Get the official sign drawings (annexes 1 to 4 of the 2002 decree) from the police or RTDA, compare all 56 signs, and correct the lesson
-- [ ] Lessons for priority, speed, parking and lights. Lines on the road too
-- [ ] At least 200 original, reviewed questions, then mock exams that follow the real format
-- [ ] Offline use
+- [x] Nine more study lessons: priority, speed, parking, lights, lines, overtaking, place on the road, the car, the driver. With the signs, 168 cards. None is reviewed yet.
+- [x] 200 original questions on ten topics. None is reviewed yet.
+- [x] Mock exam in the real format: 20 questions, 20 minutes, pass at 12. "Ready" after three passes in a row is our own advice.
+- [x] Offline use after the first visit, in the finished version. The roads of an area are kept once it has been chosen.
 
 Done when: an instructor has approved every question in both languages.
 
@@ -58,16 +60,18 @@ Done when: an instructor has approved every question in both languages.
 - [x] Add start signal, zigzag, gear course, emergency braking and finish, using `TEST-RULES.md`. Each of the nine stages can be trained alone, then the whole course
 - [ ] Ask the police for the points per mistake, and what automatic candidates do on the slope and the gear course
 - [ ] Someone who took the test at Busanza drives our course and says what is different
-- [ ] Waiting area where the learner's name is called
+- [x] Waiting area where the learner's name is called. How it goes at a real site is not confirmed
 
 Done when: recent candidates from each format say it feels like their exam.
 
 ## Step 5. Life on the road
-- [ ] More motos, cars, buses and pedestrians that obey the rules, and some that do not
-- [ ] Dusk, night and rain
+- [x] More traffic, as a choice on the home screen, and somebody who crosses where there is no crossing
+- [ ] Vehicles that break the rules too
+- [x] Dusk, night and rain, with lights, wipers and a longer way to brake
 - [ ] Routes around Gahanga, Nyarugenge and Busanza
 
 ## Step 6. Put it online
-- [ ] Home screen as the learner's road, with saved progress
-- [ ] Hosting, a name, a privacy page, credits page
+- [x] Home screen as the learner's road, with saved progress
+- [x] Privacy page and credits page
+- [ ] Hosting and a name. Honnete chooses, because they may cost money
 - [ ] Payment only when Honnete asks

@@ -13,7 +13,9 @@ Add a line for everything that is not our own work. Read the licence at its sour
 | hyparquet, hyparquet-compressors | https://github.com/hyparam/hyparquet | MIT | Only in `tools/buildings.mjs`, not in the game | Not required |
 | geotiff | https://github.com/geotiffjs/geotiff.js | MIT | Only in `tools/build-area.mjs`, not in the game | Not required |
 | clipper-lib | https://www.npmjs.com/package/clipper-lib | Boost Software License | Only in `tools/build-area.mjs`, not in the game | Not required |
-| Overpass font | Google Fonts | SIL Open Font License | Text | Not required on screen |
+| Overpass font | Google Fonts. The device of the learner fetches it from Google | SIL Open Font License | Text | Yes, credits page |
+
+The app shows these on its credits page (`src/about.js`). Change that page when this table changes.
 
 ## Map data: what we must do
 - **The area files are not under the MIT licence of our code.** `public/areas/*.bin` is made from OpenStreetMap, so the file itself is shared under the ODbL. Anyone may reuse it with the same credit and licence. The credit is also written inside each file.
@@ -26,8 +28,9 @@ Add a line for everything that is not our own work. Read the licence at its sour
 - **Beside the road, ours:** all palms, the other trees, flower beds, black and white kerbs, brick pattern, the look and place of the name plates, and the place of the green signs. We drew every picture and shape ourselves in `src/world/plants.js`, `boards.js` and `area.js`. No photo or model was copied.
 - **Shops, people, stars and moon, ours:** the shops on the ground floor of offices, the people on the pavements and the evening sky are drawn by our own code. The map does not tell us which houses have shops.
 - **Dusk and street lamps, ours:** the evening colours, the lit windows and the lamps are drawn by our own code. No map gave us lamps, so their places, height and look are guesses.
-- **Theory questions and sign pictures, ours:** we wrote the questions from the law named under each one, drew the signs in `src/theory/pictures.js`, the junctions in `src/theory/junctions.js`, the speed pictures in `src/theory/scenes.js`, the parking pictures in `src/theory/places.js` and the pictures of lights in `src/theory/beams.js`. The signs of the study lesson (`src/theory/symbols.js`) are also drawn by us, after looking at the shapes in the UN Convention on Road Signs and Signals of 1968. No drawing file was copied. No question or picture was copied from another app or site.
+- **Theory questions and sign pictures, ours:** we wrote the questions from the law named under each one, drew the signs in `src/theory/pictures.js`, the junctions in `src/theory/junctions.js`, the speed pictures in `src/theory/scenes.js`, the parking pictures in `src/theory/places.js`, the road pictures in `src/theory/lanes.js`, the objects in `src/theory/things.js` and the pictures of lights in `src/theory/beams.js`. The signs of the study lesson (`src/theory/symbols.js`) are also drawn by us, after looking at the shapes in the UN Convention on Road Signs and Signals of 1968. No drawing file was copied. No question or picture was copied from another app or site.
 - **Three cars, their insides, the hands, the dials and all button pictures, ours:** our own shapes and code, no real brand. Pictures of other driving games gave only the idea of the layout. Nothing was copied from them.
+- **Rain, waiting area and app icon, ours:** the rain, its sound, the drops on the glass, the waiting people and `public/icon.svg` are made by our own code. The names called in the waiting area are invented.
 - **The car, ours:** the body, wheels, inside, dials and lamps are drawn by our own code in `src/world/car-body.js` and `own-car.js`. It is a small hatchback of no real brand. The number plate RAA 000 A is made up. The yellow plate at both ends and its letter style are our guess and need checking against a real Rwandan car.
 - Read on 26 December 2026: openstreetmap.org/copyright, the OpenStreetMap Foundation attribution guidelines, the Overture attribution page, both Google Open Buildings pages, and the ESA licence for COP-DEM-GLO-30-F. We did not read the full legal text of the ODbL.
 

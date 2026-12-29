@@ -9,6 +9,7 @@ import { followWheel, hud, show, toast, viewName } from './hud.js';
 import { home } from './home.js';
 import { start } from './lesson.js';
 import { fetchRoads } from './roads.js';
+import { offline } from './offline.js';
 import { finish } from './results.js';
 import { act, drive, shift } from './controls.js';
 import { movePin, openTour, showPart, turnTo } from './tour.js';
@@ -37,3 +38,4 @@ function loop(now) {
 const app = window.app = { hold: false, step, start, act, openTour, turnTo, shift, input, get run() { return S.run; }, get mode() { return S.mode; }, get view() { return S.view; }, set view(v) { S.view = v; viewName(); }, get exam() { return S.exam; } };
 hud(); home(); $('#load').hidden = true; requestAnimationFrame(loop);
 fetchRoads().catch(() => { /* asked again when the circulation lesson starts */ });
+offline();

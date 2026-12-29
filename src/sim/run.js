@@ -14,7 +14,7 @@ export function newRun(id, opt) {
   if (opt.auto) car.gear = 'P';
   if (opt.belt) car.belt = true;
   car.wet = !!opt.wet; // on a wet road the brakes hold less
-  const r = { id, st, car, auto: opt.auto, demo: !!opt.demo, ph: 0, t: 0, faults: [], last: {}, down: new Set(), hold: 0, holdX: null, minX: 0, s: 0, stopped: false, signals: {}, done: false, failed: false, rec: [], recT: 0, pause: 1.2, npcs: [], ped: null, moved: false, dark: !!opt.dark, wet: !!opt.wet };
+  const r = { id, st, car, auto: opt.auto, demo: !!opt.demo, ph: 0, t: 0, faults: [], last: {}, down: new Set(), hold: 0, holdX: null, minX: 0, s: 0, stopped: false, signals: {}, done: false, failed: false, rec: [], recT: 0, pause: 1.2, npcs: [], ped: null, moved: false, dark: !!opt.dark, wet: !!opt.wet, busy: !!opt.busy };
   if (st.road) {
     r.npcs = (opt.busy ? BUSY : [['moto', 7, 0.12], ['car', 7.5, 0.45], ['bus', 7, 0.75]]).map(([k, v, f]) => ({ t: ONCOMING, s: ONCOMING.len * f, v, k }));
     r.ped = walkTo({ on: false, gone: false }, 7.6);
@@ -25,18 +25,23 @@ export function newRun(id, opt) {
 function fault(r, k, gap = 6) { if (r.demo || (r.last[k] !== undefined && r.t - r.last[k] < gap)) return; r.last[k] = r.t; r.faults.push({ k, t: r.t, x: r.car.x, y: r.car.y, kind: r.st.phases[r.ph].kind }); if (k === 'crash' || k === 'ped' || k === 'wall' || k === 'skip') r.failed = true; }
 
 // The pedestrian. k is metres to the right of the middle of the road, seen by the learner.
-function walkTo(p, k) { p.k = k; p.x = CROSS.x + CROSS.r[0] * k; p.y = CROSS.y + CROSS.r[1] * k; p.th = Math.atan2(-CROSS.r[1], -CROSS.r[0]); return p; }
+function walkTo(p, k) { const c = p.from || CROSS; p.k = k; p.x = c.x + c.r[0] * k; p.y = c.y + c.r[1] * k; p.th = Math.atan2(-c.r[1], -c.r[0]); return p; }
+// Where the learner has to stop for the pedestrian, metres along the route
+export const pedLine = r => r.ped.from ? r.ped.from.s - 3 : MARK.zebra;
+// In busy traffic somebody also crosses where there is no crossing, on the way back. Real streets have people who do not follow the rules
+function jaywalker(r) { const s = (MARK.out + MARK.end) / 2 - 10, a = at(ROUTE, s); return walkTo({ on: false, gone: false, from: { x: a.x, y: a.y, r: [Math.sin(a.th), -Math.cos(a.th)], s, oncoming: near(ONCOMING, a.x, a.y).s - 3 } }, 7.6); }
 
 function traffic(r, dt) {
+  if (r.busy && r.ped.gone && !r.ped.from && r.s > MARK.out) r.ped = jaywalker(r);
   const s = r.car, pd = r.ped;
-  if (r.s > MARK.zebra - 34 && !pd.gone) pd.on = true;
+  if (r.s > pedLine(r) - 34 && !pd.gone) pd.on = true;
   if (pd.on) { walkTo(pd, pd.k - 1.35 * dt); if (pd.k < -CROSS.far) { pd.on = false; pd.gone = true; } }
   // Two vehicles come into the roundabout from the left, timed to meet the learner there
   if (r.s > MARK.give - 210 && !r.sent && !r.npcs.some(n => Math.hypot(n.x - CROSSER.p[0][0], n.y - CROSSER.p[0][1]) < 20)) { r.sent = true; r.npcs.push({ t: CROSSER, s: 0, v: 8, k: 'car', once: true }, { t: CROSSER, s: -13, v: 8, k: 'moto', once: true }); }
   for (const n of r.npcs) {
     const a = at(n.t, n.s + 6.5), b = at(n.t, n.s + 3.5);
     const me = hits(s, a.x, a.y, 1.6) || hits(s, b.x, b.y, 1.2);
-    const gap = CROSS.oncoming - n.s - 6.5, walk = pd.on && n.t === ONCOMING && gap > -2 && gap < 7 && pd.k < 3;
+    const gap = (pd.from || CROSS).oncoming - n.s - 6.5, walk = pd.on && n.t === ONCOMING && gap > -2 && gap < 7 && pd.k < 3;
     const jam = r.npcs.some(o => { if (o === n) return false; if (o.t === n.t) return o.s > n.s && o.s - n.s < 8; if (n.x === undefined || o.x === undefined || o.s < 0) return false; const [f, l] = local(n, o.x, o.y); return f > 0 && f < 10 && Math.abs(l) < 2 && Math.cos(o.th - n.th) > 0.3; });
     // Vehicles heading for the roundabout adjust their speed, so the learner always has someone to give way to
     if (n.t === CROSSER) n.v = n.s < MARK.merge - 32 && r.s < MARK.give - 4 ? clamp((MARK.merge - 16 - n.s) / ((MARK.give - r.s) / Math.max(4, s.v)), 1.5, 10) : MARK.ring || n.s < MARK.merge + 8 ? 6.5 : 9.5;
@@ -61,7 +66,7 @@ function roadRules(r) {
   const nose = d => was + CAR.front < d && r.s + CAR.front >= d;
   if (q.d > 2.3 && s.v !== 0) fault(r, 'lane', 8);
   if (s.v * 3.6 > LIMIT + 2) fault(r, 'speed', 8);
-  if (nose(MARK.zebra) && pedOnRoad(r)) fault(r, 'ped');
+  if (nose(pedLine(r)) && pedOnRoad(r)) fault(r, 'ped');
   if (r.ped.on && hits(s, r.ped.x, r.ped.y, 0.3)) fault(r, 'ped');
   if (nose(MARK.give) && inRing(r)) fault(r, 'give');
   if (r.s + CAR.front > MARK.stop - 6 && r.s + CAR.front < MARK.stop + 0.6 && Math.abs(s.v) < 0.12) r.stopped = true;
@@ -84,7 +89,7 @@ function demoDrive(r, dt) {
     s.steer += clamp(clamp(Math.atan2(2 * CAR.L * l, f * f + l * l) / CAR.maxSteer, -1, 1) - s.steer, -3 * dt, 3 * dt);
     const stopAt = d => Math.sqrt(Math.max(0, 2 * 1.6 * (d - 0.8 - CAR.front - r.s)));
     want = 8.5; const b = at(ROUTE, r.s + 14), h = Math.abs(Math.atan2(Math.sin(b.th - s.th), Math.cos(b.th - s.th))); if (h > 0.3) want = h > 0.9 ? 3.5 : 5;
-    if (r.s + 2 < MARK.zebra && (pedOnRoad(r) || (r.ped.on && r.ped.k > -2))) want = Math.min(want, stopAt(MARK.zebra));
+    if (r.s + 2 < pedLine(r) && (pedOnRoad(r) || (r.ped.on && r.ped.k > -2))) want = Math.min(want, stopAt(pedLine(r)));
     if (r.s + 3 < MARK.give && r.s > MARK.give - 45) want = Math.min(want, inRing(r) || (r.sent && r.npcs.some(n => n.t === CROSSER && n.s < MARK.merge + 6)) ? stopAt(MARK.give) : 5);
     if (!r.stopped && r.s < MARK.stop) { want = Math.min(want, stopAt(MARK.stop)); if (r.s + CAR.front > MARK.stop - 2.2 && want < 0.75) { want = 0; } }
     if (r.s > MARK.end - 30) want = Math.min(want, Math.sqrt(Math.max(0, 3.2 * (MARK.end - 18 - r.s))));

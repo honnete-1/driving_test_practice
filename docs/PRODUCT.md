@@ -4,7 +4,7 @@
 Rwandans preparing for the provisoire and the definitive driving licence. Many use an Android phone and limited data.
 
 ## The learner's road
-The home screen should become this road, with the learner's position marked and one clear next step.
+The home screen shows this road, with the learner's position marked and one clear next step. The learner ticks the steps outside the app.
 1. Learn the road code
 2. Mock theory exams (20 questions, 20 minutes, pass at 12)
 3. Real provisoire test, booked on Irembo
@@ -17,7 +17,7 @@ The home screen should become this road, with the learner's position marked and 
 A learner who fails goes back to the weak part, not to the beginning.
 
 ## Part 1: provisoire (started)
-Built: practice on five topics, road signs, who goes first, speed, stopping and parking, and lights, with 20 questions each, not yet reviewed, in rounds of 10. Missed questions return. A first study lesson, on road signs and traffic lights, with 56 signs in 9 short parts, not yet reviewed. Missing: the other study lessons, audio, the other topics, mock exam, offline.
+Built: ten topics with 20 questions each, in rounds of 10, where missed questions return. A study lesson for each topic, 168 cards in all. A mock exam. Reading aloud where the device has a voice for the language. Offline use. Nothing is reviewed by an instructor yet. Missing: recorded Kinyarwanda audio.
 - **Study:** short lessons on signs, priority, speed, parking and lights. Each sign has a picture and audio.
 - **Practise:** by topic, with the reason and the article behind each answer. Missed questions return.
 - **Mock exam:** timed and random, with no hints. A "ready" badge needs several passes in a row.
@@ -30,11 +30,13 @@ There is no single "latest exam" to copy: police say the computer draws 20 quest
 Manual or automatic, with a teacher in the passenger seat. Three levels: Show me, Guide me, Drive alone.
 Built: reverse between cones, parking, T-cross, démarrage, circulation. Circulation can be driven in six real parts of Kigali: Convention Centre, Downtown, Nyamirambo, Kimironko, Remera and Nyabugogo. Automatic learners skip démarrage.
 Also built: training for the automated test in the style of Busanza, with nine stages that can be practised alone: start, slope, zigzag, roundabout, parallel parking, emergency braking, T-course, gear change and finish.
-Missing: a "move and stop" lesson, and the motorcycle course.
+Before them comes a first lesson, "move and stop". The learner can choose day, dusk or night, dry or rain, and calm or busy traffic.
+Missing: the motorcycle course, and roads around the test sites.
 
 ## Part 3: exam day (first version built)
 The learner shows papers, meets the officer, fastens the belt, does every stage without hints, then sees mistakes and practises the weak stage.
-Missing: a waiting area where their name is called, and choosing the test site.
+Before the drive there is a waiting area where their name is called.
+Missing: choosing the test site.
 The automated exam day: the whole course with sensors and a screen that counts down from 100, then the road.
 
 ## Success

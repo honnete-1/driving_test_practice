@@ -12,9 +12,10 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 - `npm install` once on each computer (Node 20.19+ or 22.12+)
 - `npm start` then open http://localhost:5173. Changes show at once.
 - `npm test` drives every lesson without graphics, and the circulation lesson in all six areas. It must pass before any task is called done. The tests run side by side (about 30 seconds). One area alone: `node tests/area.test.js remera`.
+- On a computer with little free memory: `AT_ONCE=2 npm test` runs two tests at a time.
 - `npm run build-area -- kcc` makes the real roads and hills again from open map data, into `public/areas/kcc.bin`. The areas are `kcc`, `downtown`, `nyamirambo`, `kimironko`, `remera` and `nyabugogo`. Add `--fresh` to download the maps again (about 2 minutes). Only needed when `tools/` changes.
 - `npm run print-questions` writes `print/questions.pdf`, the theory questions and the signs of the study lesson on paper for an instructor to mark. It needs Edge or Chrome. The folder `print/` is not in git: make it again after changing a question.
-- `npm run build` makes the small version to put online, in `dist/`. `npm run preview` shows it on http://localhost:4173.
+- `npm run build` makes the small version to put online, in `dist/`, with `sw.js` so that it also opens without internet. `npm run preview` shows it on http://localhost:4173.
 
 ## Code today (JavaScript modules, Vite, Three.js r188)
 | File | Job |
@@ -27,14 +28,18 @@ A web platform that takes Rwandans from the provisoire (theory test) to the driv
 | `src/state.js`, `src/save.js` | What is happening now (`S`), and what the device remembers |
 | `src/home.js`, `src/lesson.js`, `src/results.js` | Home screen, starting a lesson, result cards and exam day |
 | `src/hud.js`, `src/controls.js`, `src/sound.js` | Dashboard, inputs, sound |
+| `src/journey.js` | The learner's road on the home screen: its steps and which one is next |
+| `src/waiting.js` | The waiting area on exam day, where a name is called |
+| `src/about.js`, `src/offline.js`, `tools/sw.js` | Privacy and credits pages. Working without internet: `vite.config.js` fills in `tools/sw.js` when it builds |
+| `src/strings-theory.js` | Words of the theory part, the learner's road, the waiting area and the two pages |
 | `src/tour.js` | "Know the car": looks at one part at a time and says what it does |
-| `src/theory/` | Provisoire questions. `format` what a question must have, `topics` the list of topics, `signs`, `priority`, `speed`, `parking` and `lights` their questions, `pictures` the drawn signs, `junctions` the junctions from above, `scenes` the speed pictures, `places` the parking pictures, `beams` the pictures of lights, `round` which questions come next, `screen` the practice card, `study` the words of the road signs lesson, `study-screen` shows it, `shapes` the plain shapes of signs, `symbols` the signs only the lesson shows |
+| `src/theory/` | Provisoire questions. `format` what a question must have, `topics` the list of topics, `signs`, `priority`, `speed`, `parking`, `lights`, `lines`, `overtaking`, `place`, `vehicle` and `driver` their questions, `pictures` the drawn signs, `junctions` the junctions from above, `scenes` the speed pictures, `places` the parking pictures, `beams` the pictures of lights, `lanes` the roads and `things` the objects in pictures, `mock` and `mock-screen` the mock exam, `round` which questions come next, `screen` the practice card, `study` the words of the road signs lesson, `study-rules` those of the nine other lessons, `cards` how a lesson card is written, `study-screen` shows it, `shapes` the plain shapes of signs, `symbols` the signs only the lesson shows |
 | `src/icons.js` | Pictures for the buttons and the warning lamps |
 | `src/view.js` | Renderer, cameras, mirrors, changing the graphics level and the time of day |
 | `src/quality.js` | What Low, Medium and High mean, in one table |
 | `src/areas.js` | The six parts of Kigali, and the words that change with each: turn left, go ahead, turn right |
 | `src/roads.js` | Fetches the roads of the chosen area while the learner is on the home screen |
-| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers for the road and the yard, `landmarks` the Convention Centre, hotel, fountain and parked cars, `horizon` the real mountains far away, `fences` garden walls and hedges, `places` the stadiums, arena, markets, mosque, tower and bus parks of the other areas, `crowd` people on the pavements, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there, `site` the automated yard, `grass` blades of grass around the car, `surface` asphalt, paving and the map of where grass may grow |
+| `src/world/` | One file each for sky, terrain, ground, signs, people, yard, city, vehicles, own car, props. `car-body` the shape every car shares, `models` the three cars to choose from, `own-car` the learner's car inside, `dials` its instruments, `hands` the learner's arms and legs, `mesh` joins many small parts into one, `area` draws the real roads and kerbs, `buildings` the real houses, `plants` palms, trees and flowers for the road and the yard, `landmarks` the Convention Centre, hotel, fountain and parked cars, `horizon` the real mountains far away, `fences` garden walls and hedges, `places` the stadiums, arena, markets, mosque, tower and bus parks of the other areas, `crowd` people on the pavements, `lamps` street lamps, `light` the colours of daylight and dusk and all evening glows, `boards` all signs there, `site` the automated yard, `grass` blades of grass around the car, `rain` the rain and the drops on the glass, `surface` asphalt, paving and the map of where grass may grow |
 | `tools/print-questions.mjs` | Makes the review sheets. The list of open points on page 2 is written there: keep it the same as `docs/TEST-RULES.md` |
 | `tools/build-area.mjs`, `tools/buildings.mjs`, `tools/street.mjs`, `tools/horizon.mjs`, `tools/areas/*.json` | Makes an area file. The route, the practice stop, the crossing, the green signs, the landmarks and the Convention Centre grounds are set in the json file |
 
@@ -70,6 +75,11 @@ Things that are easy to get wrong:
 - A two-sided picture that can be seen through needs `forceSinglePass`, or its back looks like its front.
 - Pages opened by tests may load a second copy of a module when Vite adds `?t=` to its name. Take the name from `performance.getEntriesByType('resource')`.
 - `window.app` is there for browser tests: `app.start('parking','guide')`, `app.step(1/60, false)`, `app.openTour()`.
+
+- `ORDER` is every yard lesson, `EXAM` only those of exam day. "Move and stop" is in the first, not in the second.
+- `save.time` is day, dusk or night, `save.rain` and `save.busy` are on or off. A lesson gets them as `dark`, `wet` and `busy`. Rain makes the brakes weaker, so the teacher and the cues brake earlier: test a change of the car or the route with all three on.
+- In busy traffic `r.ped` is used a second time, for somebody who crosses without a crossing. Take the place to stop from `pedLine(r)`, not from `MARK.zebra`.
+- The service worker runs only in the built version. The privacy page must stay true: change it when the app starts to keep or send something.
 
 ## Rules
 1. **Never present a guess as an official rule.** Anything not confirmed in `docs/TEST-RULES.md` is labelled as practice in the app.
